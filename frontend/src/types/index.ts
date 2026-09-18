@@ -539,19 +539,14 @@ export interface ChildOverviewData {
     completionRate: number;
   };
   analyticsSnapshot?: {
-    overall: {
-      averageGrade: number;
-      passedExams: number;
-      totalExams: number;
-      completionRate: number;
-      totalStudyHours: number;
-    };
-    trend: 'IMPROVING' | 'STABLE' | 'DECLINING' | 'INSUFFICIENT_DATA';
-    attention: {
-      needsAttention: boolean;
+    overall?: any;
+    trend?: any;
+    attention?: {
+      needsAttention?: boolean;
+      status?: string;
       reasons: string[];
     };
-    performanceSummary?: string;
+    performanceSummary?: any;
   };
 }
 

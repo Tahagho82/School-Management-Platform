@@ -621,10 +621,21 @@ export class ParentsService {
   async getChildAnalytics(parentUserId: string, studentIdentifier: string) {
     const { student } = await this.validateParentChildLink(parentUserId, studentIdentifier);
 
-    return await this.analyticsService.getStudentAnalytics(student.id, {
-      id: parentUserId,
-      role: Role.PARENT,
-    });
+    const [generalAnalytics, courseBreakdown] = await Promise.all([
+      this.analyticsService.getStudentAnalytics(student.id, {
+        id: parentUserId,
+        role: Role.PARENT,
+      }),
+      this.analyticsService.getStudentCourseAnalytics(student.id, {
+        id: parentUserId,
+        role: Role.PARENT,
+      }).catch(() => []),
+    ]);
+
+    return {
+      ...generalAnalytics,
+      courseBreakdown: Array.isArray(courseBreakdown) ? courseBreakdown : [],
+    };
   }
 
   // ===========================================================================

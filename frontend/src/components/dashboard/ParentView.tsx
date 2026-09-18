@@ -276,7 +276,7 @@ export function ParentView({ activeTab }: { activeTab: string }) {
               {overview.analyticsSnapshot?.attention && (
                 <div
                   className={`rounded-2xl p-5 border shadow-xs ${
-                    overview.analyticsSnapshot.attention.needsAttention
+                    (overview.analyticsSnapshot.attention.needsAttention ?? (overview.analyticsSnapshot.attention.status === 'NEEDS_ATTENTION'))
                       ? 'bg-amber-50/70 border-amber-200'
                       : 'bg-emerald-50/70 border-emerald-200'
                   }`}
@@ -284,12 +284,12 @@ export function ParentView({ activeTab }: { activeTab: string }) {
                   <div className="flex items-start gap-3">
                     <div
                       className={`p-2.5 rounded-xl shrink-0 ${
-                        overview.analyticsSnapshot.attention.needsAttention
+                        (overview.analyticsSnapshot.attention.needsAttention ?? (overview.analyticsSnapshot.attention.status === 'NEEDS_ATTENTION'))
                           ? 'bg-amber-100 text-amber-800'
                           : 'bg-emerald-100 text-emerald-800'
                       }`}
                     >
-                      {overview.analyticsSnapshot.attention.needsAttention ? (
+                      {(overview.analyticsSnapshot.attention.needsAttention ?? (overview.analyticsSnapshot.attention.status === 'NEEDS_ATTENTION')) ? (
                         <AlertTriangle className="w-5 h-5" />
                       ) : (
                         <CheckCircle2 className="w-5 h-5" />
@@ -298,35 +298,36 @@ export function ParentView({ activeTab }: { activeTab: string }) {
                     <div className="space-y-1 flex-1">
                       <div className="flex items-center justify-between">
                         <h4 className="text-sm font-bold text-slate-800">
-                          {overview.analyticsSnapshot.attention.needsAttention
+                          {(overview.analyticsSnapshot.attention.needsAttention ?? (overview.analyticsSnapshot.attention.status === 'NEEDS_ATTENTION'))
                             ? 'شاخص توجه و پیگیری آموزشی (Rule-Based Review Indicator)'
                             : 'وضعیت آموزشی پایدار و رضایت‌بخش'}
                         </h4>
                         <span
                           className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
-                            overview.analyticsSnapshot.attention.needsAttention
+                            (overview.analyticsSnapshot.attention.needsAttention ?? (overview.analyticsSnapshot.attention.status === 'NEEDS_ATTENTION'))
                               ? 'bg-amber-200/80 text-amber-900'
                               : 'bg-emerald-200/80 text-emerald-900'
                           }`}
                         >
-                          {overview.analyticsSnapshot.trend === 'IMPROVING'
+                          {((typeof overview.analyticsSnapshot.trend === 'string' ? overview.analyticsSnapshot.trend : overview.analyticsSnapshot.trend?.status) === 'IMPROVING')
                             ? 'روند رو به رشد'
-                            : overview.analyticsSnapshot.trend === 'DECLINING'
+                            : ((typeof overview.analyticsSnapshot.trend === 'string' ? overview.analyticsSnapshot.trend : overview.analyticsSnapshot.trend?.status) === 'DECLINING')
                             ? 'روند نزولی'
-                            : overview.analyticsSnapshot.trend === 'STABLE'
+                            : ((typeof overview.analyticsSnapshot.trend === 'string' ? overview.analyticsSnapshot.trend : overview.analyticsSnapshot.trend?.status) === 'STABLE')
                             ? 'روند پایدار'
                             : 'اطلاعات در حال تکمیل'}
                         </span>
                       </div>
                       <p className="text-xs text-slate-600 leading-relaxed">
-                        {overview.analyticsSnapshot.attention.needsAttention
+                        {(overview.analyticsSnapshot.attention.needsAttention ?? (overview.analyticsSnapshot.attention.status === 'NEEDS_ATTENTION'))
                           ? 'بر اساس ضوابط آموزشی سامانه، بررسی موارد زیر با همکاری مشاور تحصیلی پیشنهاد می‌گردد:'
                           : 'میانگین عملکرد، نرخ مشارکت در آزمون‌ها و ارسال تکالیف در وضعیت نرمال قرار دارد.'}
                       </p>
-                      {overview.analyticsSnapshot.attention.needsAttention &&
+                      {(overview.analyticsSnapshot.attention.needsAttention ?? (overview.analyticsSnapshot.attention.status === 'NEEDS_ATTENTION')) &&
+                        overview.analyticsSnapshot.attention.reasons &&
                         overview.analyticsSnapshot.attention.reasons.length > 0 && (
                           <ul className="mt-2 space-y-1">
-                            {overview.analyticsSnapshot.attention.reasons.map((r, i) => (
+                            {overview.analyticsSnapshot.attention.reasons.map((r: string, i: number) => (
                               <li key={i} className="text-xs text-amber-900 font-medium flex items-center gap-1.5">
                                 <span className="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
                                 {r}
@@ -386,48 +387,182 @@ export function ParentView({ activeTab }: { activeTab: string }) {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <StatsCard
                       title="میانگین نمرات آزمون‌ها"
-                      value={analytics.overall?.averageGrade ?? '—'}
+                      value={
+                        analytics.overall?.averageExamScore !== null && analytics.overall?.averageExamScore !== undefined
+                          ? `${analytics.overall.averageExamScore}`
+                          : (analytics.overall?.averageGrade ?? '—')
+                      }
                       subtitle="از سقف ۲۰ نمره"
                       icon={<Award className="w-5 h-5" />}
                       color="blue"
                     />
                     <StatsCard
-                      title="آزمون‌های گذرانده‌شده"
-                      value={`${analytics.overall?.passedExams || 0} / ${analytics.overall?.totalExams || 0}`}
-                      subtitle="تعداد آزمون‌های قبولی"
+                      title="آزمون‌های شرکت‌کرده"
+                      value={`${analytics.overall?.completedExams ?? analytics.overall?.passedExams ?? 0} / ${analytics.overall?.totalExams || 0}`}
+                      subtitle="تعداد آزمون‌های انجام‌شده"
                       icon={<FileCheck className="w-5 h-5" />}
                       color="emerald"
                     />
                     <StatsCard
                       title="مجموع ساعات مطالعه"
                       value={`${analytics.overall?.totalStudyHours || 0} ساعت`}
-                      subtitle="بر اساس گزارش کارهای ثبت‌شده"
+                      subtitle={`بر اساس ${analytics.overall?.workReportCount || 0} گزارش کار`}
                       icon={<Clock className="w-5 h-5" />}
                       color="purple"
                     />
                     <StatsCard
                       title="نرخ تحویل تکالیف"
-                      value={`${analytics.overall?.completionRate || 0}٪`}
-                      subtitle="نسبت تکالیف ارسال‌شده"
+                      value={`${analytics.overall?.assignmentCompletionRate ?? analytics.overall?.completionRate ?? 0}٪`}
+                      subtitle={`${analytics.overall?.submittedAssignments || 0} از ${analytics.overall?.totalAssignments || 0} تکلیف`}
                       icon={<BookOpen className="w-5 h-5" />}
                       color="amber"
                     />
                   </div>
 
-                  {/* Performance Summary Text & Trend */}
-                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3">
+                  {/* Rule-Based Attention Indicator in Analytics tab */}
+                  {analytics.attention && (
+                    <div
+                      className={`rounded-2xl p-5 border shadow-xs ${
+                        (analytics.attention.needsAttention ?? (analytics.attention.status === 'NEEDS_ATTENTION'))
+                          ? 'bg-amber-50/70 border-amber-200'
+                          : 'bg-emerald-50/70 border-emerald-200'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div
+                          className={`p-2.5 rounded-xl shrink-0 ${
+                            (analytics.attention.needsAttention ?? (analytics.attention.status === 'NEEDS_ATTENTION'))
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-emerald-100 text-emerald-800'
+                          }`}
+                        >
+                          {(analytics.attention.needsAttention ?? (analytics.attention.status === 'NEEDS_ATTENTION')) ? (
+                            <AlertTriangle className="w-5 h-5" />
+                          ) : (
+                            <CheckCircle2 className="w-5 h-5" />
+                          )}
+                        </div>
+                        <div className="space-y-1 flex-1">
+                          <div className="flex items-center justify-between">
+                            <h4 className="text-sm font-bold text-slate-800">
+                              {(analytics.attention.needsAttention ?? (analytics.attention.status === 'NEEDS_ATTENTION'))
+                                ? 'شاخص توجه و پیگیری آموزشی دانش‌آموز'
+                                : 'وضعیت آموزشی و انضباطی پایدار و رضایت‌بخش'}
+                            </h4>
+                            <span
+                              className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
+                                (analytics.attention.needsAttention ?? (analytics.attention.status === 'NEEDS_ATTENTION'))
+                                  ? 'bg-amber-200/80 text-amber-900'
+                                  : 'bg-emerald-200/80 text-emerald-900'
+                              }`}
+                            >
+                              {((typeof analytics.trend === 'string' ? analytics.trend : analytics.trend?.status) === 'IMPROVING')
+                                ? 'روند رو به رشد'
+                                : ((typeof analytics.trend === 'string' ? analytics.trend : analytics.trend?.status) === 'DECLINING')
+                                ? 'روند نزولی'
+                                : ((typeof analytics.trend === 'string' ? analytics.trend : analytics.trend?.status) === 'STABLE')
+                                ? 'روند پایدار'
+                                : 'اطلاعات در حال تکمیل'}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            {(analytics.attention.needsAttention ?? (analytics.attention.status === 'NEEDS_ATTENTION'))
+                              ? 'موارد نیازمند پیگیری با همراهی مشاور و خانواده:'
+                              : 'بررسی شاخص‌های تحصیلی نشان‌دهنده استمرار و تعادل مناسب در فرآیند یادگیری است.'}
+                          </p>
+                          {(analytics.attention.needsAttention ?? (analytics.attention.status === 'NEEDS_ATTENTION')) &&
+                            analytics.attention.reasons &&
+                            analytics.attention.reasons.length > 0 && (
+                              <ul className="mt-2 space-y-1">
+                                {analytics.attention.reasons.map((r: string, i: number) => (
+                                  <li key={i} className="text-xs text-amber-900 font-medium flex items-center gap-1.5">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                                    {r}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Performance Comparison / Summary */}
+                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
                     <div className="flex items-center justify-between">
                       <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
                         <TrendingUp className="w-4 h-4 text-brand-600" />
-                        خلاصه مقایسه‌ای عملکرد تحصیلی (Performance Comparison)
+                        <span>مقایسه تطبیقی مطالعه و پیشرفت درسی (Performance Comparison)</span>
                       </h3>
                       <span className="text-xs px-2.5 py-1 rounded-full font-semibold bg-slate-100 text-slate-700">
-                        وضعیت روند: {analytics.trend === 'IMPROVING' ? 'صعودی' : analytics.trend === 'DECLINING' ? 'نزولی' : 'پایدار'}
+                        وضعیت روند: {
+                          ((typeof analytics.trend === 'string' ? analytics.trend : analytics.trend?.status) === 'IMPROVING')
+                            ? 'صعودی'
+                            : ((typeof analytics.trend === 'string' ? analytics.trend : analytics.trend?.status) === 'DECLINING')
+                            ? 'نزولی'
+                            : 'پایدار'
+                        }
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/60">
-                      {analytics.performanceSummary || 'اطلاعات تطبیقی ساعت مطالعه و عملکرد آزمون‌ها در دسترس است.'}
-                    </p>
+
+                    {/* Safe Rendering: Never render raw object! */}
+                    {typeof analytics.performanceSummary === 'string' ? (
+                      <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/60">
+                        {analytics.performanceSummary}
+                      </p>
+                    ) : analytics.performanceSummary && typeof analytics.performanceSummary === 'object' ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                          <span className="text-xs text-slate-500 font-bold block">تحقق برنامه مطالعاتی</span>
+                          <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div
+                              className="bg-teal-500 h-full rounded-full transition-all"
+                              style={{ width: `${Math.min(100, analytics.performanceSummary.studyPlanCompletionRate || 0)}%` }}
+                            />
+                          </div>
+                          <span className="text-xs font-bold text-teal-600 font-mono block text-left">
+                            {analytics.performanceSummary.studyPlanCompletionRate || 0}%
+                          </span>
+                        </div>
+
+                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                          <span className="text-xs text-slate-500 font-bold block">ساعات مطالعه مفید</span>
+                          <span className="text-base font-black text-purple-600 block">
+                            {analytics.performanceSummary.studyHours || (analytics.performanceSummary.studyMinutes ? +(analytics.performanceSummary.studyMinutes / 60).toFixed(1) : 0)} ساعت
+                          </span>
+                          <span className="text-[10px] text-slate-400 block">
+                            {analytics.performanceSummary.studyMinutes || 0} دقیقه ثبت‌شده
+                          </span>
+                        </div>
+
+                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                          <span className="text-xs text-slate-500 font-bold block">میانگین آزمون‌ها</span>
+                          <span className="text-base font-black text-brand-600 block">
+                            {analytics.performanceSummary.examAverage !== null && analytics.performanceSummary.examAverage !== undefined
+                              ? `${analytics.performanceSummary.examAverage} از ۲۰`
+                              : 'بدون آزمون'}
+                          </span>
+                          <span className="text-[10px] text-slate-400 block">نمره تراز شده</span>
+                        </div>
+
+                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                          <span className="text-xs text-slate-500 font-bold block">نرخ تحویل تکالیف</span>
+                          <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div
+                              className="bg-indigo-500 h-full rounded-full transition-all"
+                              style={{ width: `${Math.min(100, analytics.performanceSummary.assignmentCompletion || 0)}%` }}
+                            />
+                          </div>
+                          <span className="text-xs font-bold text-indigo-600 font-mono block text-left">
+                            {analytics.performanceSummary.assignmentCompletion || 0}%
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/60">
+                        اطلاعات تطبیقی ساعت مطالعه و عملکرد آزمون‌ها در دسترس است.
+                      </p>
+                    )}
                   </div>
 
                   {/* Subject Breakdown Table */}
@@ -451,11 +586,19 @@ export function ParentView({ activeTab }: { activeTab: string }) {
                           <tbody className="divide-y divide-slate-100">
                             {analytics.courseBreakdown.map((c: any) => (
                               <tr key={c.courseId} className="hover:bg-slate-50/60 transition">
-                                <td className="p-3 pr-4 font-bold text-slate-800">{c.courseName}</td>
-                                <td className="p-3 font-semibold text-brand-600">{c.averageGrade ?? '—'}</td>
-                                <td className="p-3 text-slate-600">{c.passedExams} از {c.totalExams}</td>
+                                <td className="p-3 pr-4 font-bold text-slate-800">{c.courseTitle || c.courseName}</td>
+                                <td className="p-3 font-semibold text-brand-600">
+                                  {c.examAverage !== null && c.examAverage !== undefined ? `${c.examAverage} از ۲۰` : (c.averageGrade ?? '—')}
+                                </td>
+                                <td className="p-3 text-slate-600">
+                                  {c.passedExams !== undefined && c.totalExams !== undefined
+                                    ? `${c.passedExams} از ${c.totalExams}`
+                                    : `${c.examCount || 0} آزمون`}
+                                </td>
                                 <td className="p-3 text-slate-600">{c.assignmentCompletionRate ?? 0}٪</td>
-                                <td className="p-3 text-slate-600">{c.studyHours ?? 0} ساعت</td>
+                                <td className="p-3 text-slate-600">
+                                  {c.studyHours ?? (c.studyMinutes ? +(c.studyMinutes / 60).toFixed(1) : 0)} ساعت
+                                </td>
                               </tr>
                             ))}
                           </tbody>
