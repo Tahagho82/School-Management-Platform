@@ -23,6 +23,9 @@ import {
   Edit2,
   Trash2,
   Eye,
+  UserCheck,
+  CalendarDays,
+  ArrowLeft,
 } from 'lucide-react';
 import { translateTaskStatus, translateAssignmentStatus, formatDate } from '../../lib/utils';
 import { ExamManagementView } from './ExamManagementView';
@@ -32,7 +35,13 @@ import { TimetableManagementView } from './TimetableManagementView';
 import { CalendarView } from './CalendarView';
 import { AttendanceManagementView } from './AttendanceManagementView';
 
-export function TeacherView({ activeTab }: { activeTab: string }) {
+export function TeacherView({
+  activeTab,
+  onTabChange,
+}: {
+  activeTab: string;
+  onTabChange?: (tab: string) => void;
+}) {
   const [stats, setStats] = useState<any>(null);
   const [classes, setClasses] = useState<Class[]>([]);
   const [courses, setCourses] = useState<any[]>([]);
@@ -239,8 +248,192 @@ export function TeacherView({ activeTab }: { activeTab: string }) {
         />
       </div>
 
+      {/* OVERVIEW TAB: Executive Summary & Quick Actions */}
+      {activeTab === 'overview' && (
+        <div className="space-y-6">
+          {/* Quick Actions Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button
+              type="button"
+              onClick={() => onTabChange?.('attendance')}
+              className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300 hover:shadow-xs transition text-right group cursor-pointer"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 rounded-xl bg-emerald-50 text-emerald-700 group-hover:scale-105 transition-transform">
+                  <UserCheck className="w-5 h-5" />
+                </div>
+                <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+              </div>
+              <h4 className="font-bold text-xs text-slate-800">ثبت حضور و غیاب</h4>
+              <p className="text-[10px] text-slate-400 mt-0.5">جلسات امروز کلاس‌ها</p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onTabChange?.('exams')}
+              className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-purple-300 hover:shadow-xs transition text-right group cursor-pointer"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 rounded-xl bg-purple-50 text-purple-700 group-hover:scale-105 transition-transform">
+                  <Award className="w-5 h-5" />
+                </div>
+                <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+              </div>
+              <h4 className="font-bold text-xs text-slate-800">آزمون‌ها و بانک سؤالات</h4>
+              <p className="text-[10px] text-slate-400 mt-0.5">طراحی و نمره‌دهی آزمون</p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onTabChange?.('schedules')}
+              className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-blue-300 hover:shadow-xs transition text-right group cursor-pointer"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 rounded-xl bg-blue-50 text-blue-700 group-hover:scale-105 transition-transform">
+                  <CalendarDays className="w-5 h-5" />
+                </div>
+                <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+              </div>
+              <h4 className="font-bold text-xs text-slate-800">برنامه هفتگی تدریس</h4>
+              <p className="text-[10px] text-slate-400 mt-0.5">ساعات و جلسات هفتگی</p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onTabChange?.('analytics')}
+              className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-amber-300 hover:shadow-xs transition text-right group cursor-pointer"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 rounded-xl bg-amber-50 text-amber-700 group-hover:scale-105 transition-transform">
+                  <GraduationCap className="w-5 h-5" />
+                </div>
+                <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+              </div>
+              <h4 className="font-bold text-xs text-slate-800">تحلیل و پایش آموزشی</h4>
+              <p className="text-[10px] text-slate-400 mt-0.5">میانگین و پیشرفت دروس</p>
+            </button>
+          </div>
+
+          {/* 2-Column Mini Snapshots */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Active Classes Snapshot */}
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 rounded-xl bg-blue-50 text-blue-700">
+                    <Layers className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-800 text-sm">کلاس‌های فعال من</h3>
+                    <p className="text-[10px] text-slate-400">شعب تدریس اختصاص‌یافته</p>
+                  </div>
+                </div>
+                {onTabChange && (
+                  <button
+                    type="button"
+                    onClick={() => onTabChange('classes')}
+                    className="text-xs font-bold text-brand-600 hover:text-brand-800 flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>مشاهده همه</span>
+                    <ArrowLeft className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+
+              {classes.length === 0 ? (
+                <EmptyState
+                  title="هنوز کلاسی به شما اختصاص نیافته است"
+                  description="پس از تخصیص کلاس توسط مدیریت مدرسه، لیست در این بخش نمایش داده می‌شود."
+                  icon={<Layers className="w-6 h-6 text-slate-400" />}
+                />
+              ) : (
+                <div className="space-y-2.5">
+                  {classes.slice(0, 4).map((c) => (
+                    <div
+                      key={c.id}
+                      className="p-3 rounded-xl border border-slate-200/70 bg-slate-50/60 flex items-center justify-between text-xs"
+                    >
+                      <div>
+                        <div className="font-bold text-slate-800">{c.name}</div>
+                        <div className="text-[10px] text-slate-500">پایه {c.gradeLevel} • {c.enrollments?.length || 0} دانش‌آموز</div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {c.enrollments?.slice(0, 2).map((e) => (
+                          <button
+                            key={e.id}
+                            type="button"
+                            onClick={() => handleOpenStudent360(e.student?.id || e.id)}
+                            className="px-2 py-1 bg-white hover:bg-brand-50 border border-slate-200 rounded-lg text-[10px] font-medium text-slate-700 transition flex items-center gap-1 shadow-2xs cursor-pointer"
+                            title="پرونده ۳۶۰ درجه"
+                          >
+                            <span>{e.student?.user?.firstName}</span>
+                            <Eye className="w-3 h-3 text-slate-400" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Active Assignments Snapshot */}
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 rounded-xl bg-purple-50 text-purple-700">
+                    <BookOpen className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-800 text-sm">تکالیف درسی اخیر</h3>
+                    <p className="text-[10px] text-slate-400">وضعیت ارسال و پاسخ‌ها</p>
+                  </div>
+                </div>
+                {onTabChange && (
+                  <button
+                    type="button"
+                    onClick={() => onTabChange('assignments')}
+                    className="text-xs font-bold text-brand-600 hover:text-brand-800 flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>مشاهده همه</span>
+                    <ArrowLeft className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+
+              {assignments.length === 0 ? (
+                <EmptyState
+                  title="هنوز تکلیفی تعریف نشده است"
+                  description="برای ارسال تمرین جدید به دانش‌آموزان از تب تکالیف اقدام فرمایید."
+                  icon={<BookOpen className="w-6 h-6 text-slate-400" />}
+                />
+              ) : (
+                <div className="space-y-2.5">
+                  {assignments.slice(0, 4).map((a) => (
+                    <div
+                      key={a.id}
+                      className="p-3 rounded-xl border border-slate-200/70 bg-slate-50/60 flex items-center justify-between text-xs"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="font-bold text-slate-800 line-clamp-1">{a.title}</div>
+                        <div className="text-[10px] text-slate-500">
+                          {a.course?.name || a.class?.name} • مهلت: {formatDate(a.dueDate)}
+                        </div>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-slate-200 text-slate-700">
+                        {a.submissions?.length || 0} پاسخ
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Classes & Students List */}
-      {(activeTab === 'classes' || activeTab === 'overview') && (
+      {activeTab === 'classes' && (
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100">
             <h3 className="font-bold text-slate-800 text-base">کلاس‌ها و دانش‌آموزان من</h3>
@@ -284,7 +477,7 @@ export function TeacherView({ activeTab }: { activeTab: string }) {
       )}
 
       {/* Assignments and Submissions */}
-      {(activeTab === 'assignments' || activeTab === 'overview') && (
+      {activeTab === 'assignments' && (
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex items-center justify-between">
             <div>
@@ -413,7 +606,7 @@ export function TeacherView({ activeTab }: { activeTab: string }) {
       )}
 
       {/* Teacher Tasks */}
-      {(activeTab === 'tasks' || activeTab === 'overview') && (
+      {activeTab === 'tasks' && (
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100">
             <h3 className="font-bold text-slate-800 text-base">تسک‌های ارجاع شده به دبیر</h3>

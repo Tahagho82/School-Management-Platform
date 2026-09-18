@@ -68,31 +68,31 @@ export default function LoginPage() {
   const demoAccounts = [
     {
       role: 'SUPER_ADMIN',
-      title: 'مدیر ارشد کل سامانه',
+      title: 'مدیر ارشد سامانه',
       username: 'superadmin',
-      desc: 'دسترسی نامحدود، مدیریت مدارس، سهمیه‌ها و مجوزها',
+      desc: 'دسترسی کامل، مدیریت مدارس، سهمیه‌ها و صدور لایسنس',
       icon: Shield,
       color: 'border-purple-200 bg-purple-50/70 text-purple-700 hover:bg-purple-100/80 hover:border-purple-300',
     },
     {
       role: 'SCHOOL_ADMIN',
-      title: 'مدیر دبیرستان البرز',
+      title: 'مدیر مدرسه',
       username: 'schooladmin',
-      desc: 'مدیریت کلاس‌ها، انتساب دبیران، تسک‌ها و کنترل مدرسه',
+      desc: 'مدیریت ساختار، کلاس‌ها، دبیران، تسک‌ها و کنترل مدرسه',
       icon: School,
       color: 'border-blue-200 bg-blue-50/70 text-blue-700 hover:bg-blue-100/80 hover:border-blue-300',
     },
     {
       role: 'VICE_PRINCIPAL',
-      title: 'معاون دبیرستان البرز',
+      title: 'معاون آموزشی',
       username: 'viceprincipal',
-      desc: 'مشاهده کلاس‌ها، پایش روزانه و کارتابل پیگیری تسک‌ها',
+      desc: 'نظارت بر کلاس‌ها، پایش روزانه و کارتابل پیگیری تسک‌ها',
       icon: Briefcase,
       color: 'border-cyan-200 bg-cyan-50/70 text-cyan-700 hover:bg-cyan-100/80 hover:border-cyan-300',
     },
     {
       role: 'TEACHER',
-      title: 'دبیر ریاضی (دکتر افشار)',
+      title: 'دبیر',
       username: 'teacher',
       desc: 'ثبت حضور و غیاب، برنامه هفتگی، نمره‌دهی آزمون و تکالیف',
       icon: UserCheck,
@@ -100,15 +100,15 @@ export default function LoginPage() {
     },
     {
       role: 'COUNSELOR',
-      title: 'مشاور تحصیلی (استاد موسوی)',
+      title: 'مشاور',
       username: 'counselor',
-      desc: 'نمای دانش‌آموز ۳۶۰، برنامه‌ریزی مطالعاتی و گزارش کارها',
+      desc: 'پرونده ۳۶۰ درجه، برنامه‌ریزی مطالعاتی و گزارش کارها',
       icon: GraduationCap,
       color: 'border-amber-200 bg-amber-50/70 text-amber-700 hover:bg-amber-100/80 hover:border-amber-300',
     },
     {
       role: 'STUDENT',
-      title: 'دانش‌آموز (آرمان امیدی)',
+      title: 'دانش‌آموز',
       username: 'student',
       desc: 'برنامه روزانه، ثبت سریع گزارش کار، تکالیف و تقویم',
       icon: Sparkles,
@@ -116,7 +116,7 @@ export default function LoginPage() {
     },
     {
       role: 'PARENT',
-      title: 'ولی دانش‌آموز (محمدرضا امیدی)',
+      title: 'والدین',
       username: 'parent',
       desc: 'پرتال اولیا، سوییچ بین فرزندان، وضعیت انضباطی و نمرات',
       icon: Users,
@@ -252,7 +252,7 @@ export default function LoginPage() {
                 ورود سریع جهت ارزیابی و دمو
               </div>
               <h3 className="text-xl font-black text-white mb-2">
-                بررسی محیط سامانه با هر یک از ۷ نقش سازمانی
+                مشاهده سامانه با نقش‌های مختلف
               </h3>
               <p className="text-xs text-slate-300 mb-6 leading-relaxed">
                 جهت سهولت بررسی عملکرد سامانه در جلسه معارفه یا ارزیابی مدیران، با کلیک روی هر کارت مستقیماً وارد میز کار همان نقش می‌شوید:

@@ -37,7 +37,7 @@ export function Header() {
               </span>
             </div>
             <p className="text-[11px] text-slate-500 font-medium">
-              سامانه جامع مدیریت هوشمند مدارس
+              مدیریت هوشمند مدارس
             </p>
           </div>
         </Link>
@@ -45,28 +45,22 @@ export function Header() {
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-7 text-xs font-bold text-slate-600">
           <Link
+            href="/"
+            className="hover:text-brand-600 transition-colors py-1"
+          >
+            خانه
+          </Link>
+          <Link
             href="/features"
             className="hover:text-brand-600 transition-colors py-1"
           >
-            امکانات سامانه
+            امکانات
           </Link>
           <Link
             href="/#roles"
             className="hover:text-brand-600 transition-colors py-1"
           >
-            نقش‌ها و دسترسی‌ها
-          </Link>
-          <Link
-            href="/#student360"
-            className="hover:text-brand-600 transition-colors py-1"
-          >
-            پرونده ۳۶۰°
-          </Link>
-          <Link
-            href="/#security"
-            className="hover:text-brand-600 transition-colors py-1"
-          >
-            امنیت و ایزولاسیون
+            راهکارها
           </Link>
           <Link
             href="/about"
@@ -76,7 +70,7 @@ export function Header() {
           </Link>
         </nav>
 
-        {/* Action Button */}
+        {/* Action Buttons */}
         <div className="hidden md:flex items-center gap-3">
           {isAuthenticated ? (
             <Link
@@ -88,13 +82,21 @@ export function Header() {
               <ArrowLeft className="w-3.5 h-3.5" />
             </Link>
           ) : (
-            <Link
-              href="/login"
-              className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-2"
-            >
-              <span>ورود به سامانه</span>
-              <ArrowLeft className="w-3.5 h-3.5" />
-            </Link>
+            <>
+              <Link
+                href="/login"
+                className="px-3.5 py-2 text-slate-700 hover:text-brand-600 hover:bg-slate-100 rounded-xl text-xs font-bold transition"
+              >
+                مشاهده نسخه نمایشی
+              </Link>
+              <Link
+                href="/login"
+                className="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold transition shadow-sm shadow-brand-500/25 flex items-center gap-2"
+              >
+                <span>ورود به سامانه</span>
+                <ArrowLeft className="w-3.5 h-3.5" />
+              </Link>
+            </>
           )}
         </div>
 
@@ -111,50 +113,42 @@ export function Header() {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden bg-white border-b border-slate-200 px-5 py-5 space-y-4 shadow-xl">
-          <nav className="flex flex-col space-y-3 text-sm font-bold text-slate-700">
+          <nav className="flex flex-col space-y-2 text-sm font-bold text-slate-700">
+            <Link
+              href="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2.5 px-3 rounded-xl hover:bg-slate-50 hover:text-brand-600 transition flex items-center gap-2.5"
+            >
+              <GraduationCap className="w-4 h-4 text-brand-600" />
+              <span>خانه</span>
+            </Link>
             <Link
               href="/features"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-xl hover:bg-slate-50 hover:text-brand-600 transition flex items-center gap-2.5"
+              className="py-2.5 px-3 rounded-xl hover:bg-slate-50 hover:text-brand-600 transition flex items-center gap-2.5"
             >
               <Layers className="w-4 h-4 text-brand-600" />
-              <span>امکانات سامانه</span>
+              <span>امکانات</span>
             </Link>
             <Link
               href="/#roles"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-xl hover:bg-slate-50 hover:text-brand-600 transition flex items-center gap-2.5"
+              className="py-2.5 px-3 rounded-xl hover:bg-slate-50 hover:text-brand-600 transition flex items-center gap-2.5"
             >
               <Sparkles className="w-4 h-4 text-brand-600" />
-              <span>نقش‌ها و دسترسی‌ها</span>
-            </Link>
-            <Link
-              href="/#student360"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-xl hover:bg-slate-50 hover:text-brand-600 transition flex items-center gap-2.5"
-            >
-              <GraduationCap className="w-4 h-4 text-brand-600" />
-              <span>پرونده ۳۶۰° دانش‌آموز</span>
-            </Link>
-            <Link
-              href="/#security"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-xl hover:bg-slate-50 hover:text-brand-600 transition flex items-center gap-2.5"
-            >
-              <Shield className="w-4 h-4 text-brand-600" />
-              <span>امنیت و ایزولاسیون</span>
+              <span>راهکارها</span>
             </Link>
             <Link
               href="/about"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-xl hover:bg-slate-50 hover:text-brand-600 transition flex items-center gap-2.5"
+              className="py-2.5 px-3 rounded-xl hover:bg-slate-50 hover:text-brand-600 transition flex items-center gap-2.5"
             >
               <Info className="w-4 h-4 text-brand-600" />
               <span>درباره سامانه</span>
             </Link>
           </nav>
 
-          <div className="pt-3 border-t border-slate-100">
+          <div className="pt-3 border-t border-slate-100 space-y-2">
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
@@ -165,14 +159,23 @@ export function Header() {
                 <span>ورود به میز کار</span>
               </Link>
             ) : (
-              <Link
-                href="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2"
-              >
-                <span>ورود به سامانه</span>
-                <ArrowLeft className="w-4 h-4" />
-              </Link>
+              <>
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2"
+                >
+                  <span>مشاهده نسخه نمایشی</span>
+                </Link>
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2"
+                >
+                  <span>ورود به سامانه</span>
+                  <ArrowLeft className="w-4 h-4" />
+                </Link>
+              </>
             )}
           </div>
         </div>

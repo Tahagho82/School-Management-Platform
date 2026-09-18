@@ -5,344 +5,384 @@ import Link from 'next/link';
 import { Header } from '../../components/public/Header';
 import { Footer } from '../../components/public/Footer';
 import {
-  Building2,
-  GraduationCap,
-  Sparkles,
-  Calendar,
-  CheckCircle2,
-  Users,
-  ShieldCheck,
+  School,
   BookOpen,
-  FileSpreadsheet,
-  Clock,
-  Layers,
-  ArrowLeft,
-  ChevronLeft,
-  Search,
-  Check,
   Award,
-  Bell,
-  Cpu,
+  HeartHandshake,
+  CalendarDays,
+  UserCheck,
+  Users,
+  BarChart3,
+  Sparkles,
+  ArrowLeft,
+  CheckCircle2,
   Lock,
+  Clock,
+  ShieldCheck,
+  Check,
 } from 'lucide-react';
 
 export default function FeaturesPage() {
-  const [activeTab, setActiveTab] = useState<string>('all');
+  const [activeCategory, setActiveCategory] = useState<string>('all');
 
-  const modules = [
+  const categories = [
     {
       id: 'admin',
-      category: 'مدیریت و پیکربندی',
-      title: 'مدیریت سازمانی مدرسه و ساختار تحصیلی',
-      shortDesc: 'مدیریت مستقل شعب، پایه‌ها، کلاس‌ها، سهمیه‌ها و صدور مجوزهای کاربری با تفکیک کامل اطلاعات مدارس.',
-      icon: Building2,
+      name: 'مدیریت مدرسه',
+      icon: School,
+      tagline: 'ساختار، کلاس‌ها، کاربران و سهمیه‌ها',
       color: 'from-blue-600 to-indigo-600',
       badgeColor: 'bg-blue-50 text-blue-700 border-blue-200',
       features: [
         {
-          name: 'تفکیک مستقل اطلاعات مدارس',
-          desc: 'حفاظت کامل از اطلاعات هر مدرسه در سطح پایگاه‌داده به طوری که هیچ کاربری به اطلاعات مدرسه دیگر دسترسی ندارد.',
+          title: 'مدیریت پایه‌ها، کلاس‌ها و دروس',
+          whatItDoes: 'تعریف ساختار آموزشی مدرسه، پایه‌های تحصیلی (دهم، یازدهم، دوازدهم)، رشته‌ها و انتساب دروس به کلاس‌ها با ثبت ظرفیت.',
+          whoUses: 'مدیر مدرسه و معاون آموزشی',
+          problemSolved: 'حذف ناهماهنگی در تعریف شعب و جلوگیری از پراکندگی اطلاعات دانش‌آموزان و ساعات تدریس.',
         },
         {
-          name: 'مدیریت کلاس‌ها، پایه‌ها و رشته‌ها',
-          desc: 'تعریف ساختار آموزشی، پایه‌های تحصیلی (دهم، یازدهم، دوازدهم) و رشته‌ها با تعیین ظرفیت و سال تحصیلی جاری.',
+          title: 'انتساب دبیران و کنترل بار کاری',
+          whatItDoes: 'تعیین دبیر مشخص برای هر درس و کلاس همراه با کنترل سرفصل‌های آموزشی و زمان‌بندی هفتگی.',
+          whoUses: 'مدیر مدرسه',
+          problemSolved: 'جلوگیری از تداخل ساعات تدریس معلمان و تضمین پوشش کامل تمام دروس سال تحصیلی.',
         },
         {
-          name: 'انتساب دبیران به دروس و کلاس‌ها',
-          desc: 'ماتریس انتساب دقیق دبیر به کلاس و درس مشخص همراه با تعیین سرفصل و ساعات مجاز تدریس.',
-        },
-        {
-          name: 'کنترل ظرفیت و مجوزهای کاربران',
-          desc: 'پایش سقف تعداد مجاز دانش‌آموزان، دبیران و پرسنل مدرسه بر اساس مجوز فعال مدرسه.',
-        },
-        {
-          name: 'ثبت وقایع و حسابرسی جامع رویدادها',
-          desc: 'ثبت سیستمی کلیه تغییرات مهم سازمانی، ویرایش‌ها، تخصیص‌ها و ورودها با جزئیات دقیق و کاربر مجری.',
+          title: 'کنترل ظرفیت و مدیریت کاربران',
+          whatItDoes: 'مدیریت پرونده کادر مدرسه و دانش‌آموزان، کنترل سقف ظرفیت مجاز و فعال‌سازی یا تعلیق حساب‌ها.',
+          whoUses: 'مدیر مدرسه و مدیر ارشد',
+          problemSolved: 'نظارت دقیق بر سهمیه لایسنس و ممانعت از ثبت‌نام‌های فراتر از ظرفیت فیزیکی یا قانونی کلاس‌ها.',
         },
       ],
-      capabilities: ['تفکیک مستقل اطلاعات', 'سقف ظرفیت هوشمند', 'لاگ حسابرسی کامل', 'کنترل دسترسی متناسب با نقش'],
     },
     {
       id: 'academics',
-      category: 'آموزش و آزمون',
-      title: 'آموزش، بانک سوال، آزمون آنلاین و تکالیف',
-      shortDesc: 'سامانه یکپارچه طراحی و برگزاری آزمون، بانک سوالات با پشتیبانی فرمول‌های علمی، ارسال تکالیف و صدور کارنامه تحصیلی.',
+      name: 'آموزش و تکالیف',
       icon: BookOpen,
-      color: 'from-emerald-600 to-teal-600',
-      badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      features: [
-        {
-          name: 'بانک سوالات هوشمند با فرمول‌های علمی و ریاضی',
-          desc: 'امکان تعریف سوالات چندگزینه‌ای و تشریحی با پشتیبانی از فرمول‌های ریاضی و فیزیک پیچیده و پیوست مدیا.',
-        },
-        {
-          name: 'برگزاری آزمون‌های آنلاین زمان‌دار',
-          desc: 'تعریف بازه زمانی برگزاری، محدودیت زمان پاسخگویی به دقیقه، و ثبت خودکار پاسخ‌ها با پایان زمان.',
-        },
-        {
-          name: 'تصحیح دومرحله‌ای و ثبت بازخورد دبیر',
-          desc: 'تصحیح خودکار سوالات تستی و کارتابل تصحیح دستی سوالات تشریحی همراه با ثبت نمره و پیام توضیحی دبیر.',
-        },
-        {
-          name: 'تکالیف درسی با مهلت تحویل',
-          desc: 'بارگذاری تکلیف توسط دبیر با پیوست فایل راهنما و کارتابل بارگذاری پاسخ توسط دانش‌آموز با پیگیری وضعیت تحویل.',
-        },
-        {
-          name: 'صدور کارنامه و رتبه‌بندی کلاسی',
-          desc: 'محاسبه نمره کل، درصد پاسخگویی، وضعیت قبولی و رتبه کلاسی دانش‌آموز در هر آزمون به صورت آنی.',
-        },
-      ],
-      capabilities: ['فرمول‌های علمی و ریاضی', 'پیوست فایل و مدیا', 'تصحیح خودکار و دستی', 'محاسبه نمره و تراز'],
-    },
-    {
-      id: 'counseling',
-      category: 'مشاوره و پایش',
-      title: 'هدایت تحصیلی، برنامه مطالعاتی و نمای ۳۶۰',
-      shortDesc: 'پایش همه‌جانبه فرآیند یادگیری، تدوین بودجه‌بندی هفتگی و گزارش‌کار روزانه با رویکرد تربیتی حمایتی.',
-      icon: GraduationCap,
-      color: 'from-amber-500 to-orange-600',
-      badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
-      features: [
-        {
-          name: 'نمای دانش‌آموز ۳۶۰ (Student 360)',
-          desc: 'داشبورد اختصاصی مشاور شامل تاریخچه نمرات، وضعیت آزمون‌ها، حضور و غیاب، گزارش‌کارهای هفتگی و یادداشت‌ها.',
-        },
-        {
-          name: 'برنامه‌ریزی مطالعاتی هفتگی (Study Plans)',
-          desc: 'تعریف برنامه‌های گام‌به‌گام برای هر درس با تعیین سهمیه مطالعه تستی، تشریحی و بودجه‌بندی زمانی دقیق.',
-        },
-        {
-          name: 'ثبت آسان گزارش کار روزانه (Work Reports)',
-          desc: 'فرم استاندارد و سریع برای ثبت دقایق مطالعه، تعداد تست‌های درست/نادرست و ضریب بازدهی توسط دانش‌آموز.',
-        },
-        {
-          name: 'پایش ۳۰ روزه عملکرد با ایمنی ریاضی',
-          desc: 'تحلیل آماری ساعات مطالعه و مقایسه برنامه با اجرا با فرمول‌های ایمن در برابر تقسیم بر صفر (Zero-Division Safe).',
-        },
-        {
-          name: 'هشدارهای نظارتی حمایتی (Non-Diagnostic)',
-          desc: 'شناسایی الگوهای افت تحصیلی یا فشار مفرط با ادبیات حمایتی و بدون برچسب‌گذاری روانی بر روی دانش‌آموز.',
-        },
-      ],
-      capabilities: ['پرونده جامع ۳۶۰', 'فرمول‌های ایمن ریاضی', 'ادبیات حمایتی آموزشی', 'پایش بودجه‌بندی دروس'],
-    },
-    {
-      id: 'scheduling',
-      category: 'زمان‌بندی و تقویم',
-      title: 'برنامه هفتگی، موتور ضدتداخل و تقویم یکپارچه',
-      shortDesc: 'تنظیم خودکار ساعات درسی، مدیریت جلسات، و تقویم هوشمند با نمایش همزمان جلسات، آزمون‌ها و تکالیف.',
-      icon: Calendar,
+      tagline: 'تکالیف درسی، اشتراک منابع و بازخورد دبیر',
       color: 'from-indigo-600 to-purple-600',
       badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
       features: [
         {
-          name: 'موتور تشخیص و پیشگیری تداخل سه‌بعدی',
-          desc: 'کنترل خودکار عدم تداخل زمانی دبیر، کلاس درس و شماره اتاق به صورت بلادرنگ در هنگام زمان‌بندی.',
+          title: 'تعریف و ارسال تکلیف با مهلت تحویل',
+          whatItDoes: 'بارگذاری صورت تکلیف، پیوست فایل‌های کمکی و تعیین ضرب‌الاجل دقیق برای دانش‌آموزان کلاس.',
+          whoUses: 'دبیران و معلمان',
+          problemSolved: 'فراموشی تکالیف توسط دانش‌آموزان و پایان دادن به ارسال نامنظم پاسخ‌ها در پیام‌رسان‌ها.',
         },
         {
-          name: 'مدیریت جلسات درسی (Class Sessions)',
-          desc: 'تولید جلسات بر اساس برنامه هفتگی با تعیین مبحث تدریس (Topic) و یادداشت‌های هماهنگی کلاس.',
+          title: 'کارتابل تحویل آنلاین و بررسی پاسخ‌ها',
+          whatItDoes: 'امکان بارگذاری پاسخ تکلیف توسط دانش‌آموز و مشاهده وضعیت تحویل و مهلت باقی‌مانده.',
+          whoUses: 'دانش‌آموزان و دبیران',
+          problemSolved: 'جمع‌آوری منظم تمرین‌ها در یک مکان امن با تاریخچه دقیق زمان ارسال.',
         },
         {
-          name: 'تقویم ۳ رویدادی یکپارچه',
-          desc: 'نمایش رویدادها در سه دسته متمایز رنگی: جلسات درسی (آبی)، آزمون‌ها (بنفش) و مهلت تکالیف (سبز).',
-        },
-        {
-          name: 'انعطاف در نماهای تقویم',
-          desc: 'مشاهده تقویم به صورت روزانه، هفتگی و ماهانه با امکان فیلتر تاریخ و ناوبری سریع در سال تحصیلی.',
-        },
-        {
-          name: 'دقت منطقه زمانی محلی (Timezone-Safe)',
-          desc: 'استفاده از الگوریتم‌های استاندارد تبدیل تاریخ محلی برای جلوگیری از خطاهای شیفت زمانی در تقویم.',
+          title: 'ثبت نمره، بازخورد و راهنمایی دبیر',
+          whatItDoes: 'ثبت نمره و یادداشت تشویقی یا اصلاحی توسط دبیر برای هر تکلیف ارسالی.',
+          whoUses: 'دبیران، دانش‌آموزان و اولیا',
+          problemSolved: 'آگاهی سریع دانش‌آموز و خانواده از نقاط قوت و ضعف پیش از امتحانات پایانی.',
         },
       ],
-      capabilities: ['موتور ضدتداخل ۳ جهته', 'تقویم ۳ رویدادی', 'تولید خودکار جلسات', 'سازگاری کامل با تقویم ملی'],
     },
     {
-      id: 'attendance',
-      category: 'حضور و غیاب',
-      title: 'حضور و غیاب کلاسی و پایش انضباطی',
-      shortDesc: 'ثبت سریع و اتمیک وضعیت کلاسی، ثبت یادداشت انضباطی و تحلیل نرخ پایداری و مشارکت دانش‌آموز.',
-      icon: CheckCircle2,
-      color: 'from-cyan-600 to-blue-600',
-      badgeColor: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+      id: 'exams',
+      name: 'آزمون و ارزیابی',
+      icon: Award,
+      tagline: 'بانک سؤالات، آزمون آنلاین و صدور کارنامه',
+      color: 'from-purple-600 to-pink-600',
+      badgeColor: 'bg-purple-50 text-purple-700 border-purple-200',
       features: [
         {
-          name: 'ثبت اتمیک حضور و غیاب جلسه',
-          desc: 'ثبت وضعیت تمام دانش‌آموزان کلاس با یک کلیک در دسته‌های حاضر، غایب، تأخیر و غیبت موجه.',
+          title: 'بانک سؤالات با فرمول‌های علمی و ریاضی',
+          whatItDoes: 'امکان ثبت و دسته‌بندی سؤالات تستی و تشریحی با پشتیبانی از فرمول‌های ریاضی و فیزیک و شکل‌ها.',
+          whoUses: 'دبیران',
+          problemSolved: 'دشواری تایپ فرمول‌های پیچیده علمی و مدیریت پراکنده سؤالات امتحانی.',
         },
         {
-          name: 'محاسبه نرخ انضباط و حضور پایدار',
-          desc: 'محاسبه دقیق درصد حضور به کل جلسات با تضمین عدم مواجهه با خطای عدم ثبت جلسه یا مقادیر صفر.',
+          title: 'برگزاری آزمون‌های زمان‌دار برخط',
+          whatItDoes: 'زمان‌بندی تاریخ برگزاری، محدودیت زمان پاسخگویی به دقیقه و جمع‌آوری خودکار پاسخ‌ها.',
+          whoUses: 'دانش‌آموزان و دبیران',
+          problemSolved: 'حذف هزینه‌های سنگین چاپ کاغذ آزمون و کنترل دقیق زمان ارزشیابی.',
         },
         {
-          name: 'یادداشت‌های اختصاصی هر جلسه',
-          desc: 'امکان ثبت یادداشت رفتاری یا ملاحظات پزشکی برای هر دانش‌آموز در هنگام ثبت حضور توسط دبیر.',
-        },
-        {
-          name: 'پایش غیبت‌های متوالی',
-          desc: 'اطلاع‌رسانی فوری به کادر مدرسه و معاون آموزشی در صورت ثبت ۲ جلسه غیبت متوالی.',
-        },
-        {
-          name: 'تطبیق کارنامه انضباطی با نمرات تحصیلی',
-          desc: 'بررسی همبستگی غیبت‌های غیرموجه با افت نمرات آزمون‌ها در گزارش‌های تحلیلی کادر اجرایی.',
+          title: 'تصحیح خودکار و صدور کارنامه تحلیلی',
+          whatItDoes: 'تصحیح آنی سؤالات چهارگزینه‌ای، کارتابل تصحیح تشریحی و محاسبه درصد، میانگین و رتبه کلاسی.',
+          whoUses: 'دبیران، مدیران، دانش‌آموزان و اولیا',
+          problemSolved: 'صرفه‌جویی در ساعت‌ها وقت تصحیح اوراق و صدور بی‌درنگ کارنامه برای خانواده‌ها.',
         },
       ],
-      capabilities: ['ثبت سریع دسته‌جمعی', 'محاسبه درصد حضور پایدار', 'ثبت یادداشت انضباطی', 'اطلاع‌رسانی بلادرنگ'],
+    },
+    {
+      id: 'counseling',
+      name: 'مشاوره و هدایت تحصیلی',
+      icon: HeartHandshake,
+      tagline: 'پرونده ۳۶۰ درجه، پایش تحصیلی و حمایت تربیتی',
+      color: 'from-amber-600 to-orange-600',
+      badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
+      features: [
+        {
+          title: 'پرونده جامع ۳۶۰ درجه دانش‌آموز',
+          whatItDoes: 'نمایش تجمیعی نمرات، غیبت‌ها، تکالیف، ساعات مطالعه و رویدادهای تحصیلی در یک دراور اختصاصی.',
+          whoUses: 'مشاور، مدیر مدرسه و دبیران',
+          problemSolved: 'تصمیم‌گیری آگاهانه درباره هدایت تحصیلی بر اساس اطلاعات مستند و چندبُعدی به جای حدس و گمان.',
+        },
+        {
+          title: 'پایش روند ۳۰ روز اخیر',
+          whatItDoes: 'تحلیل آماری ساعات مطالعه و نمرات در طول ماه با محاسبات ایمن و پایدار ریاضی.',
+          whoUses: 'مشاور و مدیر مدرسه',
+          problemSolved: 'تشخیص زودهنگام افت انگیزه یا افت تحصیلی پیش از موعد آزمون‌های نهایی.',
+        },
+        {
+          title: 'هشدارهای نظارتی حمایتی',
+          whatItDoes: 'شناسایی الگوهای نیازمند توجه با ادبیات حمایتی بدون برچسب‌گذاری بر روی دانش‌آموز.',
+          whoUses: 'مشاور تحصیلی',
+          problemSolved: 'ایجاد فضای امن برای مداخله مثبت مشاوره‌ای و حفظ کرامت انسانی دانش‌آموز.',
+        },
+      ],
+    },
+    {
+      id: 'planning',
+      name: 'برنامه‌ریزی مطالعاتی',
+      icon: Clock,
+      tagline: 'برنامه درسی هفتگی، بودجه‌بندی و گزارش کار',
+      color: 'from-teal-600 to-emerald-600',
+      badgeColor: 'bg-teal-50 text-teal-700 border-teal-200',
+      features: [
+        {
+          title: 'تدوین برنامه مطالعاتی اختصاصی',
+          whatItDoes: 'تنظیم برنامه درسی هفتگی برای هر دانش‌آموز با تعیین ساعات مطالعه تستی و تشریحی.',
+          whoUses: 'مشاور تحصیلی و دانش‌آموز',
+          problemSolved: 'سردرگمی دانش‌آموز در تقسیم زمان میان دروس مختلف در طول هفته.',
+        },
+        {
+          title: 'ثبت آسان گزارش کار روزانه',
+          whatItDoes: 'فرم سریع و بهینه برای ثبت ساعات مطالعه و تعداد تست‌های زده‌شده در پایان هر روز.',
+          whoUses: 'دانش‌آموز و اولیا',
+          problemSolved: 'فراموشی گزارش‌دهی روزانه و تسهیل فرآیند ثبت عملکرد بدون خستگی کاربر.',
+        },
+        {
+          title: 'سنجش انطباق برنامه با اجرا',
+          whatItDoes: 'مقایسه ساعات مطالعه پیش‌بینی‌شده با ساعات واقعی اجرا و نمایش درصد تحقق برنامه.',
+          whoUses: 'مشاور و خانواده',
+          problemSolved: 'سنجش واقع‌بینانه عادت‌های مطالعه و اصلاح تدریجی بودجه‌بندی هفتگی.',
+        },
+      ],
+    },
+    {
+      id: 'scheduling',
+      name: 'برنامه هفتگی و حضور و غیاب',
+      icon: UserCheck,
+      tagline: 'موتور ضدتداخل، ثبت حضور و انضباط کلاسی',
+      color: 'from-emerald-600 to-cyan-600',
+      badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      features: [
+        {
+          title: 'موتور پیشگیری از تداخل برنامه هفتگی',
+          whatItDoes: 'بررسی همزمان تداخل دبیر، کلاس درس و سالن در جدول زمان‌بندی هفتگی.',
+          whoUses: 'معاون آموزشی و مدیر مدرسه',
+          problemSolved: 'حذف خطاهای انسانی در هم‌پوشانی ساعات تدریس معلمان یا اشغال همزمان اتاق‌ها.',
+        },
+        {
+          title: 'ثبت سریع و یکپارچه حضور و غیاب',
+          whatItDoes: 'ثبت وضعیت حاضر، غایب، تأخیر یا موجه برای تمام دانش‌آموزان کلاس با یک کلیک در هر جلسه.',
+          whoUses: 'دبیران و معاونت آموزشی',
+          problemSolved: 'حذف دفاتر سنتی حضور و غیاب و صرفه‌جویی در وقت ارزشمند ابتدای هر جلسه درس.',
+        },
+        {
+          title: 'محاسبه نرخ انضباط و گزارش غیبت‌ها',
+          whatItDoes: 'محاسبه درصد حضور پایدار در طول ترم و نمایش موارد غیبت غیرموجه به کادر مدرسه.',
+          whoUses: 'معاون مدرسه، مدیر و اولیا',
+          problemSolved: 'اطلاع‌رسانی سریع غیبت‌ها به والدین و پیشگیری از بی‌نظمی‌های آموزشی.',
+        },
+      ],
     },
     {
       id: 'parent',
-      category: 'ارتباطات و اولیا',
-      title: 'پرتال اولیا و سامانه ارتباطی چندفرزند',
-      shortDesc: 'دسترسی شفاف والدین به وضعیت تحصیلی، انضباطی و برنامه‌ریزی فرزندان با سوییچ آسان و امنیت کامل حریم خصوصی.',
+      name: 'ارتباط با والدین',
       icon: Users,
+      tagline: 'پرتال اولیا، سوییچ چندفرزند و شفافیت',
       color: 'from-rose-600 to-pink-600',
       badgeColor: 'bg-rose-50 text-rose-700 border-rose-200',
       features: [
         {
-          name: 'سوییچ یکپارچه بین فرزندان در خانواده',
-          desc: 'امکان مدیریت و مشاهده وضعیت چند فرزند در پایه‌ها یا کلاس‌های مختلف با یک حساب کاربری بدون نیاز به خروج و ورود مجدد.',
+          title: 'سوییچ آسان میان فرزندان در خانواده',
+          whatItDoes: 'دسترسی والدین به وضعیت تحصیلی چند فرزند در پایه‌ها یا کلاس‌های مختلف با یک حساب کاربری.',
+          whoUses: 'اولیا و سرپرست خانواده',
+          problemSolved: 'عدم نیاز به چند حساب کاربری مجزا برای والدینی که بیش از یک فرزند در مدرسه دارند.',
         },
         {
-          name: 'حفظ کامل حریم خصوصی و امنیت اطلاعات',
-          desc: 'کنترل سخت‌گیرانه دسترسی که دسترسی والدین را به شکل قطعی فقط به پرونده فرزندان ثبت‌شده خودشان محدود می‌سازد.',
+          title: 'مشاهده برخط نمرات و کارنامه‌ها',
+          whatItDoes: 'مشاهده نمرات آزمون‌ها، تکالیف و ارزیابی دبیران به محض ثبت در سیستم.',
+          whoUses: 'اولیا',
+          problemSolved: 'پایان دادن به بی‌خبری والدین از نمرات ماهانه و آگاهی به موقع از روند یادگیری.',
         },
         {
-          name: 'پایش فوری وضعیت نمرات و تکالیف',
-          desc: 'مشاهده آخرین نمرات آزمون‌ها، تکالیف بررسی‌شده و نظر تشویقی دبیران به تفکیک دروس.',
-        },
-        {
-          name: 'اطلاع از غیبت‌ها و وضعیت حضور',
-          desc: 'مشاهده کارنامه حضور و غیاب فرزند در هر درس به محض ثبت توسط دبیر کلاس.',
-        },
-        {
-          name: 'اعلان‌های سیستمی و پیامکی',
-          desc: 'دریافت اعلان‌های زمان‌بندی آزمون، ضرب‌الاجل تکالیف و رویدادهای تقویم آموزشی مدرسه.',
+          title: 'پایش حضور و غیاب و اعلان‌های مدرسه',
+          whatItDoes: 'دریافت برخط وضعیت حضور و تأخیر فرزند و پیام‌های رسمی مدرسه.',
+          whoUses: 'اولیا و معاونت مدرسه',
+          problemSolved: 'کاهش مراجعات حضوری و تماس‌های تلفنی مکرر با دفتر مدرسه.',
         },
       ],
-      capabilities: ['سوییچ چندفرزند', 'امنیت کامل حریم خصوصی', 'شفافیت عملکردی اولیا', 'اعلان‌های بلادرنگ'],
+    },
+    {
+      id: 'reports',
+      name: 'گزارش‌ها و تحلیل عملکرد',
+      icon: BarChart3,
+      tagline: 'داشبوردهای مدیریتی، شاخص‌ها و کارنامه‌ها',
+      color: 'from-cyan-600 to-blue-700',
+      badgeColor: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+      features: [
+        {
+          title: 'داشبورد مدیریتی شاخص‌های کلیدی (KPIs)',
+          whatItDoes: 'نمایش یکجای آمار دانش‌آموزان، معلمان، کلاس‌ها، نرخ حضور کلی و میانگین عملکرد.',
+          whoUses: 'مدیر مدرسه و مدیر ارشد',
+          problemSolved: 'بی‌نیازی از استخراج دستی آمار در جلسات هیئت امنا و گزارش‌های دوره‌ای.',
+        },
+        {
+          title: 'تحلیل میانگین دروس و توزیع نمرات',
+          whatItDoes: 'نمودارهای مقایسه‌ای میانگین نمرات کلاس‌ها و دروس مختلف برای شناسایی قوت‌ها.',
+          whoUses: 'مدیر، معاون آموزشی و دبیران',
+          problemSolved: 'امکان ارزیابی کیفیت تدریس و برنامه‌ریزی برای کلاس‌های تقویتی هدفمند.',
+        },
+        {
+          title: 'تقویم یکپارچه رویدادهای آموزشی',
+          whatItDoes: 'تجمیع جلسات درسی، مهلت تحویل تکالیف و تاریخ آزمون‌ها در یک تقویم منسجم.',
+          whoUses: 'تمام کاربران سامانه',
+          problemSolved: 'جلوگیری از تداخل امتحانات و ایجاد تعادل در بار امتحانی دانش‌آموزان.',
+        },
+      ],
     },
   ];
 
-  const filteredModules = activeTab === 'all' ? modules : modules.filter((m) => m.id === activeTab);
+  const filteredCategories =
+    activeCategory === 'all'
+      ? categories
+      : categories.filter((c) => c.id === activeCategory);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-brand-500 selection:text-white">
       <Header />
 
-      <main className="flex-1">
+      <main className="flex-1 space-y-16 py-12">
         {/* Page Hero */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-brand-950 via-slate-900 to-slate-900 text-white py-20 px-4">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(14,165,233,0.15),rgba(255,255,255,0))]"></div>
-          <div className="max-w-7xl mx-auto relative z-10 text-center">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/10 border border-brand-400/20 text-brand-300 text-xs font-semibold mb-6 backdrop-blur-xs">
+        <section className="relative overflow-hidden bg-gradient-to-b from-brand-950 via-slate-900 to-slate-900 text-white py-16 px-4">
+          <div className="max-w-7xl mx-auto text-center space-y-5 relative z-10">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/10 border border-brand-400/20 text-brand-300 text-xs font-bold backdrop-blur-xs">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              <span>معماری ماژولار و قابلیت‌های عملیاتی سامانه دانا</span>
+              <span>پوشش کامل نیازهای مدیریت و آموزش مدرسه</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight max-w-4xl mx-auto">
-              ۶ ستون تخصصی برای پوشش کامل <br />
-              <span className="bg-gradient-to-r from-brand-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent">
-                نیازهای آموزشی، اجرایی و مشاوره‌ای مدارس
-              </span>
+
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight max-w-3xl mx-auto">
+              امکانات سامانه دانا
             </h1>
-            <p className="mt-6 text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
-              تمام قابلیت‌های زیر در نسخه فعلی سامانه پیاده‌سازی، یکپارچه‌سازی و با صدها آزمون خودکار صحت‌سنجی شده‌اند و هم‌اکنون در محیط دمو قابل استفاده می‌باشند.
+
+            <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+              ۸ حوزه تخصصی طراحی‌شده بر اساس نیازهای واقعی روزانه مدارس، برای هماهنگی کامل میان مدیریت، دبیران، مشاوران، دانش‌آموزان و اولیا.
             </p>
 
-            {/* Module Filter Tabs */}
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-2 max-w-4xl mx-auto">
+            {/* Category Filter Pills */}
+            <div className="pt-6 flex flex-wrap items-center justify-center gap-2 max-w-4xl mx-auto">
               <button
-                onClick={() => setActiveTab('all')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  activeTab === 'all'
-                    ? 'bg-brand-600 text-white shadow-lg shadow-brand-500/25'
+                onClick={() => setActiveCategory('all')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  activeCategory === 'all'
+                    ? 'bg-brand-600 text-white shadow-md shadow-brand-500/25'
                     : 'bg-white/10 text-slate-300 hover:bg-white/15'
                 }`}
               >
-                همه ماژول‌ها (۶ بخش)
+                همه امکانات (۸ حوزه)
               </button>
-              {modules.map((m) => (
+              {categories.map((c) => (
                 <button
-                  key={m.id}
-                  onClick={() => setActiveTab(m.id)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                    activeTab === m.id
-                      ? 'bg-brand-600 text-white shadow-lg shadow-brand-500/25'
+                  key={c.id}
+                  onClick={() => setActiveCategory(c.id)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    activeCategory === c.id
+                      ? 'bg-brand-600 text-white shadow-md shadow-brand-500/25'
                       : 'bg-white/10 text-slate-300 hover:bg-white/15'
                   }`}
                 >
-                  {m.category}
+                  {c.name}
                 </button>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Modules Detailed Showcase */}
-        <section className="py-16 px-4 max-w-7xl mx-auto space-y-16">
-          {filteredModules.map((mod, idx) => {
-            const ModIcon = mod.icon;
+        {/* Detailed Categories List */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {filteredCategories.map((cat, idx) => {
+            const CatIcon = cat.icon;
             return (
               <div
-                key={mod.id}
-                id={mod.id}
-                className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-10 shadow-xs hover:shadow-md transition-shadow"
+                key={cat.id}
+                id={cat.id}
+                className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-10 shadow-xs hover:shadow-md transition-shadow space-y-8"
               >
-                {/* Module Header */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-slate-100">
-                  <div className="flex items-start gap-4">
+                {/* Category Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                  <div className="flex items-center gap-4">
                     <div
-                      className={`w-14 h-14 rounded-2xl bg-gradient-to-tr ${mod.color} flex items-center justify-center text-white shadow-lg shadow-brand-500/15 shrink-0`}
+                      className={`w-14 h-14 rounded-2xl bg-gradient-to-tr ${cat.color} flex items-center justify-center text-white shadow-md shadow-brand-500/15 shrink-0`}
                     >
-                      <ModIcon className="w-7 h-7" />
+                      <CatIcon className="w-7 h-7" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-md border ${mod.badgeColor}`}>
-                          ماژول ۰{idx + 1} • {mod.category}
+                        <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-md border ${cat.badgeColor}`}>
+                          بخش ۰{idx + 1}
                         </span>
                       </div>
                       <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                        {mod.title}
+                        {cat.name}
                       </h2>
-                      <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
-                        {mod.shortDesc}
+                      <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                        {cat.tagline}
                       </p>
                     </div>
                   </div>
 
-                  {/* Capability Tags */}
-                  <div className="flex flex-wrap gap-1.5 md:justify-end max-w-xs">
-                    {mod.capabilities.map((cap) => (
-                      <span
-                        key={cap}
-                        className="text-[11px] font-medium bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg"
-                      >
-                        ✓ {cap}
-                      </span>
-                    ))}
-                  </div>
+                  <Link
+                    href="/login"
+                    className="self-start sm:self-auto px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-2"
+                  >
+                    <span>بررسی در محیط دمو</span>
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
 
-                {/* Module Features Grid */}
-                <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {mod.features.map((feat, fIdx) => (
+                {/* 3 Core Questions per Feature */}
+                <div className="grid md:grid-cols-3 gap-6">
+                  {cat.features.map((feat, fIdx) => (
                     <div
-                      key={feat.name}
-                      className="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/60 hover:bg-slate-50 hover:border-brand-200 transition-colors flex flex-col justify-between"
+                      key={fIdx}
+                      className="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/60 flex flex-col justify-between space-y-4 hover:border-brand-200 transition-colors"
                     >
-                      <div>
-                        <div className="flex items-center gap-2 mb-2">
-                          <div className="w-6 h-6 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-brand-600 font-black text-xs shrink-0 shadow-xs">
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2">
+                          <span className="w-6 h-6 rounded-lg bg-white border border-slate-200 text-brand-600 font-bold text-xs flex items-center justify-center shrink-0">
                             {fIdx + 1}
-                          </div>
-                          <h3 className="font-bold text-sm text-slate-800 leading-snug">
-                            {feat.name}
+                          </span>
+                          <h3 className="font-bold text-sm text-slate-900 leading-snug">
+                            {feat.title}
                           </h3>
                         </div>
-                        <p className="text-xs text-slate-600 leading-relaxed mt-2">
-                          {feat.desc}
-                        </p>
+
+                        {/* What it does */}
+                        <div className="space-y-1 text-xs">
+                          <span className="font-bold text-slate-700 block">چه کاری انجام می‌دهد؟</span>
+                          <p className="text-slate-600 leading-relaxed">{feat.whatItDoes}</p>
+                        </div>
+
+                        {/* Who uses */}
+                        <div className="space-y-1 text-xs">
+                          <span className="font-bold text-slate-700 block">چه کسی استفاده می‌کند؟</span>
+                          <p className="text-brand-700 font-medium">{feat.whoUses}</p>
+                        </div>
+
+                        {/* Problem solved */}
+                        <div className="space-y-1 text-xs">
+                          <span className="font-bold text-slate-700 block">چه مشکلی را حل می‌کند؟</span>
+                          <p className="text-slate-600 leading-relaxed">{feat.problemSolved}</p>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -352,63 +392,23 @@ export default function FeaturesPage() {
           })}
         </section>
 
-        {/* Engineering Reliability Banner */}
-        <section className="py-16 px-4 bg-slate-900 text-white">
-          <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7">
-              <span className="text-xs font-bold text-brand-400 uppercase tracking-wider">
-                کیفیت فنی و پایداری سازمانی
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black mt-2 mb-4 leading-tight">
-                پلتفرمی مهندسی‌شده با استانداردهای مدرن وب و امنیت داده‌ها
-              </h2>
-              <p className="text-sm text-slate-300 leading-relaxed max-w-xl">
-                تمام ۶ ماژول فوق به صورت هم‌افزا با معماری ماژولار در بک‌اند و فرانت‌اند کار می‌کنند. هیچ عملیاتی بدون احراز هویت توکن، کنترل دقیق مجوزها و لاگ حسابرسی انجام نمی‌شود.
-              </p>
-
-              <div className="mt-6 grid sm:grid-cols-2 gap-4">
-                <div className="flex items-start gap-3 bg-white/5 p-4 rounded-2xl border border-white/10">
-                  <Lock className="w-5 h-5 text-brand-400 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="text-xs font-bold text-white">کنترل دسترسی نقشی (RBAC)</h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">تفکیک قطعی دسترسی در سطح ۷ نقش کاربری با گارد NestJS.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3 bg-white/5 p-4 rounded-2xl border border-white/10">
-                  <Cpu className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="text-xs font-bold text-white">ایمنی تقسیم بر صفر</h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">محاسبه بدون خطای میانگین‌ها و نرخ‌های انضباط در داده‌های خالی.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 bg-gradient-to-br from-brand-900/60 to-slate-800/80 border border-brand-500/30 rounded-3xl p-8 text-center backdrop-blur-md">
-              <div className="w-12 h-12 mx-auto rounded-2xl bg-brand-500/20 text-brand-300 flex items-center justify-center mb-4">
-                <Sparkles className="w-6 h-6 text-amber-300" />
-              </div>
-              <h3 className="text-lg font-black text-white mb-2">
-                آماده بررسی محیط واقعی سامانه هستید؟
-              </h3>
-              <p className="text-xs text-slate-300 mb-6 leading-relaxed">
-                می‌توانید با حساب‌های آزمایشی آماده از پیش تعریف‌شده، تمام نقش‌ها را از نزدیک بررسی و ارزیابی نمایید.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Link
-                  href="/login"
-                  className="px-6 py-3 bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-brand-500/25 transition flex items-center justify-center gap-2"
-                >
-                  <span>ورود با نقش‌های آزمایشی</span>
-                  <ArrowLeft className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/about"
-                  className="px-6 py-3 bg-white/10 hover:bg-white/15 text-white text-xs font-bold rounded-xl border border-white/15 transition flex items-center justify-center"
-                >
-                  <span>درباره معماری فنی</span>
-                </Link>
-              </div>
+        {/* Bottom CTA */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-gradient-to-r from-brand-600 to-indigo-600 rounded-3xl p-8 sm:p-10 text-white text-center space-y-5 shadow-lg">
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+              تمامی این امکانات در نسخه نمایشی فعال هستند
+            </h2>
+            <p className="text-xs sm:text-sm text-brand-100 max-w-xl mx-auto leading-relaxed">
+              با انتخاب نقش مورد نظرتان، کارکرد واقعی ماژول‌ها و ارتباط بین آن‌ها را در محیط دمو بررسی فرمایید.
+            </p>
+            <div className="pt-2 flex justify-center gap-3">
+              <Link
+                href="/login"
+                className="px-6 py-3 bg-white hover:bg-slate-50 text-brand-900 font-black rounded-xl text-xs sm:text-sm transition-all shadow-md flex items-center gap-2"
+              >
+                <span>ورود به محیط دمو</span>
+                <ArrowLeft className="w-4 h-4" />
+              </Link>
             </div>
           </div>
         </section>

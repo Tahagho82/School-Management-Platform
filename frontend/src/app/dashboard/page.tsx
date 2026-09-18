@@ -47,7 +47,7 @@ export default function DashboardPage() {
       case 'VICE_PRINCIPAL':
         return <VicePrincipalView activeTab={activeTab} />;
       case 'TEACHER':
-        return <TeacherView activeTab={activeTab} />;
+        return <TeacherView activeTab={activeTab} onTabChange={setActiveTab} />;
       case 'COUNSELOR':
         return <CounselorView activeTab={activeTab} />;
       case 'STUDENT':
