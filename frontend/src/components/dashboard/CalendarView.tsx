@@ -471,8 +471,10 @@ export function CalendarView() {
       {viewMode === 'grid' ? (
         /* Calendar Month Grid */
         <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
-          {/* Weekday Header */}
-          <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50/80 text-center text-xs font-black text-slate-600">
+          <div className="overflow-x-auto">
+            <div className="min-w-[640px]">
+              {/* Weekday Header */}
+              <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50/80 text-center text-xs font-black text-slate-600">
             {PERSIAN_WEEKDAYS.map((dayName, idx) => (
               <div
                 key={dayName}
@@ -545,6 +547,8 @@ export function CalendarView() {
                 </div>
               );
             })}
+          </div>
+            </div>
           </div>
         </div>
       ) : (

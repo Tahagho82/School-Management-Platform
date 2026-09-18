@@ -621,7 +621,7 @@ export function CounselorView({ activeTab }: { activeTab: string }) {
             <p className="text-xs text-slate-400 mt-0.5">مشاهده ساعات ثبت شده، تمرکز و کیفیت مطالعه مراجعین</p>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-right text-xs min-w-[640px]">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
                   <th className="p-3.5">دانش‌آموز</th>
@@ -929,7 +929,7 @@ export function CounselorView({ activeTab }: { activeTab: string }) {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-right text-xs">
+              <table className="w-full text-right text-xs min-w-[700px]">
                 <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                   <tr>
                     <th className="p-3.5">دانش‌آموز</th>

@@ -661,7 +661,7 @@ export function SuperAdminView({ activeTab }: { activeTab: string }) {
                 />
               </div>
             ) : (
-              <table className="w-full text-right text-xs">
+              <table className="w-full text-right text-xs min-w-[640px]">
                 <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                   <tr>
                     <th className="p-3.5">نام مدرسه</th>
@@ -918,7 +918,7 @@ export function SuperAdminView({ activeTab }: { activeTab: string }) {
                 />
               </div>
             ) : (
-              <table className="w-full text-right text-xs">
+              <table className="w-full text-right text-xs min-w-[640px]">
                 <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                   <tr>
                     <th className="p-3.5">نام و نام‌خانوادگی</th>
@@ -1023,7 +1023,7 @@ export function SuperAdminView({ activeTab }: { activeTab: string }) {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-right text-xs min-w-[640px]">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
                   <th className="p-3.5">عنوان تسک</th>
@@ -1147,7 +1147,7 @@ export function SuperAdminView({ activeTab }: { activeTab: string }) {
 
           {/* Audit Logs Table */}
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-right text-xs min-w-[640px]">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
                   <th className="p-3.5">زمان ثبت</th>

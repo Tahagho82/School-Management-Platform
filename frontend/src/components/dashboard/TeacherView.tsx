@@ -499,9 +499,9 @@ export function TeacherView({
           <div className="p-5 space-y-4">
             {assignments.map((a) => (
               <div key={a.id} className="p-4 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-3">
-                <div className="flex items-start justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="font-bold text-slate-800 text-sm">{a.title}</h4>
                       {a.course && (
                         <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md text-[10px] font-bold border border-indigo-200/60">
@@ -516,8 +516,8 @@ export function TeacherView({
                     </div>
                     <p className="text-xs text-slate-500 mt-0.5">{a.description}</p>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <div className="text-left text-xs text-slate-400">
+                  <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                    <div className="text-right sm:text-left text-xs text-slate-400">
                       <div>کلاس: {a.class?.name}</div>
                       <div>مهلت: {formatDate(a.dueDate)}</div>
                     </div>
@@ -612,7 +612,7 @@ export function TeacherView({
             <h3 className="font-bold text-slate-800 text-base">تسک‌های ارجاع شده به دبیر</h3>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-right text-xs min-w-[500px]">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
                   <th className="p-3.5">عنوان</th>

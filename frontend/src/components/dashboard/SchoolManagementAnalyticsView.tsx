@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import { api } from '../../lib/api';
@@ -524,7 +524,7 @@ export function SchoolManagementAnalyticsView({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-right text-xs">
+          <table className="w-full text-right text-xs min-w-[640px]">
             <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
               <tr>
                 <th className="p-3.5">نام دانش‌آموز</th>
@@ -598,7 +598,7 @@ export function SchoolManagementAnalyticsView({
           <p className="text-xs text-slate-400 mt-0.5">مقایسه نرخ تحویل تکالیف و درصد تحقق برنامه‌های درسی به تفکیک شعب</p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-right text-xs">
+          <table className="w-full text-right text-xs min-w-[640px]">
             <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
               <tr>
                 <th className="p-3.5">نام کلاس</th>
@@ -637,7 +637,7 @@ export function SchoolManagementAnalyticsView({
           <p className="text-xs text-slate-400 mt-0.5">بررسی حجم آزمون‌ها و ارسال تکالیف درسی در سطح مدرسه</p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-right text-xs">
+          <table className="w-full text-right text-xs min-w-[640px]">
             <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
               <tr>
                 <th className="p-3.5">نام درس</th>

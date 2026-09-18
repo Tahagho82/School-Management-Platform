@@ -444,7 +444,7 @@ export function AttendanceManagementView() {
 
             {/* Roster Table */}
             <div className="overflow-x-auto">
-              <table className="w-full text-right text-xs">
+              <table className="w-full text-right text-xs min-w-[640px]">
                 <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
                   <tr>
                     <th className="p-3.5 w-12 text-center">ردیف</th>

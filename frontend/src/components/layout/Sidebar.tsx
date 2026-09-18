@@ -142,9 +142,9 @@ export function Sidebar({ activeTab, setActiveTab, isMobileOpen = false, onClose
 
       <aside
         className={`
-          fixed md:sticky inset-y-0 right-0 top-[65px] z-40 md:z-20
+          fixed md:sticky inset-y-0 right-0 top-[57px] sm:top-[65px] z-40 md:z-20
           w-64 bg-white border-l border-slate-200/80 p-4 shrink-0 flex flex-col justify-between
-          h-[calc(100vh-65px)] overflow-y-auto self-start
+          h-[calc(100vh-57px)] sm:h-[calc(100vh-65px)] overflow-y-auto self-start
           transition-transform duration-300 ease-in-out
           ${isMobileOpen ? 'translate-x-0 shadow-2xl' : 'translate-x-full md:translate-x-0'}
         `}

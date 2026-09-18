@@ -64,9 +64,9 @@ export function ConfirmDialog({
   }[variant];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
       <div
-        className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-100 p-6 space-y-4 transform transition-all text-right"
+        className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 sm:p-6 space-y-4 transform transition-all text-right"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-3.5">
@@ -94,12 +94,13 @@ export function ConfirmDialog({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-2.5 pt-3 border-t border-slate-100">
           <Button
             variant="ghost"
             size="sm"
             onClick={onClose}
             disabled={loading}
+            className="w-full sm:w-auto"
           >
             {cancelText}
           </Button>
@@ -108,6 +109,7 @@ export function ConfirmDialog({
             size="sm"
             onClick={handleConfirm}
             isLoading={loading}
+            className="w-full sm:w-auto"
           >
             {confirmText}
           </Button>

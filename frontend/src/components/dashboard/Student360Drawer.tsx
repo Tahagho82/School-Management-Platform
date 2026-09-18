@@ -349,7 +349,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                 </div>
 
                 {/* Tabs Header */}
-                <div className="flex border-b border-slate-200 dark:border-slate-800 gap-2 overflow-x-auto pb-px">
+                <div className="flex border-b border-slate-200 dark:border-slate-800 gap-1.5 sm:gap-2 overflow-x-auto pb-px no-scrollbar">
                   <button
                     onClick={() => setActiveTab('overview')}
                     className={`px-4 py-2.5 text-xs font-bold rounded-t-xl transition-colors border-b-2 flex items-center gap-2 whitespace-nowrap ${
@@ -636,7 +636,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
 
                       {data.academic.courses.length > 0 ? (
                         <div className="overflow-x-auto">
-                          <table className="w-full text-right text-xs">
+                          <table className="w-full text-right text-xs min-w-[500px]">
                             <thead className="bg-slate-50 dark:bg-slate-900 text-slate-500 font-bold border-b border-slate-200 dark:border-slate-700">
                               <tr>
                                 <th className="p-3">نام درس</th>
@@ -730,7 +730,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
 
                       {data.assignments.recentSubmissions.length > 0 ? (
                         <div className="overflow-x-auto">
-                          <table className="w-full text-right text-xs">
+                          <table className="w-full text-right text-xs min-w-[500px]">
                             <thead className="bg-slate-50 dark:bg-slate-900 text-slate-500 font-bold border-b border-slate-200 dark:border-slate-700">
                               <tr>
                                 <th className="p-3">عنوان تکلیف</th>
@@ -785,7 +785,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
 
                       {data.exams.recentResults.length > 0 ? (
                         <div className="overflow-x-auto">
-                          <table className="w-full text-right text-xs">
+                          <table className="w-full text-right text-xs min-w-[500px]">
                             <thead className="bg-slate-50 dark:bg-slate-900 text-slate-500 font-bold border-b border-slate-200 dark:border-slate-700">
                               <tr>
                                 <th className="p-3">عنوان آزمون</th>
@@ -1232,7 +1232,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
 
                           {coursesAnalytics && coursesAnalytics.length > 0 ? (
                             <div className="overflow-x-auto">
-                              <table className="w-full text-right text-xs">
+                              <table className="w-full text-right text-xs min-w-[640px]">
                                 <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-500 border-b border-slate-100 dark:border-slate-700">
                                   <tr>
                                     <th className="p-3">نام درس</th>
@@ -1385,7 +1385,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                         />
                       ) : (
                         <div className="overflow-x-auto">
-                          <table className="w-full text-right text-xs">
+                          <table className="w-full text-right text-xs min-w-[550px]">
                             <thead className="bg-slate-50 dark:bg-slate-900/50 text-slate-500 border-b border-slate-200 dark:border-slate-700">
                               <tr>
                                 <th className="p-2.5">تاریخ جلسه</th>

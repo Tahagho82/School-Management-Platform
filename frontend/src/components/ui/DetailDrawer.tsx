@@ -60,7 +60,7 @@ export function DetailDrawer({
           className={`w-screen ${widthClass} bg-white dark:bg-slate-900 shadow-2xl border-r border-slate-200 dark:border-slate-800 flex flex-col transform transition ease-in-out duration-300 animate-in slide-in-from-left`}
         >
           {/* Header */}
-          <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/40">
+          <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/40">
             <div>
               <h3 className="font-bold text-slate-800 dark:text-slate-100 text-base">{title}</h3>
               {displaySubtitle && (
@@ -77,11 +77,11 @@ export function DetailDrawer({
           </div>
 
           {/* Scrollable Content */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-5">{children}</div>
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5">{children}</div>
 
           {/* Optional Footer */}
           {footer && (
-            <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 flex items-center justify-end gap-2">
+            <div className="p-3.5 sm:p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 flex items-center justify-end gap-2">
               {footer}
             </div>
           )}

@@ -167,7 +167,7 @@ export default function LoginPage() {
 
         <div className={`grid ${isDemoMode ? 'md:grid-cols-12' : 'max-w-md mx-auto'} gap-8 items-start`}>
           {/* Left / Main Login Form */}
-          <div className={`${isDemoMode ? 'md:col-span-5' : 'w-full'} bg-white/95 backdrop-blur-md rounded-3xl p-8 shadow-2xl border border-white/20`}>
+          <div className={`${isDemoMode ? 'md:col-span-5' : 'w-full'} bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-8 shadow-2xl border border-white/20`}>
             <div className="mb-6 text-center">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/30 font-black text-2xl mb-3">
                 م
@@ -279,7 +279,7 @@ export default function LoginPage() {
 
           {/* Right / Fast Demo Accounts Section (Shown only when in Demo mode) */}
           {isDemoMode && (
-            <div className="md:col-span-7 bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-7 text-white shadow-2xl">
+            <div className="md:col-span-7 bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-5 sm:p-7 text-white shadow-2xl">
               <div className="flex items-center gap-2 mb-2 text-brand-300 text-xs font-bold uppercase tracking-wider">
                 <Sparkles className="w-4 h-4 text-amber-400" />
                 ورود سریع جهت ارزیابی و دمو

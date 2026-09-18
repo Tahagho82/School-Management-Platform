@@ -572,7 +572,7 @@ export function StudentView({ activeTab }: { activeTab: string }) {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-right text-xs min-w-[640px]">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
                   <th className="p-3.5">فعالیت و مبحث</th>
@@ -890,7 +890,7 @@ export function StudentView({ activeTab }: { activeTab: string }) {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-right text-xs">
+              <table className="w-full text-right text-xs min-w-[640px]">
                 <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                   <tr>
                     <th className="p-3.5">نام درس</th>

@@ -61,12 +61,12 @@ export const Pagination: React.FC<PaginationProps> = ({
 
   return (
     <div
-      className={`flex flex-col sm:flex-row items-center justify-between gap-4 py-3.5 px-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 ${className}`}
+      className={`flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 py-3 sm:py-3.5 px-3 sm:px-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 ${className}`}
       dir="rtl"
     >
       {/* Records count & page size select */}
-      <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
-        <div>
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-start">
+        <div className="text-[11px] sm:text-xs">
           نمایش{' '}
           <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">
             {startRecord.toLocaleString('fa-IR')}
@@ -83,8 +83,8 @@ export const Pagination: React.FC<PaginationProps> = ({
         </div>
 
         {onLimitChange && (
-          <div className="flex items-center gap-1.5 mr-3">
-            <span className="text-slate-500">تعداد در صفحه:</span>
+          <div className="flex items-center gap-1.5 mr-auto sm:mr-3">
+            <span className="text-[11px] sm:text-xs text-slate-500">تعداد:</span>
             <select
               value={limit}
               onChange={(e) => onLimitChange(Number(e.target.value))}
@@ -102,13 +102,13 @@ export const Pagination: React.FC<PaginationProps> = ({
 
       {/* Pagination controls */}
       {totalPages > 1 && (
-        <div className="flex items-center gap-1">
-          {/* First page */}
+        <div className="flex items-center justify-center gap-1 w-full sm:w-auto">
+          {/* First page - hidden on mobile */}
           <button
             type="button"
             onClick={() => onPageChange(1)}
             disabled={page <= 1}
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
+            className="hidden sm:inline-flex p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
             title="صفحه اول"
             aria-label="صفحه اول"
           >
@@ -120,15 +120,20 @@ export const Pagination: React.FC<PaginationProps> = ({
             type="button"
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1}
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
+            className="p-1.5 sm:p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition min-w-[38px] min-h-[38px] sm:min-w-[32px] sm:h-[32px] flex items-center justify-center"
             title="صفحه قبل"
             aria-label="صفحه قبل"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
 
-          {/* Page numbers */}
-          <div className="flex items-center gap-1 mx-1">
+          {/* Mobile compact page indicator */}
+          <span className="sm:hidden px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-mono font-medium text-slate-700 dark:text-slate-300">
+            {page.toLocaleString('fa-IR')} از {totalPages.toLocaleString('fa-IR')}
+          </span>
+
+          {/* Desktop Page numbers */}
+          <div className="hidden sm:flex items-center gap-1 mx-1">
             {getPageNumbers().map((p, idx) => {
               if (p === '...') {
                 return (
@@ -162,19 +167,19 @@ export const Pagination: React.FC<PaginationProps> = ({
             type="button"
             onClick={() => onPageChange(page + 1)}
             disabled={page >= totalPages}
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
+            className="p-1.5 sm:p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition min-w-[38px] min-h-[38px] sm:min-w-[32px] sm:h-[32px] flex items-center justify-center"
             title="صفحه بعد"
             aria-label="صفحه بعد"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          {/* Last page */}
+          {/* Last page - hidden on mobile */}
           <button
             type="button"
             onClick={() => onPageChange(totalPages)}
             disabled={page >= totalPages}
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
+            className="hidden sm:inline-flex p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
             title="صفحه آخر"
             aria-label="صفحه آخر"
           >

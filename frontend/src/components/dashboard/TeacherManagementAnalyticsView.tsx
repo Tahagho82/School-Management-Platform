@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import { api } from '../../lib/api';
@@ -329,7 +329,7 @@ export function TeacherManagementAnalyticsView({ onOpenStudent360 }: TeacherMana
             <p className="text-xs text-slate-400 mt-0.5">میانگین نمرات و تعداد شرکت‌کنندگان در آزمون‌های دروس شما</p>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-right text-xs min-w-[640px]">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
                   <th className="p-3.5">عنوان آزمون</th>

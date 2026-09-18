@@ -19,13 +19,13 @@ export function StatsCard({ title, value, icon, subtitle, color = 'blue' }: Stat
   }[color];
 
   return (
-    <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow transition-shadow flex items-start justify-between">
-      <div>
-        <p className="text-sm font-medium text-slate-500 mb-1">{title}</p>
-        <h4 className="text-2xl font-extrabold text-slate-800 tracking-tight">{value}</h4>
-        {subtitle && <p className="text-xs text-slate-400 mt-1">{subtitle}</p>}
+    <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow transition-shadow flex items-start justify-between gap-2">
+      <div className="min-w-0">
+        <p className="text-xs sm:text-sm font-medium text-slate-500 mb-1 truncate">{title}</p>
+        <h4 className="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight">{value}</h4>
+        {subtitle && <p className="text-[11px] sm:text-xs text-slate-400 mt-1 truncate">{subtitle}</p>}
       </div>
-      <div className={`p-3 rounded-xl border ${colorMap}`}>{icon}</div>
+      <div className={`p-2.5 sm:p-3 rounded-xl border ${colorMap} shrink-0`}>{icon}</div>
     </div>
   );
 }

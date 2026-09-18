@@ -23,23 +23,23 @@ export function HeroMockup() {
       {/* Main Container Mockup */}
       <div className="relative bg-white rounded-3xl border border-slate-200/80 shadow-2xl overflow-hidden text-slate-800 text-xs">
         {/* Fake Browser Title Bar */}
-        <div className="bg-slate-100/90 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-rose-400"></div>
-            <div className="w-3 h-3 rounded-full bg-amber-400"></div>
-            <div className="w-3 h-3 rounded-full bg-emerald-400"></div>
+        <div className="bg-slate-100/90 border-b border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-rose-400"></div>
+            <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-400"></div>
+            <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-400"></div>
           </div>
-          <div className="bg-white px-4 py-1 rounded-full border border-slate-200 text-[11px] font-mono text-slate-500 shadow-2xs">
+          <div className="bg-white px-2.5 sm:px-4 py-0.5 sm:py-1 rounded-full border border-slate-200 text-[10px] sm:text-[11px] font-mono text-slate-500 shadow-2xs truncate max-w-[120px] xs:max-w-[180px] sm:max-w-none">
             https://dana.school/dashboard/overview
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
+          <div className="flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-[11px] font-bold text-slate-600 shrink-0">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>آنلاین</span>
           </div>
         </div>
 
         {/* Mockup Dashboard Content */}
-        <div className="p-5 space-y-4 bg-slate-50/50">
+        <div className="p-3 sm:p-5 space-y-3 sm:space-y-4 bg-slate-50/50">
           {/* Header Strip inside Mockup */}
           <div className="flex items-center justify-between bg-white p-3.5 rounded-2xl border border-slate-200/70 shadow-2xs">
             <div className="flex items-center gap-2.5">
@@ -59,26 +59,26 @@ export function HeroMockup() {
           </div>
 
           {/* Mini 3 KPIs */}
-          <div className="grid grid-cols-3 gap-2.5">
-            <div className="bg-white p-3 rounded-2xl border border-slate-200/70 shadow-2xs text-center">
-              <span className="text-[10px] text-slate-400 block font-semibold">نرخ حضور کلاسی</span>
-              <span className="text-base font-black text-emerald-600 block mt-0.5">۹۴.۲٪</span>
-              <span className="text-[9px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md inline-block mt-0.5">
-                +۲.۴٪ این ماه
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+            <div className="bg-white p-2 sm:p-3 rounded-2xl border border-slate-200/70 shadow-2xs text-center">
+              <span className="text-[9px] sm:text-[10px] text-slate-400 block font-semibold">نرخ حضور</span>
+              <span className="text-sm sm:text-base font-black text-emerald-600 block mt-0.5">۹۴.۲٪</span>
+              <span className="text-[8px] sm:text-[9px] text-emerald-700 bg-emerald-50 px-1 sm:px-1.5 py-0.5 rounded-md inline-block mt-0.5">
+                +۲.۴٪
               </span>
             </div>
 
-            <div className="bg-white p-3 rounded-2xl border border-slate-200/70 shadow-2xs text-center">
-              <span className="text-[10px] text-slate-400 block font-semibold">معدل آزمون‌ها</span>
-              <span className="text-base font-black text-brand-600 block mt-0.5">۱۷.۸۵</span>
-              <span className="text-[9px] text-slate-400 block mt-0.5">از ۲۰ نمره</span>
+            <div className="bg-white p-2 sm:p-3 rounded-2xl border border-slate-200/70 shadow-2xs text-center">
+              <span className="text-[9px] sm:text-[10px] text-slate-400 block font-semibold">معدل کل</span>
+              <span className="text-sm sm:text-base font-black text-brand-600 block mt-0.5">۱۷.۸۵</span>
+              <span className="text-[8px] sm:text-[9px] text-slate-400 block mt-0.5">از ۲۰</span>
             </div>
 
-            <div className="bg-white p-3 rounded-2xl border border-slate-200/70 shadow-2xs text-center">
-              <span className="text-[10px] text-slate-400 block font-semibold">تحویل تکالیف</span>
-              <span className="text-base font-black text-indigo-600 block mt-0.5">۸۸٪</span>
-              <span className="text-[9px] text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded-md inline-block mt-0.5">
-                تکالیف درسی
+            <div className="bg-white p-2 sm:p-3 rounded-2xl border border-slate-200/70 shadow-2xs text-center">
+              <span className="text-[9px] sm:text-[10px] text-slate-400 block font-semibold">تکالیف</span>
+              <span className="text-sm sm:text-base font-black text-indigo-600 block mt-0.5">۸۸٪</span>
+              <span className="text-[8px] sm:text-[9px] text-indigo-700 bg-indigo-50 px-1 sm:px-1.5 py-0.5 rounded-md inline-block mt-0.5">
+                تحویل‌شده
               </span>
             </div>
           </div>
@@ -154,14 +154,14 @@ export function HeroMockup() {
           </div>
 
           {/* Bottom Live Attendance Strip */}
-          <div className="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-3 text-white flex items-center justify-between shadow-xs">
+          <div className="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-2.5 sm:p-3 text-white flex flex-wrap items-center justify-between gap-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-emerald-200" />
-              <span className="text-[11px] font-bold">
-                حضور و غیاب جلسه جاری: ۲۸ حاضر • ۱ غایب • ۰ تأخیر
+              <UserCheck className="w-4 h-4 text-emerald-200 shrink-0" />
+              <span className="text-[10px] sm:text-[11px] font-bold">
+                حضور جلسه جاری: ۲۸ حاضر • ۱ غایب
               </span>
             </div>
-            <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-md font-mono">
+            <span className="text-[9px] sm:text-[10px] bg-white/20 px-2 py-0.5 rounded-md font-mono shrink-0">
               ثبت‌شده بلادرنگ
             </span>
           </div>

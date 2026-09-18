@@ -1181,7 +1181,7 @@ export function SchoolAdminView({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-right text-xs min-w-[640px]">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
                   <th className="p-3.5 w-10 text-center">
@@ -1328,27 +1328,29 @@ export function SchoolAdminView({
 
           {/* Sticky/Floating Bulk Action Bar for Classes */}
           {selectedClassIds.length > 0 && (
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 backdrop-blur-md text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700/60 flex items-center gap-4 animate-fade-in">
+            <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 backdrop-blur-md text-white px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl shadow-2xl border border-slate-700/60 flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-start gap-2 sm:gap-4 w-[calc(100%-2rem)] max-w-lg animate-fade-in">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-brand-400 animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-brand-400 animate-pulse shrink-0" />
                 <span className="text-xs font-bold">{selectedClassIds.length} کلاس انتخاب شده</span>
               </div>
-              <div className="h-4 w-px bg-slate-700" />
-              <button
-                type="button"
-                onClick={() => setSelectedClassIds([])}
-                className="text-xs text-slate-300 hover:text-white transition cursor-pointer"
-              >
-                لغو انتخاب
-              </button>
-              <button
-                type="button"
-                onClick={handleBulkDeleteClasses}
-                className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>حذف یا بایگانی گروهی</span>
-              </button>
+              <div className="hidden sm:block h-4 w-px bg-slate-700" />
+              <div className="flex items-center gap-2 mr-auto sm:mr-0">
+                <button
+                  type="button"
+                  onClick={() => setSelectedClassIds([])}
+                  className="text-xs text-slate-300 hover:text-white transition cursor-pointer px-1.5 py-1"
+                >
+                  لغو انتخاب
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBulkDeleteClasses}
+                  className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer shrink-0"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>حذف یا بایگانی گروهی</span>
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -1392,7 +1394,7 @@ export function SchoolAdminView({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-right text-xs min-w-[640px]">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
                   <th className="p-3.5 w-10 text-center">
@@ -1524,27 +1526,29 @@ export function SchoolAdminView({
 
           {/* Sticky/Floating Bulk Action Bar for Courses */}
           {selectedCourseIds.length > 0 && (
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 backdrop-blur-md text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700/60 flex items-center gap-4 animate-fade-in">
+            <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 backdrop-blur-md text-white px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl shadow-2xl border border-slate-700/60 flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-start gap-2 sm:gap-4 w-[calc(100%-2rem)] max-w-lg animate-fade-in">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-brand-400 animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-brand-400 animate-pulse shrink-0" />
                 <span className="text-xs font-bold">{selectedCourseIds.length} درس انتخاب شده</span>
               </div>
-              <div className="h-4 w-px bg-slate-700" />
-              <button
-                type="button"
-                onClick={() => setSelectedCourseIds([])}
-                className="text-xs text-slate-300 hover:text-white transition cursor-pointer"
-              >
-                لغو انتخاب
-              </button>
-              <button
-                type="button"
-                onClick={handleBulkDeleteCourses}
-                className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>حذف یا غیرفعال‌سازی گروهی</span>
-              </button>
+              <div className="hidden sm:block h-4 w-px bg-slate-700" />
+              <div className="flex items-center gap-2 mr-auto sm:mr-0">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCourseIds([])}
+                  className="text-xs text-slate-300 hover:text-white transition cursor-pointer px-1.5 py-1"
+                >
+                  لغو انتخاب
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBulkDeleteCourses}
+                  className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer shrink-0"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>حذف یا غیرفعال‌سازی</span>
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -1638,7 +1642,7 @@ export function SchoolAdminView({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-right text-xs min-w-[640px]">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
                   <th className="p-3.5 w-10 text-center">
@@ -1845,35 +1849,39 @@ export function SchoolAdminView({
 
           {/* Sticky/Floating Bulk Action Bar for Staff */}
           {selectedStaffIds.length > 0 && (
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 backdrop-blur-md text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700/60 flex items-center gap-4 animate-fade-in">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-brand-400 animate-pulse" />
-                <span className="text-xs font-bold">{selectedStaffIds.length} کاربر انتخاب شده</span>
+            <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 backdrop-blur-md text-white px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl shadow-2xl border border-slate-700/60 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 w-[calc(100%-2rem)] max-w-lg animate-fade-in">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-brand-400 animate-pulse shrink-0" />
+                  <span className="text-xs font-bold">{selectedStaffIds.length} کاربر انتخاب شده</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedStaffIds([])}
+                  className="text-xs text-slate-300 hover:text-white transition cursor-pointer px-2 py-1"
+                >
+                  لغو انتخاب
+                </button>
               </div>
-              <div className="h-4 w-px bg-slate-700" />
-              <button
-                type="button"
-                onClick={() => setSelectedStaffIds([])}
-                className="text-xs text-slate-300 hover:text-white transition cursor-pointer"
-              >
-                لغو انتخاب
-              </button>
-              <button
-                type="button"
-                onClick={handleBulkDeactivateUsers}
-                className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer"
-              >
-                <UserX className="w-3.5 h-3.5" />
-                <span>غیرفعال‌سازی گروهی</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleBulkActivateUsers}
-                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer"
-              >
-                <UserCheck className="w-3.5 h-3.5" />
-                <span>فعال‌سازی گروهی</span>
-              </button>
+              <div className="hidden sm:block h-4 w-px bg-slate-700" />
+              <div className="flex items-center gap-2 justify-end">
+                <button
+                  type="button"
+                  onClick={handleBulkDeactivateUsers}
+                  className="flex-1 sm:flex-none px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer shrink-0"
+                >
+                  <UserX className="w-3.5 h-3.5" />
+                  <span>غیرفعال‌سازی</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBulkActivateUsers}
+                  className="flex-1 sm:flex-none px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer shrink-0"
+                >
+                  <UserCheck className="w-3.5 h-3.5" />
+                  <span>فعال‌سازی</span>
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -1900,7 +1908,7 @@ export function SchoolAdminView({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-right text-xs min-w-[640px]">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
                   <th className="p-3.5">عنوان اقدام</th>
@@ -1948,7 +1956,7 @@ export function SchoolAdminView({
             <p className="text-xs text-slate-400 mt-0.5">پایش مستمر ساعات مطالعه و فعالیت‌های آموزشی ثبت شده</p>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-right text-xs min-w-[640px]">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
                   <th className="p-3.5">دانش‌آموز</th>

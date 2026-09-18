@@ -74,24 +74,24 @@ export default function DashboardPage() {
           onCloseMobile={() => setIsMobileMenuOpen(false)}
         />
 
-        <main className="flex-1 p-6 max-w-7xl mx-auto w-full space-y-6 overflow-x-hidden">
+        <main className="flex-1 p-3 sm:p-4 md:p-6 max-w-7xl mx-auto w-full space-y-4 sm:space-y-6 overflow-x-hidden">
           {/* Welcome Greeting Banner */}
-          <div className="bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 rounded-3xl p-6 text-white shadow-lg shadow-brand-500/10 flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 rounded-3xl p-4 sm:p-6 text-white shadow-lg shadow-brand-500/10 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-brand-200 text-xs font-semibold">
                 <Sparkles className="w-4 h-4 text-amber-300" />
                 <span>خوش آمدید به کارتابل هوشمند سامانه</span>
               </div>
-              <h2 className="text-xl md:text-2xl font-black tracking-tight">
+              <h2 className="text-lg sm:text-xl md:text-2xl font-black tracking-tight">
                 سلام، {user.firstName} {user.lastName}
               </h2>
-              <p className="text-xs text-brand-100 max-w-xl">
+              <p className="text-[11px] sm:text-xs text-brand-100 max-w-xl">
                 شما با نقش <span className="font-bold text-white underline underline-offset-4">{translateRole(role || undefined)}</span> در سامانه فعال هستید.
                 {user.school && ` (${user.school.name})`}
               </p>
             </div>
 
-            <div className="bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/20 text-xs font-medium text-brand-100">
+            <div className="bg-white/10 backdrop-blur-md px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl border border-white/20 text-[11px] sm:text-xs font-medium text-brand-100">
               سال تحصیلی ۱۴۰۴ - ۱۴۰۵ • سامانه دانا
             </div>
           </div>

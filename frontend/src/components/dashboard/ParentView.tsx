@@ -438,7 +438,7 @@ export function ParentView({ activeTab }: { activeTab: string }) {
                         <span className="text-xs text-slate-500">{analytics.courseBreakdown.length} درس</span>
                       </div>
                       <div className="overflow-x-auto">
-                        <table className="w-full text-right text-xs">
+                        <table className="w-full text-right text-xs min-w-[640px]">
                           <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200/60">
                             <tr>
                               <th className="p-3 pr-4">نام درس</th>
@@ -633,7 +633,7 @@ export function ParentView({ activeTab }: { activeTab: string }) {
                 </div>
                 {results.length > 0 ? (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-right text-xs">
+                    <table className="w-full text-right text-xs min-w-[640px]">
                       <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200/60">
                         <tr>
                           <th className="p-3 pr-4">عنوان آزمون</th>
