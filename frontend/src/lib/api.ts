@@ -1,4 +1,41 @@
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+export function getApiBaseUrl(): string {
+  if (typeof window !== 'undefined') {
+    // 1. Check custom localStorage override
+    const localOverride = localStorage.getItem('DANA_API_URL');
+    if (localOverride) return localOverride.replace(/\/+$/, '');
+
+    // 2. Check build-time environment variable
+    const envUrl = process.env.NEXT_PUBLIC_API_URL;
+    if (envUrl) return envUrl.replace(/\/+$/, '');
+
+    // 3. Fallback
+    return 'http://localhost:4000/api';
+  }
+
+  return (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/+$/, '');
+}
+
+export function setCustomApiUrl(url: string | null): void {
+  if (typeof window === 'undefined') return;
+  if (!url || !url.trim()) {
+    localStorage.removeItem('DANA_API_URL');
+  } else {
+    let cleanUrl = url.trim().replace(/\/+$/, '');
+    if (!cleanUrl.endsWith('/api')) {
+      cleanUrl += '/api';
+    }
+    localStorage.setItem('DANA_API_URL', cleanUrl);
+  }
+}
+
+export function isLocalhostApiOnRemoteHost(): boolean {
+  if (typeof window === 'undefined') return false;
+  const isLocalhost =
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1';
+  const baseUrl = getApiBaseUrl();
+  return !isLocalhost && (baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1'));
+}
 
 class ApiClient {
   private isRefreshing = false;
@@ -38,7 +75,8 @@ class ApiClient {
     this.isRefreshing = true;
     this.refreshPromise = (async () => {
       try {
-        const response = await fetch(`${BASE_URL}/auth/refresh`, {
+        const baseUrl = getApiBaseUrl();
+        const response = await fetch(`${baseUrl}/auth/refresh`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -73,7 +111,8 @@ class ApiClient {
   }
 
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-    const url = `${BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+    const baseUrl = getApiBaseUrl();
+    const url = `${baseUrl}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
     let token = this.getToken();
 
     const headers: Record<string, string> = {
@@ -85,11 +124,17 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
+    const controller = new AbortController();
+    const timeoutDuration = 60000; // 60 seconds to accommodate Render free-tier cold starts
+    const timeoutId = setTimeout(() => controller.abort(), timeoutDuration);
+
     try {
       let response = await fetch(url, {
         ...options,
+        signal: controller.signal,
         headers,
       });
+      clearTimeout(timeoutId);
 
       const isAuthEndpoint =
         endpoint.includes('/auth/login') ||
@@ -137,11 +182,35 @@ class ApiClient {
 
       return data as T;
     } catch (err: any) {
+      clearTimeout(timeoutId);
+
       if (process.env.NODE_ENV !== 'production') {
         console.error(`API Error [${endpoint}]:`, err.message || err);
       }
+
+      if (err.name === 'AbortError') {
+        throw new Error(
+          'مهلت زمان اتصال به سرور به پایان رسید (Timeout). اگر سرور روی پلن رایگان Render است، در حال بیدار شدن از حالت خواب است؛ لطفاً مجدداً دکمه ورود را بفشارید.'
+        );
+      }
+
       if (err.name === 'TypeError' && err.message?.includes('fetch')) {
-        throw new Error('خطا در برقراری ارتباط با سرور سامانه. لطفاً اتصال شبکه را بررسی فرمایید.');
+        if (typeof window !== 'undefined') {
+          const isLocalhost =
+            window.location.hostname === 'localhost' ||
+            window.location.hostname === '127.0.0.1';
+          if (!isLocalhost && (baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1'))) {
+            throw new Error(
+              'خطای پیکربندی: آدرس سرور روی localhost تنظیم شده است در حالی که سایت روی اینترنت اجرا می‌شود. لطفاً از بخش «تنظیم آدرس سرور» آدرس آنلاین بک‌اند را وارد کنید.'
+            );
+          }
+          if (window.location.protocol === 'https:' && baseUrl.startsWith('http:')) {
+            throw new Error(
+              'خطای امنیتی مرورگر (Mixed Content): سایت با HTTPS باز شده اما آدرس سرور با HTTP است. لطفاً از آدرس دارای https:// استفاده نمایید.'
+            );
+          }
+        }
+        throw new Error('خطا در برقراری ارتباط با سرور سامانه. لطفاً وضعیت سرویس Backend و اینترنت خود را بررسی فرمایید.');
       }
       throw err;
     }
@@ -183,19 +252,25 @@ class ApiClient {
   }
 
   async upload<T>(endpoint: string, formData: FormData): Promise<T> {
-    const url = `${BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+    const baseUrl = getApiBaseUrl();
+    const url = `${baseUrl}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
     let token = this.getToken();
     const headers: Record<string, string> = {};
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
+
     try {
       let response = await fetch(url, {
         method: 'POST',
         headers,
         body: formData,
+        signal: controller.signal,
       });
+      clearTimeout(timeoutId);
 
       if (response.status === 401) {
         const newToken = await this.refreshAccessToken();
@@ -223,6 +298,7 @@ class ApiClient {
       }
       return data as T;
     } catch (err: any) {
+      clearTimeout(timeoutId);
       console.error(`Upload API Error [${endpoint}]:`, err);
       throw err;
     }

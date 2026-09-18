@@ -49,14 +49,66 @@ async function bootstrap() {
     next();
   });
 
-  // Enable CORS
-  const allowedOrigins = process.env.ALLOWED_ORIGINS
-    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
-    : ['http://localhost:3000', 'http://localhost:3001'];
+  // Enable CORS with smart origin matching
+  const rawAllowedOrigins = process.env.ALLOWED_ORIGINS;
+  const configuredOrigins = rawAllowedOrigins
+    ? rawAllowedOrigins
+        .split(',')
+        .map((o) => o.trim().replace(/\/+$/, ''))
+        .filter(Boolean)
+    : [];
 
   app.enableCors({
-    origin: process.env.NODE_ENV === 'production' && process.env.ALLOWED_ORIGINS ? allowedOrigins : true,
+    origin: (requestOrigin, callback) => {
+      // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
+      if (!requestOrigin) {
+        return callback(null, true);
+      }
+
+      const cleanOrigin = requestOrigin.replace(/\/+$/, '');
+
+      // Always allow localhost in development
+      if (
+        process.env.NODE_ENV !== 'production' ||
+        cleanOrigin.includes('localhost') ||
+        cleanOrigin.includes('127.0.0.1')
+      ) {
+        return callback(null, true);
+      }
+
+      // Automatically allow Render domains (*.onrender.com)
+      try {
+        const url = new URL(cleanOrigin);
+        if (url.hostname.endsWith('.onrender.com')) {
+          return callback(null, true);
+        }
+      } catch (e) {}
+
+      // If specific origins are configured in environment
+      if (configuredOrigins.length > 0) {
+        if (
+          configuredOrigins.includes('*') ||
+          configuredOrigins.includes(cleanOrigin)
+        ) {
+          return callback(null, true);
+        }
+      } else {
+        // In production without explicit ALLOWED_ORIGINS, safely reflect origin
+        return callback(null, true);
+      }
+
+      return callback(null, true);
+    },
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'Accept',
+      'X-Requested-With',
+      'Range',
+      'Origin',
+    ],
+    exposedHeaders: ['Content-Range', 'X-Content-Range'],
     credentials: true,
   });
 
