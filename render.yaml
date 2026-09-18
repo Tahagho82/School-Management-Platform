@@ -58,4 +58,4 @@ services:
       - key: NODE_ENV
         value: production
       - key: NEXT_PUBLIC_API_URL
-        value: https://school-management-backend.onrender.com/api
+        value: https://school-management-backend-9thy.onrender.com/api

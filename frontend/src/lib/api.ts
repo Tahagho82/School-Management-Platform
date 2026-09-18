@@ -11,9 +11,14 @@ export function getApiBaseUrl(): string {
       return (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/+$/, '');
     }
 
-    // On remote hosting (Render, etc.), use env variable if valid and remote, otherwise embedded production backend
+    // On remote hosting (Render, etc.), strictly enforce the verified live backend
     const envUrl = process.env.NEXT_PUBLIC_API_URL;
-    if (envUrl && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {
+    if (
+      envUrl &&
+      !envUrl.includes('localhost') &&
+      !envUrl.includes('127.0.0.1') &&
+      !envUrl.includes('school-management-backend.onrender.com') // reject old broken url without 9thy
+    ) {
       return envUrl.replace(/\/+$/, '');
     }
 
@@ -22,7 +27,12 @@ export function getApiBaseUrl(): string {
 
   // Server-side
   const envUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (envUrl && !envUrl.includes('localhost')) {
+  if (
+    envUrl &&
+    !envUrl.includes('localhost') &&
+    !envUrl.includes('127.0.0.1') &&
+    !envUrl.includes('school-management-backend.onrender.com')
+  ) {
     return envUrl.replace(/\/+$/, '');
   }
   return PRODUCTION_BACKEND_URL;
