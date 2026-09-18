@@ -47,19 +47,20 @@ export default function LandingPage() {
               <div className="lg:col-span-7 space-y-6 text-center lg:text-right">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-bold shadow-2xs">
                   <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-                  <span>پلتفرم یکپارچه ابری برای مدارس پیشرو</span>
+                  <span>سامانه مدیریت هوشمند مدارس دانا • نسخه ابری</span>
                 </div>
 
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-[1.25]">
-                  مدیریت هوشمند و یکپارچه مدرسه،
+                  مدیریت یکپارچه، هوشمند و منظم مدرسه،
                   <span className="block text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 mt-2">
                     در یک پلتفرم متمرکز و مدرن
                   </span>
                 </h1>
 
                 <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
-                  سامانه مدیریت مدرسه برای هدایت امور آموزشی، ارزشیابی و تکالیف،
-                  برنامه‌ریزی تحصیلی و مشاوره، برنامه کلاسی هفتگی، حضور و غیاب بلادرنگ و ارتباط هدفمند با اولیا.
+                  سامانه جامع دانا برای هدایت فرآیندهای آموزشی، برنامه کلاسی هفتگی، حضور و غیاب،
+                  آزمون و تکالیف، پرونده ۳۶۰ درجه دانش‌آموزان و ارتباط مستمر با اولیا؛ ویژه مدیران، معلمان،
+                  مشاوران و خانواده‌های مدارس پیشرو.
                 </p>
 
                 {/* CTAs */}
@@ -77,7 +78,7 @@ export default function LandingPage() {
                     className="px-6 py-3.5 bg-white hover:bg-slate-100 text-slate-800 font-bold rounded-2xl text-xs sm:text-sm transition-all border border-slate-200/80 shadow-2xs flex items-center gap-2"
                   >
                     <Layers className="w-4 h-4 text-brand-600" />
-                    <span>مشاهده تمام امکانات</span>
+                    <span>آشنایی با تمام امکانات</span>
                   </Link>
                 </div>
 
@@ -85,15 +86,15 @@ export default function LandingPage() {
                 <div className="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-slate-500">
                   <span className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                    پشتیبانی از ۷ نقش کاربری
+                    پشتیبانی از ۷ نقش کاربری مدرسه
                   </span>
                   <span className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                    تفکیک کامل اطلاعات مدارس
+                    تفکیک کامل و امن داده‌های هر مدرسه
                   </span>
                   <span className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                    طراحی ریسپانسیو و بهینه
+                    طراحی سریع، واکنش‌گرا و فارسی
                   </span>
                 </div>
               </div>
@@ -106,49 +107,60 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 2. PILLARS & TRUST BANNER */}
-        <section className="bg-white border-y border-slate-200/80 py-10 shadow-2xs">
+        {/* 2. WHY DANA? 4 KEY PILLARS */}
+        <section className="bg-white border-y border-slate-200/80 py-12 shadow-2xs">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-8">
-              <span className="text-xs font-black text-brand-600 uppercase tracking-wider">
-                یک سامانه برای تمام ارکان مدرسه
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <span className="text-xs font-black text-brand-600 uppercase tracking-wider bg-brand-50 px-3 py-1 rounded-full border border-brand-200">
+                چرا سامانه دانا؟
               </span>
-              <h2 className="text-xl font-bold text-slate-900 mt-1">
-                یکپارچگی میان کادر مدیریت، معلمان، مشاوران، دانش‌آموزان و خانواده‌ها
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-2">
+                ۴ مزیت کلیدی برای ارتقای مدیریت و آرامش کادر مدرسه
               </h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                طراحی شده بر اساس نیازهای واقعی روزانه مدیران، دبیران، مشاوران و خانواده‌ها
+              </p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/60 text-center space-y-1.5">
-                <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 mx-auto flex items-center justify-center font-bold">
-                  <Shield className="w-5 h-5" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2.5 text-right hover:border-brand-300 transition-colors">
+                <div className="w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+                  <Layers className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-slate-800 text-xs">امنیت چندمستاجره</h3>
-                <p className="text-[11px] text-slate-500">ایزولاسیون کامل داده‌ها و ممیزی رویدادها</p>
+                <h3 className="font-bold text-slate-800 text-sm">۱. یکپارچگی کامل در یک پنجره</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  حذف دفاتر کاغذی، فایل‌های اکسل و نرم‌افزارهای پراکنده؛ همه امور آموزشی و انضباطی در یک سامانه هماهنگ.
+                </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/60 text-center space-y-1.5">
-                <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 mx-auto flex items-center justify-center font-bold">
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2.5 text-right hover:border-brand-300 transition-colors">
+                <div className="w-11 h-11 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
+                  <Users className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-slate-800 text-sm">۲. کارتابل اختصاصی ۷ نقش</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  میز کار مستقل و متناسب برای مدیر، معاون، معلم، مشاور، دانش‌آموز و ولی، بدون شلوغی و تداخل وظایف.
+                </p>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2.5 text-right hover:border-brand-300 transition-colors">
+                <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
                   <Sparkles className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-slate-800 text-xs">پرونده ۳۶۰° دانش‌آموز</h3>
-                <p className="text-[11px] text-slate-500">دید جامع آموزشی، مشاوره‌ای و انضباطی</p>
+                <h3 className="font-bold text-slate-800 text-sm">۳. پرونده جامع ۳۶۰° دانش‌آموز</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  مشاهده یکجای وضعیت نمرات، تکالیف، ساعات مطالعه، حضور و غیاب و نمودارهای پیشرفت تحصیلی.
+                </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/60 text-center space-y-1.5">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center font-bold">
-                  <UserCheck className="w-5 h-5" />
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2.5 text-right hover:border-brand-300 transition-colors">
+                <div className="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+                  <ShieldCheck className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-slate-800 text-xs">حضور و غیاب بلادرنگ</h3>
-                <p className="text-[11px] text-slate-500">ثبت اتمیک جلسات و پایش غیبت‌ها</p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/60 text-center space-y-1.5">
-                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 mx-auto flex items-center justify-center font-bold">
-                  <TrendingUp className="w-5 h-5" />
-                </div>
-                <h3 className="font-bold text-slate-800 text-xs">هوشمندی مدیریتی</h3>
-                <p className="text-[11px] text-slate-500">داشبوردهای تحلیلی مبتنی بر شواهد واقعی</p>
+                <h3 className="font-bold text-slate-800 text-sm">۴. امنیت و تفکیک مستقل داده‌ها</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  تفکیک قطعی اطلاعات هر مدرسه با کنترل سطوح دسترسی، امنیت اطلاعات خانوادگی و پایداری محاسبات.
+                </p>
               </div>
             </div>
           </div>
@@ -195,7 +207,7 @@ export default function LandingPage() {
                 بانک جامع سؤالات، برگزاری آزمون‌های زمان‌دار، تصحیح خودکار و تشریحی، تکالیف با مهلت تحویل و صدور کارنامه.
               </p>
               <ul className="space-y-1.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
-                <li className="flex items-center gap-2">✓ سؤالات تستی، تشریحی و فرمول‌های KaTeX</li>
+                <li className="flex items-center gap-2">✓ سؤالات تستی، تشریحی و فرمول‌های علمی و ریاضی</li>
                 <li className="flex items-center gap-2">✓ پیگیری وضعیت تحویل و نمره‌دهی تکالیف</li>
                 <li className="flex items-center gap-2">✓ تحلیل میانگین نمرات و توزیع نتایج</li>
               </ul>
@@ -243,7 +255,7 @@ export default function LandingPage() {
                 ثبت وضعیت لحظه‌ای حضور، غیبت، تأخیر و موجه برای هر جلسه کلاسی، آمار تفکیکی و شاخص‌های نظارتی حمایتی.
               </p>
               <ul className="space-y-1.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
-                <li className="flex items-center gap-2">✓ ثبت اتمیک وضعیت با اعتبارسنجی ثبت‌نام</li>
+                <li className="flex items-center gap-2">✓ ثبت سریع و یکپارچه وضعیت با یک کلیک</li>
                 <li className="flex items-center gap-2">✓ نرخ انضباط حضور با ایمنی کامل ریاضی</li>
                 <li className="flex items-center gap-2">✓ شاخص نظارتی مبتنی بر قاعده بدون برچسب تشخیصی</li>
               </ul>
@@ -261,7 +273,7 @@ export default function LandingPage() {
               <ul className="space-y-1.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
                 <li className="flex items-center gap-2">✓ سوییچ سریع میان چند فرزند در یک خانواده</li>
                 <li className="flex items-center gap-2">✓ اعلان‌های خودکار بروزرسانی برنامه و آزمون</li>
-                <li className="flex items-center gap-2">✓ حفاظت سخت‌گیرانه در برابر آسیب‌پذیری‌های IDOR</li>
+                <li className="flex items-center gap-2">✓ حفظ حریم خصوصی خانواده‌ها و دسترسی امن به پرونده فرزندان</li>
               </ul>
             </div>
           </div>
@@ -301,7 +313,7 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <h3 className="font-bold text-slate-900 text-sm">مدیر مدرسه</h3>
-                    <span className="text-[11px] text-slate-500 font-mono">SCHOOL_ADMIN</span>
+                    <span className="text-[11px] text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full font-medium">مدیریت واحد آموزشی</span>
                   </div>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
@@ -317,7 +329,7 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <h3 className="font-bold text-slate-900 text-sm">معاون آموزشی</h3>
-                    <span className="text-[11px] text-slate-500 font-mono">VICE_PRINCIPAL</span>
+                    <span className="text-[11px] text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded-full font-medium">معاونت اجرایی و انضباطی</span>
                   </div>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
@@ -333,7 +345,7 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <h3 className="font-bold text-slate-900 text-sm">دبیر و معلم</h3>
-                    <span className="text-[11px] text-slate-500 font-mono">TEACHER</span>
+                    <span className="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-medium">تدریس و ارزشیابی</span>
                   </div>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
@@ -349,7 +361,7 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <h3 className="font-bold text-slate-900 text-sm">مشاور تحصیلی</h3>
-                    <span className="text-[11px] text-slate-500 font-mono">COUNSELOR</span>
+                    <span className="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full font-medium">هدایت و برنامه‌ریزی</span>
                   </div>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
@@ -365,7 +377,7 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <h3 className="font-bold text-slate-900 text-sm">دانش‌آموز</h3>
-                    <span className="text-[11px] text-slate-500 font-mono">STUDENT</span>
+                    <span className="text-[11px] text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full font-medium">یادگیری و ارزیابی</span>
                   </div>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
@@ -381,7 +393,7 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <h3 className="font-bold text-slate-900 text-sm">اولیا و سرپرست</h3>
-                    <span className="text-[11px] text-slate-500 font-mono">PARENT</span>
+                    <span className="text-[11px] text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full font-medium">پایش و همراهی خانه</span>
                   </div>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
@@ -496,9 +508,9 @@ export default function LandingPage() {
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
                 <ShieldCheck className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-slate-900">ایزولاسیون کامل مدارس (Multi-Tenant)</h3>
+              <h3 className="text-base font-bold text-slate-900">تفکیک کامل اطلاعات مدارس</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                اطلاعات هر مدرسه به طور سخت‌گیرانه در سطح کوئری‌های پایگاه‌داده تفکیک شده است. هیچ مدیریتی امکان مشاهده یا ویرایش داده‌های مدرسه دیگر را ندارد.
+                اطلاعات هر واحد آموزشی به صورت قطعی و امن در سطح پایگاه‌داده تفکیک شده است. هیچ مدیریتی امکان دسترسی به داده‌های مدرسه دیگر را ندارد.
               </p>
             </div>
 
@@ -506,9 +518,9 @@ export default function LandingPage() {
               <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
                 <Lock className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-slate-900">کنترل دسترسی مبتنی بر نقش (RBAC)</h3>
+              <h3 className="text-base font-bold text-slate-900">سطوح دسترسی متناسب با نقش</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                تمام اندپوینت‌ها و صفحات توسط گارد‌های امنیتی محافظت می‌شوند. دبیران فقط به کلاس‌های خود و اولیا فقط به فرزندان منتسب به خود دسترسی دارند.
+                تمام صفحات و عملکردهای سامانه با لایه‌های نظارتی محافظت می‌شوند؛ معلمان فقط به کلاس‌های خود و اولیا منحصراً به پرونده فرزندان خود دسترسی دارند.
               </p>
             </div>
 
@@ -516,9 +528,9 @@ export default function LandingPage() {
               <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600">
                 <Clock className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-slate-900">ممیزی کامل رویدادها (Audit Logging)</h3>
+              <h3 className="text-base font-bold text-slate-900">ثبت و ممیزی رویدادهای مهم</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                تمامی عملیات‌های حساس شامل ایجاد کاربر، حذف کلاس، ثبت نمره، تغییر برنامه و ثبت حضور و غیاب با شناسه کاربر و زمان دقیق ثبت و ردیابی می‌شوند.
+                تمامی اقدامات حساس اداری شامل ثبت‌نام، تخصیص دبیر، ثبت نمره، تغییر برنامه و حضور و غیاب با مشخصات مجری و زمان دقیق ذخیره می‌شوند.
               </p>
             </div>
           </div>

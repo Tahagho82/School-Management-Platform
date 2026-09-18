@@ -43,7 +43,7 @@ export default function DashboardPage() {
       case 'SUPER_ADMIN':
         return <SuperAdminView activeTab={activeTab} />;
       case 'SCHOOL_ADMIN':
-        return <SchoolAdminView activeTab={activeTab} />;
+        return <SchoolAdminView activeTab={activeTab} onTabChange={setActiveTab} />;
       case 'VICE_PRINCIPAL':
         return <VicePrincipalView activeTab={activeTab} />;
       case 'TEACHER':
@@ -91,8 +91,8 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            <div className="bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/20 text-xs font-mono">
-              نسخه سامانه: v1.0.1 (هسته آموزشی و مشاوره‌ای)
+            <div className="bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/20 text-xs font-medium text-brand-100">
+              سال تحصیلی ۱۴۰۴ - ۱۴۰۵ • سامانه دانا
             </div>
           </div>
 

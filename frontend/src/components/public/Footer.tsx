@@ -86,19 +86,19 @@ export function Footer() {
             <ul className="space-y-2 text-xs text-slate-400">
               <li className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-brand-400" />
-                <span>ایزولاسیون کامل چندمستاجره (Multi-Tenant)</span>
+                <span>تفکیک کامل و امن داده‌های هر مدرسه</span>
               </li>
               <li className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-brand-400" />
-                <span>کنترل دسترسی مبتنی بر نقش (RBAC)</span>
+                <span>سطوح دسترسی متناسب با نقش هر کاربر</span>
               </li>
               <li className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-brand-400" />
-                <span>ثبت جامع لاگ‌های ممیزی (Audit Logging)</span>
+                <span>ثبت و ممیزی رویدادهای مهم اداری و آموزشی</span>
               </li>
               <li className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-brand-400" />
-                <span>محافظت در برابر آسیب‌پذیری‌های IDOR</span>
+                <span>حفظ حریم خصوصی خانواده‌ها و دسترسی امن</span>
               </li>
             </ul>
           </div>

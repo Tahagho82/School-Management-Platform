@@ -171,7 +171,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                     پرونده جامع تحصیلی و آموزشی (Student 360)
                   </h3>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200/50">
-                    v1.1 Core
+                    دید ۳۶۰ درجه
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -363,15 +363,33 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                   </button>
 
                   <button
-                    onClick={() => setActiveTab('academic')}
+                    onClick={() => setActiveTab('analytics')}
                     className={`px-4 py-2.5 text-xs font-bold rounded-t-xl transition-colors border-b-2 flex items-center gap-2 whitespace-nowrap ${
-                      activeTab === 'academic'
+                      activeTab === 'analytics'
                         ? 'border-brand-600 text-brand-600 bg-white dark:bg-slate-800'
                         : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
-                    <Layers className="w-3.5 h-3.5" />
-                    کلاس‌ها، دروس و دبیران ({data.academic.courses?.length || 0})
+                    <TrendingUp className="w-3.5 h-3.5 text-indigo-600" />
+                    تحلیل و پایش آموزشی
+                    {analyticsData?.attention?.status === 'NEEDS_ATTENTION' && (
+                      <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                    )}
+                  </button>
+
+                  <button
+                    onClick={() => setActiveTab('attendance')}
+                    className={`px-4 py-2.5 text-xs font-bold rounded-t-xl transition-colors border-b-2 flex items-center gap-2 whitespace-nowrap ${
+                      activeTab === 'attendance'
+                        ? 'border-brand-600 text-brand-600 bg-white dark:bg-slate-800'
+                        : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    حضور و غیاب و انضباط
+                    {data?.attendance?.summary?.reviewRecommended && (
+                      <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                    )}
                   </button>
 
                   <button
@@ -399,6 +417,18 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                   </button>
 
                   <button
+                    onClick={() => setActiveTab('academic')}
+                    className={`px-4 py-2.5 text-xs font-bold rounded-t-xl transition-colors border-b-2 flex items-center gap-2 whitespace-nowrap ${
+                      activeTab === 'academic'
+                        ? 'border-brand-600 text-brand-600 bg-white dark:bg-slate-800'
+                        : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    <Layers className="w-3.5 h-3.5" />
+                    کلاس‌ها، دروس و دبیران ({data.academic.courses?.length || 0})
+                  </button>
+
+                  <button
                     onClick={() => setActiveTab('timeline')}
                     className={`px-4 py-2.5 text-xs font-bold rounded-t-xl transition-colors border-b-2 flex items-center gap-2 whitespace-nowrap ${
                       activeTab === 'timeline'
@@ -408,36 +438,6 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                   >
                     <Clock className="w-3.5 h-3.5" />
                     تایم‌لاین رویدادهای آموزشی ({data.timeline?.totalEvents || 0})
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('analytics')}
-                    className={`px-4 py-2.5 text-xs font-bold rounded-t-xl transition-colors border-b-2 flex items-center gap-2 whitespace-nowrap ${
-                      activeTab === 'analytics'
-                        ? 'border-brand-600 text-brand-600 bg-white dark:bg-slate-800'
-                        : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                    }`}
-                  >
-                    <TrendingUp className="w-3.5 h-3.5 text-indigo-600" />
-                    تحلیل آموزشی (Phase 9.3)
-                    {analyticsData?.attention?.status === 'NEEDS_ATTENTION' && (
-                      <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-                    )}
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('attendance')}
-                    className={`px-4 py-2.5 text-xs font-bold rounded-t-xl transition-colors border-b-2 flex items-center gap-2 whitespace-nowrap ${
-                      activeTab === 'attendance'
-                        ? 'border-brand-600 text-brand-600 bg-white dark:bg-slate-800'
-                        : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                    }`}
-                  >
-                    <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
-                    حضور و غیاب (فاز ۱۰)
-                    {data?.attendance?.summary?.reviewRecommended && (
-                      <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                    )}
                   </button>
                 </div>
 
@@ -1044,7 +1044,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                               <div>
                                 <h4 className="text-sm font-bold flex items-center gap-2">
                                   <span>موتور ارزیابی و تحلیل پیشرفت آموزشی</span>
-                                  <span className="px-2 py-0.5 bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 rounded-full text-[10px] font-mono">Phase 9.3</span>
+                                  <span className="px-2 py-0.5 bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 rounded-full text-[10px] font-medium">پایش هوشمند</span>
                                 </h4>
                                 <p className="text-xs text-slate-300 mt-0.5">
                                   ارزیابی داده‌محور و قانون‌مند بر پایه آزمون‌ها، تکالیف، برنامه درسی و ساعات مطالعه واقعی

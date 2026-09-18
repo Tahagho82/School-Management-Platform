@@ -3,12 +3,23 @@ import { Response } from 'express';
 import { Public } from '../../common/decorators/public.decorator';
 import { PrismaService } from '../../common/prisma/prisma.service';
 
-@Controller('health')
+@Controller()
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Public()
   @Get()
+  rootCheck() {
+    return {
+      status: 'ok',
+      name: 'School Management Platform API',
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+    };
+  }
+
+  @Public()
+  @Get('health')
   async check(@Res() res: Response) {
     let dbStatus = 'up';
     try {

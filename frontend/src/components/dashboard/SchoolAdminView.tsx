@@ -45,6 +45,9 @@ import {
   ArrowDownRight,
   Minus,
   BarChart3,
+  ArrowLeft,
+  CalendarDays,
+  FileCheck,
 } from 'lucide-react';
 import { translateRole, translateTaskStatus, translatePriority, formatDate } from '../../lib/utils';
 import { ExamManagementView } from './ExamManagementView';
@@ -55,7 +58,13 @@ import { TimetableManagementView } from './TimetableManagementView';
 import { CalendarView } from './CalendarView';
 import { AttendanceManagementView } from './AttendanceManagementView';
 
-export function SchoolAdminView({ activeTab }: { activeTab: string }) {
+export function SchoolAdminView({
+  activeTab,
+  onTabChange,
+}: {
+  activeTab: string;
+  onTabChange?: (tab: string) => void;
+}) {
   const [stats, setStats] = useState<any>(null);
   const [classes, setClasses] = useState<Class[]>([]);
   const [courses, setCourses] = useState<any[]>([]);
@@ -678,14 +687,26 @@ export function SchoolAdminView({ activeTab }: { activeTab: string }) {
 
   return (
     <div className="space-y-6">
-      {/* Notice Banner */}
-      <div className="p-3.5 bg-sky-50/80 border border-sky-200 rounded-2xl flex items-start gap-3 text-xs text-sky-800">
-        <ShieldCheck className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
-        <div>
-          <span className="font-bold">قانون مرجع نقش‌ها و اختیارات (v1.0.1): </span>
-          مدیر مدرسه (<strong>SCHOOL_ADMIN</strong>) مجاز است در محدوده مدرسه خود و بر اساس سقف‌های تعیین‌شده توسط مدیر ارشد،
-          حساب‌های کاربری <strong>دبیر</strong>، <strong>مشاور</strong> و <strong>دانش‌آموز</strong> را ایجاد، فعال/غیرفعال و مدیریت نماید.
-          ایجاد نقش‌های مدیریتی (SUPER_ADMIN, SCHOOL_ADMIN, VICE_PRINCIPAL) منحصراً در اختیار مدیر ارشد سیستم است.
+      {/* Executive Status Banner */}
+      <div className="p-4 bg-gradient-to-r from-sky-50 to-indigo-50/70 border border-sky-200/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-sky-950 shadow-2xs">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="font-bold text-sm block text-slate-900">میز کار جامع مدیریت واحد آموزشی</span>
+            <p className="text-slate-600 text-xs mt-0.5">
+              نظارت یکپارچه بر ساختار کلاس‌ها، دبیران، ثبت‌نام دانش‌آموزان و تقویم تحصیلی
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="px-3 py-1 bg-white border border-sky-200 rounded-xl text-[11px] font-bold text-sky-700 shadow-2xs">
+            {stats?.totalClasses || 0} کلاس فعال
+          </span>
+          <span className="px-3 py-1 bg-white border border-emerald-200 rounded-xl text-[11px] font-bold text-emerald-700 shadow-2xs">
+            {stats?.totalStudents || 0} دانش‌آموز
+          </span>
         </div>
       </div>
 
@@ -734,8 +755,277 @@ export function SchoolAdminView({ activeTab }: { activeTab: string }) {
         />
       </div>
 
+      {/* Dedicated Executive Overview Tab */}
+      {activeTab === 'overview' && (
+        <div className="space-y-6">
+          {/* Operational Status / Attention Indicators */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <GraduationCap className="w-4 h-4 text-brand-600" />
+                  وضعیت سهمیه و ظرفیت مدرسه
+                </span>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  isStudentCapacityFull
+                    ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                }`}>
+                  {isStudentCapacityFull ? 'سقف تکمیل شده' : 'ظرفیت مجاز'}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">
+                {stats?.totalStudents || 0} دانش‌آموز از مجموع {studentLimit} سهمیه اختصاص‌یافته در سیستم ثبت‌نام شده‌اند.
+              </p>
+              <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    isStudentCapacityFull ? 'bg-rose-500' : 'bg-emerald-500'
+                  }`}
+                  style={{
+                    width: `${Math.min(100, Math.round(((stats?.totalStudents || 0) / Math.max(1, studentLimit)) * 100))}%`,
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <UserCheck className="w-4 h-4 text-emerald-600" />
+                  حضور و غیاب و نظم آموزشی
+                </span>
+                <button
+                  onClick={() => onTabChange?.('attendance')}
+                  className="text-[11px] font-bold text-brand-600 hover:text-brand-800 transition flex items-center gap-1"
+                >
+                  <span>مدیریت</span>
+                  <ArrowLeft className="w-3 h-3" />
+                </button>
+              </div>
+              <p className="text-xs text-slate-500">
+                ثبت روزانه جلسات کلاسی و پایش غیبت‌ها برای ارتقای نظم و استمرار آموزشی در جریان است.
+              </p>
+              <div className="flex items-center gap-2 text-[11px] text-slate-600 pt-1">
+                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>فرآیند ثبت حضور و غیاب فعال است</span>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <CheckSquare className="w-4 h-4 text-indigo-600" />
+                  ارجاعات و وظایف کادر مدرسه
+                </span>
+                <button
+                  onClick={() => onTabChange?.('tasks')}
+                  className="text-[11px] font-bold text-brand-600 hover:text-brand-800 transition flex items-center gap-1"
+                >
+                  <span>مشاهده</span>
+                  <ArrowLeft className="w-3 h-3" />
+                </button>
+              </div>
+              <p className="text-xs text-slate-500">
+                {stats?.overdueTasks > 0
+                  ? `${stats.overdueTasks} تسک کادر نیازمند پیگیری و هماهنگی مجدد است.`
+                  : 'تمامی ارجاعات و وظایف محوله در وضعیت منظم و به‌موقع قرار دارند.'}
+              </p>
+              <div className="flex items-center gap-2 text-[11px] text-slate-600 pt-1">
+                <span className={`w-2 h-2 rounded-full ${stats?.overdueTasks > 0 ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
+                <span>{stats?.activeTasks || 0} تسک جاری در جریان اقدام</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Action Navigation Grid */}
+          <div className="space-y-3">
+            <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-brand-600" />
+              <span>دسترسی سریع به ماژول‌های مدیریتی</span>
+            </h3>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <button
+                onClick={() => onTabChange?.('schedules')}
+                className="p-3.5 bg-white hover:bg-slate-50 rounded-2xl border border-slate-200/80 shadow-2xs hover:border-brand-300 transition-all text-right space-y-2 group"
+              >
+                <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold group-hover:scale-105 transition-transform">
+                  <CalendarDays className="w-5 h-5" />
+                </div>
+                <div className="font-bold text-slate-900 text-xs">برنامه هفتگی</div>
+                <p className="text-[10px] text-slate-400">تنظیم ساعات تدریس</p>
+              </button>
+
+              <button
+                onClick={() => onTabChange?.('attendance')}
+                className="p-3.5 bg-white hover:bg-slate-50 rounded-2xl border border-slate-200/80 shadow-2xs hover:border-brand-300 transition-all text-right space-y-2 group"
+              >
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold group-hover:scale-105 transition-transform">
+                  <UserCheck className="w-5 h-5" />
+                </div>
+                <div className="font-bold text-slate-900 text-xs">حضور و غیاب</div>
+                <p className="text-[10px] text-slate-400">پایش روزانه جلسات</p>
+              </button>
+
+              <button
+                onClick={() => onTabChange?.('calendar')}
+                className="p-3.5 bg-white hover:bg-slate-50 rounded-2xl border border-slate-200/80 shadow-2xs hover:border-brand-300 transition-all text-right space-y-2 group"
+              >
+                <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold group-hover:scale-105 transition-transform">
+                  <Clock className="w-5 h-5" />
+                </div>
+                <div className="font-bold text-slate-900 text-xs">تقویم آموزشی</div>
+                <p className="text-[10px] text-slate-400">جلسات، آزمون و تکالیف</p>
+              </button>
+
+              <button
+                onClick={() => onTabChange?.('classes')}
+                className="p-3.5 bg-white hover:bg-slate-50 rounded-2xl border border-slate-200/80 shadow-2xs hover:border-brand-300 transition-all text-right space-y-2 group"
+              >
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold group-hover:scale-105 transition-transform">
+                  <Layers className="w-5 h-5" />
+                </div>
+                <div className="font-bold text-slate-900 text-xs">کلاس‌های درس</div>
+                <p className="text-[10px] text-slate-400">مدیریت شعب و پایه‌ها</p>
+              </button>
+
+              <button
+                onClick={() => onTabChange?.('exams')}
+                className="p-3.5 bg-white hover:bg-slate-50 rounded-2xl border border-slate-200/80 shadow-2xs hover:border-brand-300 transition-all text-right space-y-2 group"
+              >
+                <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold group-hover:scale-105 transition-transform">
+                  <FileCheck className="w-5 h-5" />
+                </div>
+                <div className="font-bold text-slate-900 text-xs">آزمون‌ها</div>
+                <p className="text-[10px] text-slate-400">ارزشیابی و بانک سوال</p>
+              </button>
+
+              <button
+                onClick={() => onTabChange?.('analytics')}
+                className="p-3.5 bg-white hover:bg-slate-50 rounded-2xl border border-slate-200/80 shadow-2xs hover:border-brand-300 transition-all text-right space-y-2 group"
+              >
+                <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold group-hover:scale-105 transition-transform">
+                  <TrendingUp className="w-5 h-5" />
+                </div>
+                <div className="font-bold text-slate-900 text-xs">تحلیل آموزشی</div>
+                <p className="text-[10px] text-slate-400">نمودارها و معدل‌ها</p>
+              </button>
+            </div>
+          </div>
+
+          {/* Executive Mini Snapshots (Classes & Tasks) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {/* Recent Classes Snapshot */}
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-brand-600" />
+                  <h4 className="font-bold text-slate-800 text-sm">کلاس‌های فعال مدرسه</h4>
+                  <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">
+                    {classes.length} کلاس
+                  </span>
+                </div>
+                <button
+                  onClick={() => onTabChange?.('classes')}
+                  className="text-xs font-bold text-brand-600 hover:text-brand-800 transition flex items-center gap-1"
+                >
+                  <span>مشاهده همه کلاس‌ها</span>
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {classes.length === 0 ? (
+                <div className="py-8 text-center text-xs text-slate-400">
+                  هنوز کلاسی ثبت نشده است
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {classes.slice(0, 4).map((cls: any) => (
+                    <div
+                      key={cls.id}
+                      className="p-3 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-between hover:bg-slate-100/70 transition"
+                    >
+                      <div>
+                        <div className="font-bold text-slate-900 text-xs">{cls.name}</div>
+                        <div className="text-[11px] text-slate-400">پایه: {cls.gradeLevel} • سال: {cls.academicYear}</div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="px-2 py-0.5 bg-brand-50 text-brand-700 text-[11px] font-bold rounded-lg border border-brand-100">
+                          {cls.students?.length || cls._count?.students || 0} دانش‌آموز
+                        </span>
+                        <button
+                          onClick={() => {
+                            setSelectedClassDetail(cls);
+                            setIsClassDrawerOpen(true);
+                          }}
+                          className="p-1.5 text-slate-400 hover:text-brand-600 hover:bg-white rounded-lg transition"
+                          title="مشاهده جزئیات کلاس"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Recent Tasks Snapshot */}
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <CheckSquare className="w-4 h-4 text-indigo-600" />
+                  <h4 className="font-bold text-slate-800 text-sm">ارجاعات و تسک‌های جاری</h4>
+                  <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">
+                    {tasks.length} تسک
+                  </span>
+                </div>
+                <button
+                  onClick={() => onTabChange?.('tasks')}
+                  className="text-xs font-bold text-brand-600 hover:text-brand-800 transition flex items-center gap-1"
+                >
+                  <span>مشاهده همه تسک‌ها</span>
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {tasks.length === 0 ? (
+                <div className="py-8 text-center text-xs text-slate-400">
+                  هیچ تسک فعالی برای کادر ثبت نشده است
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {tasks.slice(0, 4).map((tsk: any) => (
+                    <div
+                      key={tsk.id}
+                      className="p-3 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-between hover:bg-slate-100/70 transition"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="font-bold text-slate-900 text-xs">{tsk.title}</div>
+                        <div className="text-[11px] text-slate-400">
+                          ارجاع به: {tsk.assignedTo ? `${tsk.assignedTo.firstName} ${tsk.assignedTo.lastName}` : 'عمومی'}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className={`px-2 py-0.5 text-[10px] font-bold rounded-lg ${translatePriority(tsk.priority).bg} ${translatePriority(tsk.priority).textCol}`}>
+                          {translatePriority(tsk.priority).text}
+                        </span>
+                        <span className={`px-2 py-0.5 text-[10px] font-bold rounded-lg ${translateTaskStatus(tsk.status).bg} ${translateTaskStatus(tsk.status).textCol}`}>
+                          {translateTaskStatus(tsk.status).text}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* View: Classes */}
-      {(activeTab === 'classes' || activeTab === 'overview') && (
+      {activeTab === 'classes' && (
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -917,7 +1207,7 @@ export function SchoolAdminView({ activeTab }: { activeTab: string }) {
       )}
 
       {/* View: Courses Management */}
-      {(activeTab === 'courses' || activeTab === 'overview') && (
+      {activeTab === 'courses' && (
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -1056,7 +1346,7 @@ export function SchoolAdminView({ activeTab }: { activeTab: string }) {
       )}
 
       {/* View: Staff and Students */}
-      {(activeTab === 'staff' || activeTab === 'overview') && (
+      {activeTab === 'staff' && (
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
@@ -1312,7 +1602,7 @@ export function SchoolAdminView({ activeTab }: { activeTab: string }) {
       )}
 
       {/* View: Tasks & Delegation */}
-      {(activeTab === 'tasks' || activeTab === 'overview') && (
+      {activeTab === 'tasks' && (
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex items-center justify-between">
             <div>

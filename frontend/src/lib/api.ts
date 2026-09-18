@@ -114,16 +114,35 @@ class ApiClient {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        const errorMessage =
-          Array.isArray(data.message)
-            ? data.message.join('، ')
-            : data.message || `خطای سرور (${response.status})`;
-        throw new Error(errorMessage);
+        let msg = '';
+        if (Array.isArray(data.message)) {
+          msg = data.message.join('، ');
+        } else if (typeof data.message === 'string' && data.message.trim()) {
+          msg = data.message;
+        } else if (response.status === 403) {
+          msg = 'شما اجازه دسترسی به این بخش را ندارید.';
+        } else if (response.status === 404) {
+          msg = 'اطلاعات مورد نظر یافت نشد.';
+        } else if (response.status === 409) {
+          msg = 'این اطلاعات با رکورد دیگری در سامانه تداخل دارد.';
+        } else if (response.status === 429) {
+          msg = 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً چند لحظه دیگر تلاش فرمایید.';
+        } else if (response.status >= 500) {
+          msg = 'خطایی در پردازش اطلاعات سرور رخ داده است. لطفاً مجدداً تلاش نمایید.';
+        } else {
+          msg = `خطای سرور (${response.status})`;
+        }
+        throw new Error(msg);
       }
 
       return data as T;
     } catch (err: any) {
-      console.error(`API Error [${endpoint}]:`, err);
+      if (process.env.NODE_ENV !== 'production') {
+        console.error(`API Error [${endpoint}]:`, err.message || err);
+      }
+      if (err.name === 'TypeError' && err.message?.includes('fetch')) {
+        throw new Error('خطا در برقراری ارتباط با سرور سامانه. لطفاً اتصال شبکه را بررسی فرمایید.');
+      }
       throw err;
     }
   }

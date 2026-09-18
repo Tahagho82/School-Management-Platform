@@ -25,28 +25,28 @@ export default function AboutPage() {
   const principles = [
     {
       title: 'معماری چندمستاجره و ایزولاسیون داده‌ها',
-      subtitle: 'Multi-Tenant by Design',
+      subtitle: 'Multi-Tenant Data Isolation',
       desc: 'جداسازی کامل اطلاعات مدارس و شعب مختلف در سطح پایگاه‌داده به گونه‌ای که اطلاعات هر مدرسه با کنترل‌های سخت‌گیرانه دسترسی محافظت شده و هیچ امکانی برای نشت اطلاعات بین‌سازمانی وجود ندارد.',
       icon: Layers,
       color: 'text-blue-500 bg-blue-50 border-blue-200',
     },
     {
       title: 'امنیت چندلایه و کنترل دسترسی نقشی',
-      subtitle: 'Enterprise RBAC & IDOR Defense',
-      desc: 'کنترل مجوزها در سطح ۷ نقش سازمانی مجزا. هر درخواست ورودی توسط گارد‌های امنیتی ارزیابی شده و کنترل مالکیت منابع، هرگونه حمله از نوع IDOR به پرونده دانش‌آموزان را به شکل قطعی مهار می‌کند.',
+      subtitle: 'Role-Based Privacy & Security',
+      desc: 'کنترل مجوزها در سطح ۷ نقش سازمانی مجزا. هر درخواست ورودی توسط لایه‌های امنیتی ارزیابی شده و با کنترل مالکیت منابع، هرگونه دسترسی غیرمجاز به پرونده دانش‌آموزان به شکل قطعی مهار می‌شود.',
       icon: ShieldCheck,
       color: 'text-emerald-500 bg-emerald-50 border-emerald-200',
     },
     {
       title: 'محاسبات ریاضی ایمن در برابر تقسیم بر صفر',
-      subtitle: 'Zero-Division Mathematical Safety',
+      subtitle: 'Mathematical Calculation Safety',
       desc: 'در کلیه فرمول‌های محاسباتی اعم از معدل نمرات، درصد پیشرفت تکالیف، نرخ حضور و شاخص انضباط، پیش‌شرط‌های صفر و داده‌های خالی مدیریت شده تا سامانه در روزهای ابتدایی سال تحصیلی نیز پایدار عمل کند.',
       icon: Cpu,
       color: 'text-purple-500 bg-purple-50 border-purple-200',
     },
     {
       title: 'رویکرد مشاوره‌ای حمایتی و بدون برچسب',
-      subtitle: 'Non-Diagnostic Pedagogical Framing',
+      subtitle: 'Supportive Pedagogical Guidance',
       desc: 'سامانه در تحلیل گزارش‌کارهای مطالعاتی و الگوهای تحصیلی، از برچسب‌گذاری منفی بر روی دانش‌آموز پرهیز کرده و هشدارها را به عنوان شاخص‌های فرصت بهبود و مداخله تربیتی به مشاور ارائه می‌دهد.',
       icon: HeartHandshake,
       color: 'text-rose-500 bg-rose-50 border-rose-200',

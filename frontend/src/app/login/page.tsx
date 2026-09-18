@@ -124,11 +124,16 @@ export default function LoginPage() {
     },
   ];
 
+  const isDemoMode =
+    process.env.NEXT_PUBLIC_DEMO_MODE === 'true' ||
+    process.env.NEXT_PUBLIC_DEMO_MODE === undefined ||
+    process.env.NODE_ENV !== 'production';
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 flex items-center justify-center p-4 selection:bg-brand-500 selection:text-white py-8">
       <div className="w-full max-w-5xl">
-        {/* Return to Home Link */}
-        <div className="mb-4">
+        {/* Return to Home Link & Demo Mode Tag */}
+        <div className="mb-4 flex items-center justify-between">
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white transition bg-white/10 hover:bg-white/15 border border-white/10 px-3 py-1.5 rounded-xl backdrop-blur-xs shadow-xs"
@@ -136,11 +141,18 @@ export default function LoginPage() {
             <ChevronRight className="w-4 h-4" />
             <span>بازگشت به صفحه اصلی</span>
           </Link>
+
+          {isDemoMode && (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold backdrop-blur-xs">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <span>نسخه نمایشی سامانه دانا</span>
+            </div>
+          )}
         </div>
 
-        <div className="grid md:grid-cols-12 gap-8 items-start">
+        <div className={`grid ${isDemoMode ? 'md:grid-cols-12' : 'max-w-md mx-auto'} gap-8 items-start`}>
           {/* Left / Main Login Form */}
-          <div className="md:col-span-5 bg-white/95 backdrop-blur-md rounded-3xl p-8 shadow-2xl border border-white/20">
+          <div className={`${isDemoMode ? 'md:col-span-5' : 'w-full'} bg-white/95 backdrop-blur-md rounded-3xl p-8 shadow-2xl border border-white/20`}>
             <div className="mb-6 text-center">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/30 font-black text-2xl mb-3">
                 م
@@ -224,54 +236,58 @@ export default function LoginPage() {
             </form>
 
             <div className="mt-6 pt-5 border-t border-slate-100 text-center">
-              <p className="text-[11px] text-slate-400">
-                رمز عبور تمام کاربران آزمایشی: <span dir="ltr" className="font-mono font-bold text-slate-600">Password123!</span>
+              <p className="text-[11px] text-slate-400 leading-relaxed">
+                {isDemoMode
+                  ? 'محیط نسخه نمایشی فعال است؛ می‌توانید با کلیک بر روی نقش‌های روبه‌رو مستقیماً وارد شوید.'
+                  : 'دسترسی به سامانه منحصراً با نام کاربری و گذرواژه معتبر صادرشده توسط مدیریت مدرسه امکان‌پذیر است.'}
               </p>
             </div>
           </div>
 
-          {/* Right / Fast Demo Accounts Section */}
-          <div className="md:col-span-7 bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-7 text-white shadow-2xl">
-            <div className="flex items-center gap-2 mb-2 text-brand-300 text-xs font-bold uppercase tracking-wider">
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              ورود سریع به سامانه دانا (نسخه سازمانی v1.0)
-            </div>
-            <h3 className="text-xl font-black text-white mb-2">
-              بررسی و ارزیابی با هر یک از ۷ نقش سازمانی
-            </h3>
-            <p className="text-xs text-slate-300 mb-6 leading-relaxed">
-              جهت ارزیابی عملکرد واقعی سامانه، هر نقش با سناریوها و داده‌های تحصیلی کامل تنظیم شده است. با کلیک روی هر کارت، مستقیماً وارد میز کار همان نقش می‌شوید:
-            </p>
+          {/* Right / Fast Demo Accounts Section (Shown only when in Demo mode) */}
+          {isDemoMode && (
+            <div className="md:col-span-7 bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-7 text-white shadow-2xl">
+              <div className="flex items-center gap-2 mb-2 text-brand-300 text-xs font-bold uppercase tracking-wider">
+                <Sparkles className="w-4 h-4 text-amber-400" />
+                ورود سریع جهت ارزیابی و دمو
+              </div>
+              <h3 className="text-xl font-black text-white mb-2">
+                بررسی محیط سامانه با هر یک از ۷ نقش سازمانی
+              </h3>
+              <p className="text-xs text-slate-300 mb-6 leading-relaxed">
+                جهت سهولت بررسی عملکرد سامانه در جلسه معارفه یا ارزیابی مدیران، با کلیک روی هر کارت مستقیماً وارد میز کار همان نقش می‌شوید:
+              </p>
 
-            <div className="grid sm:grid-cols-2 gap-3">
-              {demoAccounts.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.username}
-                    onClick={() => handleQuickDemo(item.username)}
-                    disabled={loading}
-                    className={`text-right p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between ${item.color} shadow-sm group hover:scale-[1.02]`}
-                  >
-                    <div className="flex items-start justify-between w-full mb-2">
-                      <div className="flex items-center gap-2">
-                        <div className="p-2 rounded-xl bg-white shadow-xs text-slate-800">
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <div className="font-bold text-xs leading-tight text-slate-900">{item.title}</div>
-                          <div className="text-[11px] font-mono text-slate-500 mt-0.5">@{item.username}</div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {demoAccounts.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.username}
+                      onClick={() => handleQuickDemo(item.username)}
+                      disabled={loading}
+                      className={`text-right p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between ${item.color} shadow-sm group hover:scale-[1.02]`}
+                    >
+                      <div className="flex items-start justify-between w-full mb-2">
+                        <div className="flex items-center gap-2">
+                          <div className="p-2 rounded-xl bg-white shadow-xs text-slate-800">
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <div className="font-bold text-xs leading-tight text-slate-900">{item.title}</div>
+                            <div className="text-[11px] font-medium text-slate-500 mt-0.5">نقش: {item.role}</div>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    <p className="text-[11px] text-slate-600 leading-snug line-clamp-2">
-                      {item.desc}
-                    </p>
-                  </button>
-                );
-              })}
+                      <p className="text-[11px] text-slate-600 leading-snug line-clamp-2">
+                        {item.desc}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>
