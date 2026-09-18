@@ -1,0 +1,279 @@
+'use client';
+
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '../../lib/auth-context';
+import Link from 'next/link';
+import {
+  Lock,
+  User,
+  Shield,
+  School,
+  GraduationCap,
+  Sparkles,
+  ArrowLeft,
+  AlertCircle,
+  Briefcase,
+  UserCheck,
+  Eye,
+  EyeOff,
+  Users,
+  ChevronRight,
+} from 'lucide-react';
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { login } = useAuth();
+
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!username || !password) {
+      setError('لطفاً نام کاربری و کلمه عبور را وارد نمایید');
+      return;
+    }
+
+    setError(null);
+    setLoading(true);
+    try {
+      await login(username, password);
+      router.push('/dashboard');
+    } catch (err: any) {
+      setError(err.message || 'خطا در برقراری ارتباط با سرور');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleQuickDemo = async (demoUser: string) => {
+    setUsername(demoUser);
+    setPassword('Password123!');
+    setError(null);
+    setLoading(true);
+    try {
+      await login(demoUser, 'Password123!');
+      router.push('/dashboard');
+    } catch (err: any) {
+      setError(err.message || 'خطا در ورود سریع');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const demoAccounts = [
+    {
+      role: 'SUPER_ADMIN',
+      title: 'مدیر ارشد کل سامانه',
+      username: 'superadmin',
+      desc: 'دسترسی نامحدود، مدیریت مدارس، سهمیه‌ها و مجوزها',
+      icon: Shield,
+      color: 'border-purple-200 bg-purple-50/70 text-purple-700 hover:bg-purple-100/80 hover:border-purple-300',
+    },
+    {
+      role: 'SCHOOL_ADMIN',
+      title: 'مدیر دبیرستان البرز',
+      username: 'schooladmin',
+      desc: 'مدیریت کلاس‌ها، انتساب دبیران، تسک‌ها و کنترل مدرسه',
+      icon: School,
+      color: 'border-blue-200 bg-blue-50/70 text-blue-700 hover:bg-blue-100/80 hover:border-blue-300',
+    },
+    {
+      role: 'VICE_PRINCIPAL',
+      title: 'معاون دبیرستان البرز',
+      username: 'viceprincipal',
+      desc: 'مشاهده کلاس‌ها، پایش روزانه و کارتابل پیگیری تسک‌ها',
+      icon: Briefcase,
+      color: 'border-cyan-200 bg-cyan-50/70 text-cyan-700 hover:bg-cyan-100/80 hover:border-cyan-300',
+    },
+    {
+      role: 'TEACHER',
+      title: 'دبیر ریاضی (دکتر افشار)',
+      username: 'teacher',
+      desc: 'ثبت حضور و غیاب، برنامه هفتگی، نمره‌دهی آزمون و تکالیف',
+      icon: UserCheck,
+      color: 'border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100/80 hover:border-emerald-300',
+    },
+    {
+      role: 'COUNSELOR',
+      title: 'مشاور تحصیلی (استاد موسوی)',
+      username: 'counselor',
+      desc: 'نمای دانش‌آموز ۳۶۰، برنامه‌ریزی مطالعاتی و گزارش کارها',
+      icon: GraduationCap,
+      color: 'border-amber-200 bg-amber-50/70 text-amber-700 hover:bg-amber-100/80 hover:border-amber-300',
+    },
+    {
+      role: 'STUDENT',
+      title: 'دانش‌آموز (آرمان امیدی)',
+      username: 'student',
+      desc: 'برنامه روزانه، ثبت سریع گزارش کار، تکالیف و تقویم',
+      icon: Sparkles,
+      color: 'border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100/80 hover:border-rose-300',
+    },
+    {
+      role: 'PARENT',
+      title: 'ولی دانش‌آموز (محمدرضا امیدی)',
+      username: 'parent',
+      desc: 'پرتال اولیا، سوییچ بین فرزندان، وضعیت انضباطی و نمرات',
+      icon: Users,
+      color: 'border-indigo-200 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100/80 hover:border-indigo-300',
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 flex items-center justify-center p-4 selection:bg-brand-500 selection:text-white py-8">
+      <div className="w-full max-w-5xl">
+        {/* Return to Home Link */}
+        <div className="mb-4">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white transition bg-white/10 hover:bg-white/15 border border-white/10 px-3 py-1.5 rounded-xl backdrop-blur-xs shadow-xs"
+          >
+            <ChevronRight className="w-4 h-4" />
+            <span>بازگشت به صفحه اصلی</span>
+          </Link>
+        </div>
+
+        <div className="grid md:grid-cols-12 gap-8 items-start">
+          {/* Left / Main Login Form */}
+          <div className="md:col-span-5 bg-white/95 backdrop-blur-md rounded-3xl p-8 shadow-2xl border border-white/20">
+            <div className="mb-6 text-center">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/30 font-black text-2xl mb-3">
+                م
+              </div>
+              <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+                ورود به «سامانه دانا»
+              </h2>
+              <p className="text-xs text-slate-500 mt-1">
+                پلتفرم جامع مدیریت هوشمند، آموزش و مشاوره مدارس
+              </p>
+            </div>
+
+            {error && (
+              <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  نام کاربری یا ایمیل
+                </label>
+                <div className="relative">
+                  <User className="w-4 h-4 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none" />
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="superadmin / student / ..."
+                    className="w-full pr-10 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition text-left"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  کلمه عبور
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    dir="ltr"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full pr-10 pl-11 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition text-left"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute left-3 top-2.5 p-1 text-slate-400 hover:text-slate-600 rounded-md transition"
+                    aria-label={showPassword ? 'پنهان کردن کلمه عبور' : 'نمایش کلمه عبور'}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full mt-2 py-3 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-brand-500/25 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-70 cursor-pointer"
+              >
+                {loading ? (
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                ) : (
+                  <>
+                    <span>ورود به سامانه</span>
+                    <ArrowLeft className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+              <p className="text-[11px] text-slate-400">
+                رمز عبور تمام کاربران آزمایشی: <span dir="ltr" className="font-mono font-bold text-slate-600">Password123!</span>
+              </p>
+            </div>
+          </div>
+
+          {/* Right / Fast Demo Accounts Section */}
+          <div className="md:col-span-7 bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-7 text-white shadow-2xl">
+            <div className="flex items-center gap-2 mb-2 text-brand-300 text-xs font-bold uppercase tracking-wider">
+              <Sparkles className="w-4 h-4 text-amber-400" />
+              ورود سریع به سامانه دانا (نسخه سازمانی v1.0)
+            </div>
+            <h3 className="text-xl font-black text-white mb-2">
+              بررسی و ارزیابی با هر یک از ۷ نقش سازمانی
+            </h3>
+            <p className="text-xs text-slate-300 mb-6 leading-relaxed">
+              جهت ارزیابی عملکرد واقعی سامانه، هر نقش با سناریوها و داده‌های تحصیلی کامل تنظیم شده است. با کلیک روی هر کارت، مستقیماً وارد میز کار همان نقش می‌شوید:
+            </p>
+
+            <div className="grid sm:grid-cols-2 gap-3">
+              {demoAccounts.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.username}
+                    onClick={() => handleQuickDemo(item.username)}
+                    disabled={loading}
+                    className={`text-right p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between ${item.color} shadow-sm group hover:scale-[1.02]`}
+                  >
+                    <div className="flex items-start justify-between w-full mb-2">
+                      <div className="flex items-center gap-2">
+                        <div className="p-2 rounded-xl bg-white shadow-xs text-slate-800">
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="font-bold text-xs leading-tight text-slate-900">{item.title}</div>
+                          <div className="text-[11px] font-mono text-slate-500 mt-0.5">@{item.username}</div>
+                        </div>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-slate-600 leading-snug line-clamp-2">
+                      {item.desc}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

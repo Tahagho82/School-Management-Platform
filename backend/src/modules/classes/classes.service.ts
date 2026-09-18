@@ -1,0 +1,716 @@
+import { Injectable, NotFoundException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { PrismaService } from '../../common/prisma/prisma.service';
+import { CreateClassDto } from './dto/create-class.dto';
+import { UpdateClassDto } from './dto/update-class.dto';
+import { UpdateCourseDto } from './dto/update-course.dto';
+import { Role, AuditAction, AuditResource } from '@prisma/client';
+import { AuditLogService } from '../audit-logs/audit-logs.service';
+import { parsePagination, paginateResponse } from '../../common/utils/pagination.util';
+import { SAFE_USER_SELECT } from '../../common/utils/user-select.util';
+
+@Injectable()
+export class ClassesService {
+  constructor(
+    private prisma: PrismaService,
+    private auditLogService: AuditLogService,
+  ) {}
+
+  async create(dto: CreateClassDto, schoolId: string, currentUser?: any) {
+    const targetSchoolId = dto.schoolId || schoolId;
+    const created = await this.prisma.class.create({
+      data: {
+        name: dto.name,
+        gradeLevel: dto.gradeLevel,
+        academicYear: dto.academicYear,
+        schoolId: targetSchoolId,
+        teacherId: dto.teacherId,
+      },
+      include: {
+        teacher: { include: { user: { select: SAFE_USER_SELECT } } },
+        _count: { select: { enrollments: true } },
+      },
+    });
+
+    await this.auditLogService.log({
+      actorUserId: currentUser?.id || null,
+      schoolId: targetSchoolId,
+      action: AuditAction.CREATE,
+      resource: AuditResource.CLASS,
+      resourceId: created.id,
+      success: true,
+      metadata: { name: created.name, gradeLevel: created.gradeLevel },
+    });
+
+    return created;
+  }
+
+  async findAll(
+    schoolId?: string,
+    teacherProfileId?: string,
+    studentProfileId?: string,
+    query?: {
+      search?: string;
+      gradeLevel?: string;
+      academicYear?: string;
+      page?: number | string;
+      limit?: number | string;
+      sortBy?: string;
+      sortOrder?: 'asc' | 'desc';
+    },
+  ) {
+    const where: any = {};
+
+    if (schoolId) {
+      where.schoolId = schoolId;
+    }
+
+    if (teacherProfileId) {
+      where.OR = [
+        { teacherId: teacherProfileId },
+        { classTeachers: { some: { teacherId: teacherProfileId } } },
+      ];
+    }
+
+    if (studentProfileId) {
+      where.enrollments = {
+        some: { studentId: studentProfileId },
+      };
+    }
+
+    if (query?.gradeLevel) {
+      where.gradeLevel = query.gradeLevel;
+    }
+
+    if (query?.academicYear) {
+      where.academicYear = query.academicYear;
+    }
+
+    if (query?.search) {
+      const searchCondition = [
+        { name: { contains: query.search, mode: 'insensitive' } },
+        { gradeLevel: { contains: query.search, mode: 'insensitive' } },
+        { academicYear: { contains: query.search, mode: 'insensitive' } },
+      ];
+      if (where.OR) {
+        where.AND = [{ OR: where.OR }, { OR: searchCondition }];
+        delete where.OR;
+      } else {
+        where.OR = searchCondition;
+      }
+    }
+
+    const { isPaginated, page, limit, skip } = parsePagination(query || {});
+
+    let orderBy: any = { createdAt: 'desc' };
+    if (query?.sortBy) {
+      const allowed = ['createdAt', 'name', 'gradeLevel', 'academicYear'];
+      if (allowed.includes(query.sortBy)) {
+        orderBy = { [query.sortBy]: query.sortOrder === 'asc' ? 'asc' : 'desc' };
+      }
+    }
+
+    const [total, classes] = await Promise.all([
+      isPaginated ? this.prisma.class.count({ where }) : Promise.resolve(0),
+      this.prisma.class.findMany({
+        where,
+        include: {
+          teacher: { include: { user: { select: SAFE_USER_SELECT } } },
+          classTeachers: {
+            include: {
+              teacher: { include: { user: { select: SAFE_USER_SELECT } } },
+              course: true,
+            },
+          },
+          _count: { select: { enrollments: true, assignments: true } },
+          enrollments: {
+            include: {
+              student: { include: { user: { select: SAFE_USER_SELECT } } },
+            },
+          },
+        },
+        orderBy,
+        skip: isPaginated ? skip : undefined,
+        take: isPaginated ? limit : undefined,
+      }),
+    ]);
+
+    return paginateResponse(classes, total || classes.length, page, limit, isPaginated);
+  }
+
+  async findOne(id: string, user?: any) {
+    const classObj = await this.prisma.class.findUnique({
+      where: { id },
+      include: {
+        teacher: { include: { user: { select: SAFE_USER_SELECT } } },
+        classTeachers: {
+          include: {
+            teacher: { include: { user: { select: SAFE_USER_SELECT } } },
+            course: true,
+          },
+        },
+        enrollments: {
+          include: {
+            student: {
+              include: {
+                user: { select: SAFE_USER_SELECT },
+                counselor: { include: { user: { select: SAFE_USER_SELECT } } },
+              },
+            },
+          },
+        },
+        assignments: {
+          include: {
+            course: true,
+            _count: { select: { submissions: true } },
+          },
+        },
+      },
+    });
+
+    if (!classObj) {
+      throw new NotFoundException('کلاس مورد نظر یافت نشد');
+    }
+
+    if (user && user.role !== Role.SUPER_ADMIN && user.schoolId && classObj.schoolId !== user.schoolId) {
+      throw new ForbiddenException('شما اجازه مشاهده اطلاعات کلاس مدرسه دیگری را ندارید');
+    }
+
+    return classObj;
+  }
+
+  async enrollStudent(classId: string, studentProfileId: string, user?: any) {
+    const classObj = await this.prisma.class.findUnique({ where: { id: classId } });
+    if (!classObj) {
+      throw new NotFoundException('کلاس مورد نظر یافت نشد');
+    }
+
+    const student = await this.prisma.studentProfile.findFirst({
+      where: {
+        OR: [{ id: studentProfileId }, { userId: studentProfileId }],
+      },
+      include: { user: { select: SAFE_USER_SELECT } },
+    });
+    if (!student) {
+      throw new NotFoundException('پروفایل دانش‌آموز یافت نشد');
+    }
+
+    if (user && user.role !== Role.SUPER_ADMIN) {
+      if (classObj.schoolId !== user.schoolId) {
+        throw new ForbiddenException('این کلاس متعلق به مدرسه شما نیست');
+      }
+      const studentSchoolId = student.schoolId || student.user.schoolId;
+      if (studentSchoolId !== user.schoolId) {
+        throw new ForbiddenException('این دانش‌آموز متعلق به مدرسه شما نیست');
+      }
+    }
+
+    const existing = await this.prisma.enrollment.findUnique({
+      where: {
+        classId_studentId: {
+          classId,
+          studentId: student.id,
+        },
+      },
+    });
+
+    if (existing) {
+      throw new ConflictException('دانش‌آموز قبلاً در این کلاس ثبت‌نام شده است');
+    }
+
+    const enrollment = await this.prisma.enrollment.create({
+      data: {
+        classId,
+        studentId: student.id,
+      },
+      include: {
+        student: { include: { user: { select: SAFE_USER_SELECT } } },
+      },
+    });
+
+    await this.auditLogService.log({
+      actorUserId: user?.id || null,
+      schoolId: classObj.schoolId,
+      action: AuditAction.ASSIGN,
+      resource: AuditResource.ENROLLMENT,
+      resourceId: enrollment.id,
+      success: true,
+      metadata: { classId, studentId: student.id },
+    });
+
+    return enrollment;
+  }
+
+  async assignTeacher(classId: string, teacherProfileId: string, courseId?: string, user?: any) {
+    const classObj = await this.prisma.class.findUnique({ where: { id: classId } });
+    if (!classObj) {
+      throw new NotFoundException('کلاس مورد نظر یافت نشد');
+    }
+
+    const teacher = await this.prisma.teacherProfile.findFirst({
+      where: {
+        OR: [{ id: teacherProfileId }, { userId: teacherProfileId }],
+      },
+      include: { user: { select: SAFE_USER_SELECT } },
+    });
+    if (!teacher) {
+      throw new NotFoundException('پروفایل دبیر یافت نشد');
+    }
+
+    if (courseId) {
+      const course = await this.prisma.course.findUnique({ where: { id: courseId } });
+      if (!course) {
+        throw new NotFoundException('درس مورد نظر یافت نشد');
+      }
+      if (user && user.role !== Role.SUPER_ADMIN && course.schoolId !== user.schoolId) {
+        throw new ForbiddenException('این درس متعلق به مدرسه شما نیست');
+      }
+    }
+
+    if (user && user.role !== Role.SUPER_ADMIN) {
+      if (classObj.schoolId !== user.schoolId) {
+        throw new ForbiddenException('این کلاس متعلق به مدرسه شما نیست');
+      }
+      const teacherSchoolId = teacher.schoolId || teacher.user.schoolId;
+      if (teacherSchoolId !== user.schoolId) {
+        throw new ForbiddenException('این دبیر متعلق به مدرسه شما نیست');
+      }
+    }
+
+    const classTeacher = await this.prisma.classTeacher.create({
+      data: {
+        classId,
+        teacherId: teacher.id,
+        courseId,
+      },
+      include: {
+        class: true,
+        teacher: { include: { user: { select: SAFE_USER_SELECT } } },
+        course: true,
+      },
+    });
+
+    await this.auditLogService.log({
+      actorUserId: user?.id || null,
+      schoolId: classObj.schoolId,
+      action: AuditAction.ASSIGN,
+      resource: AuditResource.TEACHER_ASSIGNMENT,
+      resourceId: classTeacher.id,
+      success: true,
+      metadata: { classId, teacherId: teacher.id, courseId },
+    });
+
+    return classTeacher;
+  }
+
+  async getCourses(
+    schoolId?: string,
+    query?: {
+      search?: string;
+      page?: number | string;
+      limit?: number | string;
+      sortBy?: string;
+      sortOrder?: 'asc' | 'desc';
+    },
+  ) {
+    const where: any = schoolId ? { schoolId } : {};
+
+    if (query?.search) {
+      where.OR = [
+        { name: { contains: query.search, mode: 'insensitive' } },
+        { code: { contains: query.search, mode: 'insensitive' } },
+      ];
+    }
+
+    const { isPaginated, page, limit, skip } = parsePagination(query || {});
+
+    let orderBy: any = { name: 'asc' };
+    if (query?.sortBy) {
+      const allowed = ['name', 'code', 'createdAt'];
+      if (allowed.includes(query.sortBy)) {
+        orderBy = { [query.sortBy]: query.sortOrder === 'desc' ? 'desc' : 'asc' };
+      }
+    }
+
+    const [total, courses] = await Promise.all([
+      isPaginated ? this.prisma.course.count({ where }) : Promise.resolve(0),
+      this.prisma.course.findMany({
+        where,
+        include: {
+          _count: { select: { assignments: true, classTeachers: true } },
+        },
+        orderBy,
+        skip: isPaginated ? skip : undefined,
+        take: isPaginated ? limit : undefined,
+      }),
+    ]);
+
+    return paginateResponse(courses, total || courses.length, page, limit, isPaginated);
+  }
+
+  async createCourse(name: string, code: string, schoolId: string, currentUser?: any) {
+    const course = await this.prisma.course.create({
+      data: {
+        name,
+        code,
+        schoolId,
+      },
+    });
+
+    await this.auditLogService.log({
+      actorUserId: currentUser?.id || null,
+      schoolId,
+      action: AuditAction.CREATE,
+      resource: AuditResource.COURSE,
+      resourceId: course.id,
+      success: true,
+      metadata: { name: course.name, code: course.code },
+    });
+
+    return course;
+  }
+
+  async updateClass(id: string, dto: UpdateClassDto, user?: any) {
+    const classObj = await this.prisma.class.findUnique({ where: { id } });
+    if (!classObj) {
+      throw new NotFoundException('کلاس مورد نظر یافت نشد');
+    }
+
+    if (user && user.role !== Role.SUPER_ADMIN && classObj.schoolId !== user.schoolId) {
+      throw new ForbiddenException('شما اجازه ویرایش کلاس مدرسه دیگری را ندارید');
+    }
+
+    if (dto.teacherId) {
+      const teacher = await this.prisma.teacherProfile.findUnique({
+        where: { id: dto.teacherId },
+      });
+      if (!teacher) {
+        throw new NotFoundException('پروفایل دبیر یافت نشد');
+      }
+      if (user && user.role !== Role.SUPER_ADMIN && teacher.schoolId && teacher.schoolId !== user.schoolId) {
+        throw new ForbiddenException('دبیر انتخاب شده متعلق به مدرسه شما نیست');
+      }
+    }
+
+    const updated = await this.prisma.class.update({
+      where: { id },
+      data: {
+        name: dto.name,
+        gradeLevel: dto.gradeLevel,
+        academicYear: dto.academicYear,
+        major: dto.major,
+        teacherId: dto.teacherId,
+        status: dto.status,
+      },
+      include: {
+        teacher: { include: { user: { select: SAFE_USER_SELECT } } },
+        _count: { select: { enrollments: true, assignments: true } },
+      },
+    });
+
+    await this.auditLogService.log({
+      actorUserId: user?.id || null,
+      schoolId: classObj.schoolId,
+      action: AuditAction.UPDATE,
+      resource: AuditResource.CLASS,
+      resourceId: updated.id,
+      success: true,
+      metadata: { updatedFields: Object.keys(dto) },
+    });
+
+    return updated;
+  }
+
+  async deleteClass(id: string, user?: any) {
+    const classObj = await this.prisma.class.findUnique({
+      where: { id },
+      include: {
+        _count: {
+          select: {
+            enrollments: true,
+            assignments: true,
+            exams: true,
+          },
+        },
+      },
+    });
+
+    if (!classObj) {
+      throw new NotFoundException('کلاس مورد نظر یافت نشد');
+    }
+
+    if (user && user.role !== Role.SUPER_ADMIN && classObj.schoolId !== user.schoolId) {
+      throw new ForbiddenException('شما اجازه حذف کلاس مدرسه دیگری را ندارید');
+    }
+
+    const hasDependencies =
+      classObj._count.enrollments > 0 ||
+      classObj._count.assignments > 0 ||
+      classObj._count.exams > 0;
+
+    if (hasDependencies) {
+      // Soft-delete / Archive
+      const archived = await this.prisma.class.update({
+        where: { id },
+        data: { status: 'ARCHIVED' },
+      });
+
+      await this.auditLogService.log({
+        actorUserId: user?.id || null,
+        schoolId: classObj.schoolId,
+        action: AuditAction.DEACTIVATE,
+        resource: AuditResource.CLASS,
+        resourceId: id,
+        success: true,
+        metadata: { name: classObj.name, reason: 'archived_due_to_dependencies' },
+      });
+
+      return {
+        message: 'کلاس به دلیل داشتن سوابق آموزشی بایگانی شد',
+        archived: true,
+        class: archived,
+      };
+    } else {
+      // Hard delete empty class
+      await this.prisma.classTeacher.deleteMany({ where: { classId: id } });
+      await this.prisma.class.delete({ where: { id } });
+
+      await this.auditLogService.log({
+        actorUserId: user?.id || null,
+        schoolId: classObj.schoolId,
+        action: AuditAction.DELETE,
+        resource: AuditResource.CLASS,
+        resourceId: id,
+        success: true,
+        metadata: { name: classObj.name },
+      });
+
+      return {
+        message: 'کلاس با موفقیت حذف شد',
+        deleted: true,
+      };
+    }
+  }
+
+  async getCourse(id: string, user?: any) {
+    const course = await this.prisma.course.findUnique({
+      where: { id },
+      include: {
+        _count: { select: { assignments: true, classTeachers: true, exams: true, questions: true } },
+      },
+    });
+
+    if (!course) {
+      throw new NotFoundException('درس مورد نظر یافت نشد');
+    }
+
+    if (user && user.role !== Role.SUPER_ADMIN && course.schoolId !== user.schoolId) {
+      throw new ForbiddenException('شما اجازه دسترسی به درس مدرسه دیگری را ندارید');
+    }
+
+    return course;
+  }
+
+  async updateCourse(id: string, dto: UpdateCourseDto, user?: any) {
+    const course = await this.prisma.course.findUnique({ where: { id } });
+    if (!course) {
+      throw new NotFoundException('درس مورد نظر یافت نشد');
+    }
+
+    if (user && user.role !== Role.SUPER_ADMIN && course.schoolId !== user.schoolId) {
+      throw new ForbiddenException('شما اجازه ویرایش درس مدرسه دیگری را ندارید');
+    }
+
+    if (dto.code && dto.code !== course.code) {
+      const duplicate = await this.prisma.course.findUnique({
+        where: {
+          schoolId_code: {
+            schoolId: course.schoolId,
+            code: dto.code,
+          },
+        },
+      });
+      if (duplicate) {
+        throw new ConflictException('درسی با این کد قبلاً در مدرسه ثبت شده است');
+      }
+    }
+
+    const updated = await this.prisma.course.update({
+      where: { id },
+      data: {
+        name: dto.name,
+        code: dto.code,
+        status: dto.status,
+      },
+    });
+
+    await this.auditLogService.log({
+      actorUserId: user?.id || null,
+      schoolId: course.schoolId,
+      action: AuditAction.UPDATE,
+      resource: AuditResource.COURSE,
+      resourceId: updated.id,
+      success: true,
+      metadata: { updatedFields: Object.keys(dto) },
+    });
+
+    return updated;
+  }
+
+  async deleteCourse(id: string, user?: any) {
+    const course = await this.prisma.course.findUnique({
+      where: { id },
+      include: {
+        _count: {
+          select: {
+            assignments: true,
+            classTeachers: true,
+            exams: true,
+            questions: true,
+          },
+        },
+      },
+    });
+
+    if (!course) {
+      throw new NotFoundException('درس مورد نظر یافت نشد');
+    }
+
+    if (user && user.role !== Role.SUPER_ADMIN && course.schoolId !== user.schoolId) {
+      throw new ForbiddenException('شما اجازه حذف درس مدرسه دیگری را ندارید');
+    }
+
+    const hasDependencies =
+      course._count.assignments > 0 ||
+      course._count.classTeachers > 0 ||
+      course._count.exams > 0 ||
+      course._count.questions > 0;
+
+    if (hasDependencies) {
+      const updated = await this.prisma.course.update({
+        where: { id },
+        data: { status: 'INACTIVE' },
+      });
+
+      await this.auditLogService.log({
+        actorUserId: user?.id || null,
+        schoolId: course.schoolId,
+        action: AuditAction.DEACTIVATE,
+        resource: AuditResource.COURSE,
+        resourceId: id,
+        success: true,
+        metadata: { name: course.name, reason: 'deactivated_due_to_dependencies' },
+      });
+
+      return {
+        message: 'درس به دلیل داشتن وابستگی‌های آموزشی غیرفعال شد',
+        deactivated: true,
+        course: updated,
+      };
+    } else {
+      await this.prisma.course.delete({ where: { id } });
+
+      await this.auditLogService.log({
+        actorUserId: user?.id || null,
+        schoolId: course.schoolId,
+        action: AuditAction.DELETE,
+        resource: AuditResource.COURSE,
+        resourceId: id,
+        success: true,
+        metadata: { name: course.name },
+      });
+
+      return {
+        message: 'درس با موفقیت حذف شد',
+        deleted: true,
+      };
+    }
+  }
+
+  async removeEnrollment(classId: string, studentProfileId: string, user?: any) {
+    const classObj = await this.prisma.class.findUnique({ where: { id: classId } });
+    if (!classObj) {
+      throw new NotFoundException('کلاس مورد نظر یافت نشد');
+    }
+
+    if (user && user.role !== Role.SUPER_ADMIN && classObj.schoolId !== user.schoolId) {
+      throw new ForbiddenException('این کلاس متعلق به مدرسه شما نیست');
+    }
+
+    const student = await this.prisma.studentProfile.findFirst({
+      where: {
+        OR: [{ id: studentProfileId }, { userId: studentProfileId }],
+      },
+    });
+
+    if (!student) {
+      throw new NotFoundException('پروفایل دانش‌آموز یافت نشد');
+    }
+
+    const enrollment = await this.prisma.enrollment.findUnique({
+      where: {
+        classId_studentId: {
+          classId,
+          studentId: student.id,
+        },
+      },
+    });
+
+    if (!enrollment) {
+      throw new NotFoundException('ثبت‌نام دانش‌آموز در این کلاس یافت نشد');
+    }
+
+    await this.prisma.enrollment.delete({
+      where: { id: enrollment.id },
+    });
+
+    await this.auditLogService.log({
+      actorUserId: user?.id || null,
+      schoolId: classObj.schoolId,
+      action: AuditAction.UNASSIGN,
+      resource: AuditResource.ENROLLMENT,
+      resourceId: enrollment.id,
+      success: true,
+      metadata: { classId, studentId: student.id },
+    });
+
+    return { message: 'دانش‌آموز با موفقیت از کلاس حذف شد' };
+  }
+
+  async removeTeacherAssignment(classId: string, classTeacherId: string, user?: any) {
+    const classObj = await this.prisma.class.findUnique({ where: { id: classId } });
+    if (!classObj) {
+      throw new NotFoundException('کلاس مورد نظر یافت نشد');
+    }
+
+    if (user && user.role !== Role.SUPER_ADMIN && classObj.schoolId !== user.schoolId) {
+      throw new ForbiddenException('این کلاس متعلق به مدرسه شما نیست');
+    }
+
+    const classTeacher = await this.prisma.classTeacher.findFirst({
+      where: {
+        id: classTeacherId,
+        classId,
+      },
+    });
+
+    if (!classTeacher) {
+      throw new NotFoundException('انتساب دبیر یافت نشد');
+    }
+
+    await this.prisma.classTeacher.delete({
+      where: { id: classTeacher.id },
+    });
+
+    await this.auditLogService.log({
+      actorUserId: user?.id || null,
+      schoolId: classObj.schoolId,
+      action: AuditAction.UNASSIGN,
+      resource: AuditResource.TEACHER_ASSIGNMENT,
+      resourceId: classTeacher.id,
+      success: true,
+      metadata: { classId, teacherId: classTeacher.teacherId, courseId: classTeacher.courseId },
+    });
+
+    return { message: 'انتساب دبیر با موفقیت حذف شد' };
+  }
+}

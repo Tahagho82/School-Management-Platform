@@ -1,0 +1,61 @@
+# Render.com Blueprint Specification for Dana School Management Platform
+# Documentation: https://render.com/docs/blueprint-spec
+
+databases:
+  - name: school-mgmt-db
+    databaseName: school_management_db
+    user: school_admin
+    plan: free
+    region: frankfurt
+
+services:
+  # -------------------------------------------------------------
+  # 1. Backend Service (NestJS + Prisma)
+  # -------------------------------------------------------------
+  - type: web
+    name: school-management-backend
+    env: node
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: npm install && npx prisma generate && npx prisma migrate deploy && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: school-mgmt-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1h
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 7d
+      - key: ALLOWED_ORIGINS
+        value: https://school-management-frontend.onrender.com
+      - key: MEDIA_MAX_SIZE_MB
+        value: 5
+      - key: STORAGE_DRIVER
+        value: local
+
+  # -------------------------------------------------------------
+  # 2. Frontend Service (Next.js 14 App Router)
+  # -------------------------------------------------------------
+  - type: web
+    name: school-management-frontend
+    env: node
+    plan: free
+    region: frankfurt
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_API_URL
+        value: https://school-management-backend.onrender.com/api

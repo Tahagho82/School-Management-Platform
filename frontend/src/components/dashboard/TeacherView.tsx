@@ -1,0 +1,665 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { api } from '../../lib/api';
+import { Class, Assignment, Task, AssignmentSubmission } from '../../types';
+import { StatsCard } from '../ui/StatsCard';
+import { Modal } from '../ui/Modal';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { useToast } from '../ui/Toast';
+import { DashboardSkeleton } from '../ui/Skeleton';
+import { EmptyState } from '../ui/EmptyState';
+import { StatusBadge } from '../ui/StatusBadge';
+import { Button } from '../ui/Button';
+import {
+  Layers,
+  GraduationCap,
+  BookOpen,
+  CheckSquare,
+  Plus,
+  FileCheck,
+  Calendar,
+  Award,
+  Edit2,
+  Trash2,
+  Eye,
+} from 'lucide-react';
+import { translateTaskStatus, translateAssignmentStatus, formatDate } from '../../lib/utils';
+import { ExamManagementView } from './ExamManagementView';
+import { Student360Drawer } from './Student360Drawer';
+import { TeacherManagementAnalyticsView } from './TeacherManagementAnalyticsView';
+import { TimetableManagementView } from './TimetableManagementView';
+import { CalendarView } from './CalendarView';
+import { AttendanceManagementView } from './AttendanceManagementView';
+
+export function TeacherView({ activeTab }: { activeTab: string }) {
+  const [stats, setStats] = useState<any>(null);
+  const [classes, setClasses] = useState<Class[]>([]);
+  const [courses, setCourses] = useState<any[]>([]);
+  const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(true);
+  const toast = useToast();
+
+  // Student 360 Drawer state
+  const [student360Id, setStudent360Id] = useState<string | null>(null);
+  const [isStudent360Open, setIsStudent360Open] = useState(false);
+
+  const handleOpenStudent360 = (id: string) => {
+    setStudent360Id(id);
+    setIsStudent360Open(true);
+  };
+
+  const [confirmConfig, setConfirmConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    variant?: 'destructive' | 'warning' | 'primary';
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
+
+  // New assignment modal
+  const [isAssignmentModalOpen, setIsAssignmentModalOpen] = useState(false);
+  const [newAssignment, setNewAssignment] = useState({
+    classId: '',
+    courseId: '',
+    title: '',
+    description: '',
+    dueDate: '',
+  });
+
+  // Edit assignment modal
+  const [isEditAssignmentModalOpen, setIsEditAssignmentModalOpen] = useState(false);
+  const [editAssignment, setEditAssignment] = useState({
+    id: '',
+    classId: '',
+    courseId: '',
+    title: '',
+    description: '',
+    dueDate: '',
+  });
+
+  // Grade modal
+  const [selectedSubmission, setSelectedSubmission] = useState<AssignmentSubmission | null>(null);
+  const [gradeData, setGradeData] = useState({ score: 20, feedback: '', status: 'REVIEWED' });
+
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const [statsData, classesData, coursesData, assignmentsData, tasksData] = await Promise.all([
+        api.get<any>('/dashboard/stats'),
+        api.get<Class[]>('/classes'),
+        api.get<any[]>('/classes/courses'),
+        api.get<Assignment[]>('/assignments'),
+        api.get<Task[]>('/tasks?view=assigned'),
+      ]);
+      setStats(statsData);
+      setClasses(classesData);
+      setCourses(coursesData);
+      setAssignments(assignmentsData);
+      setTasks(tasksData);
+      if (classesData.length > 0 && !newAssignment.classId) {
+        setNewAssignment((prev) => ({
+          ...prev,
+          classId: classesData[0].id,
+          courseId: coursesData.length > 0 ? coursesData[0].id : '',
+        }));
+      }
+    } catch (err) {
+      console.error('Error fetching teacher data', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleCreateAssignment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    try {
+      await api.post('/assignments', newAssignment);
+      setIsAssignmentModalOpen(false);
+      setNewAssignment({
+        classId: classes[0]?.id || '',
+        courseId: courses[0]?.id || '',
+        title: '',
+        description: '',
+        dueDate: '',
+      });
+      toast.success('تکلیف با موفقیت ایجاد شد');
+      fetchData();
+    } catch (err: any) {
+      setFormError(err.message || 'خطا در ثبت تکلیف');
+    }
+  };
+
+  const handleOpenEditAssignment = (a: Assignment) => {
+    setEditAssignment({
+      id: a.id,
+      classId: a.classId,
+      courseId: a.courseId || '',
+      title: a.title,
+      description: a.description || '',
+      dueDate: a.dueDate ? new Date(a.dueDate).toISOString().split('T')[0] : '',
+    });
+    setFormError(null);
+    setIsEditAssignmentModalOpen(true);
+  };
+
+  const handleSaveEditAssignment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    try {
+      await api.patch(`/assignments/${editAssignment.id}`, {
+        title: editAssignment.title,
+        description: editAssignment.description,
+        dueDate: editAssignment.dueDate ? new Date(editAssignment.dueDate).toISOString() : undefined,
+        classId: editAssignment.classId,
+        courseId: editAssignment.courseId || undefined,
+      });
+      setIsEditAssignmentModalOpen(false);
+      toast.success('تکلیف با موفقیت ویرایش شد');
+      fetchData();
+    } catch (err: any) {
+      setFormError(err.message || 'خطا در ویرایش تکلیف');
+    }
+  };
+
+  const handleDeleteAssignment = (id: string) => {
+    setConfirmConfig({
+      isOpen: true,
+      title: 'حذف یا بایگانی تکلیف',
+      message: 'آیا از حذف این تکلیف اطمینان دارید؟ (در صورت وجود پاسخ، بایگانی خواهد شد)',
+      variant: 'destructive',
+      onConfirm: async () => {
+        try {
+          await api.delete(`/assignments/${id}`);
+          toast.success('تکلیف با موفقیت حذف یا بایگانی گردید');
+          fetchData();
+        } catch (err: any) {
+          toast.error(err.message || 'خطا در حذف یا بایگانی تکلیف');
+        }
+      },
+    });
+  };
+
+  const handleGradeSubmission = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedSubmission) return;
+    try {
+      await api.patch(`/assignments/submissions/${selectedSubmission.id}/grade`, gradeData);
+      setSelectedSubmission(null);
+      toast.success('نمره و بازخورد با موفقیت ثبت گردید');
+      fetchData();
+    } catch (err: any) {
+      toast.error(err.message || 'خطا در ثبت نمره');
+    }
+  };
+
+  if (loading && !stats) {
+    return <DashboardSkeleton />;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <StatsCard
+          title="کلاس‌های من"
+          value={stats?.totalClasses || 0}
+          icon={<Layers className="w-5 h-5" />}
+          color="blue"
+        />
+        <StatsCard
+          title="دانش‌آموزان تحت آموزش"
+          value={stats?.totalStudents || 0}
+          icon={<GraduationCap className="w-5 h-5" />}
+          color="emerald"
+        />
+        <StatsCard
+          title="تکالیف درسی تعریف‌شده"
+          value={stats?.totalAssignments || 0}
+          icon={<BookOpen className="w-5 h-5" />}
+          color="purple"
+        />
+        <StatsCard
+          title="تکالیف چشم‌انتظار تصحیح"
+          value={stats?.pendingReviews || 0}
+          icon={<FileCheck className="w-5 h-5" />}
+          color={stats?.pendingReviews > 0 ? 'amber' : 'emerald'}
+        />
+      </div>
+
+      {/* Classes & Students List */}
+      {(activeTab === 'classes' || activeTab === 'overview') && (
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="p-5 border-b border-slate-100">
+            <h3 className="font-bold text-slate-800 text-base">کلاس‌ها و دانش‌آموزان من</h3>
+            <p className="text-xs text-slate-400 mt-0.5">شعب درسی اختصاص یافته به این دبیر</p>
+          </div>
+          <div className="p-5 grid md:grid-cols-2 gap-4">
+            {classes.map((c) => (
+              <div key={c.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-bold text-slate-800 text-sm">{c.name}</h4>
+                  <span className="text-[11px] px-2 py-0.5 bg-brand-100 text-brand-700 rounded-md font-semibold">
+                    پایه {c.gradeLevel}
+                  </span>
+                </div>
+                <div className="text-xs text-slate-500">
+                  تعداد دانش‌آموزان ثبت‌نامی: <span className="font-bold text-slate-700">{c.enrollments?.length || 0} نفر</span>
+                </div>
+                {c.enrollments && c.enrollments.length > 0 && (
+                  <div className="pt-2 border-t border-slate-200/60">
+                    <p className="text-[11px] font-bold text-slate-600 mb-1.5">فهرست دانش‌آموزان:</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {c.enrollments.map((e) => (
+                        <button
+                          key={e.id}
+                          type="button"
+                          onClick={() => handleOpenStudent360(e.student?.id || e.id)}
+                          className="px-2 py-1 bg-white hover:bg-brand-50 hover:text-brand-700 hover:border-brand-300 border border-slate-200 rounded-lg text-xs text-slate-700 font-medium transition cursor-pointer flex items-center gap-1 group shadow-2xs"
+                          title="مشاهده پرونده جامع ۳۶۰° دانش‌آموز"
+                        >
+                          <span>{e.student?.user?.firstName} {e.student?.user?.lastName}</span>
+                          <Eye className="w-3 h-3 text-slate-400 group-hover:text-brand-600" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Assignments and Submissions */}
+      {(activeTab === 'assignments' || activeTab === 'overview') && (
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 className="font-bold text-slate-800 text-base">تکالیف درسی و بررسی پاسخ‌ها</h3>
+              <p className="text-xs text-slate-400 mt-0.5">ایجاد تکلیف جدید و ثبت نمره و بازخورد به دانش‌آموزان</p>
+            </div>
+            <button
+              onClick={() => {
+                setFormError(null);
+                setIsAssignmentModalOpen(true);
+              }}
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition shadow-sm"
+            >
+              <Plus className="w-4 h-4" />
+              <span>تعریف تکلیف جدید</span>
+            </button>
+          </div>
+
+          <div className="p-5 space-y-4">
+            {assignments.map((a) => (
+              <div key={a.id} className="p-4 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-3">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h4 className="font-bold text-slate-800 text-sm">{a.title}</h4>
+                      {a.course && (
+                        <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md text-[10px] font-bold border border-indigo-200/60">
+                          درس: {a.course.name}
+                        </span>
+                      )}
+                      {a.status === 'ARCHIVED' && (
+                        <span className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md text-[10px] font-bold border border-slate-200">
+                          بایگانی‌شده
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 mt-0.5">{a.description}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="text-left text-xs text-slate-400">
+                      <div>کلاس: {a.class?.name}</div>
+                      <div>مهلت: {formatDate(a.dueDate)}</div>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => handleOpenEditAssignment(a)}
+                        className="p-1.5 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition"
+                        title="ویرایش تکلیف"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteAssignment(a.id)}
+                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                        title="حذف یا بایگانی تکلیف"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Submissions list */}
+                <div className="pt-3 border-t border-slate-100">
+                  <div className="text-xs font-bold text-slate-700 mb-2 flex items-center gap-2">
+                    <FileCheck className="w-4 h-4 text-brand-600" />
+                    پاسخ‌های ارسال شده ({a.submissions?.length || 0})
+                  </div>
+
+                  {a.submissions && a.submissions.length > 0 ? (
+                    <div className="space-y-2">
+                      {a.submissions.map((sub) => {
+                        const statusInfo = translateAssignmentStatus(sub.status);
+                        return (
+                          <div
+                            key={sub.id}
+                            className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs"
+                          >
+                            <div>
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-bold text-slate-800">
+                                  {sub.student?.user?.firstName} {sub.student?.user?.lastName}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenStudent360(sub.studentId || sub.student?.id || '')}
+                                  className="p-1 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded transition cursor-pointer"
+                                  title="مشاهده پرونده جامع ۳۶۰° دانش‌آموز"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                              <p className="text-slate-600 text-[11px] mt-1 line-clamp-1">{sub.content}</p>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusInfo.bg} ${statusInfo.textCol}`}>
+                                {statusInfo.text}
+                              </span>
+                              {sub.score !== null && sub.score !== undefined && (
+                                <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                                  نمره: {sub.score} / ۲۰
+                                </span>
+                              )}
+                              <button
+                                onClick={() => {
+                                  setSelectedSubmission(sub);
+                                  setGradeData({ score: sub.score ?? 18, feedback: sub.feedback ?? '', status: 'GRADED' });
+                                }}
+                                className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-lg font-bold text-[11px] transition"
+                              >
+                                ثبت نمره و بازخورد
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-400 italic">هنوز پاسخی برای این تکلیف ارسال نشده است.</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Teacher Tasks */}
+      {(activeTab === 'tasks' || activeTab === 'overview') && (
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="p-5 border-b border-slate-100">
+            <h3 className="font-bold text-slate-800 text-base">تسک‌های ارجاع شده به دبیر</h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-right text-xs">
+              <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
+                <tr>
+                  <th className="p-3.5">عنوان</th>
+                  <th className="p-3.5">وضعیت</th>
+                  <th className="p-3.5">مهلت</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {tasks.map((t) => {
+                  const statusInfo = translateTaskStatus(t.status);
+                  return (
+                    <tr key={t.id} className="hover:bg-slate-50/70 transition">
+                      <td className="p-3.5 font-bold text-slate-800">{t.title}</td>
+                      <td className="p-3.5">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusInfo.bg} ${statusInfo.textCol}`}>
+                          {statusInfo.text}
+                        </span>
+                      </td>
+                      <td className="p-3.5 text-slate-500">{formatDate(t.dueDate)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Exams Management */}
+      {activeTab === 'exams' && (
+        <ExamManagementView userRole="TEACHER" />
+      )}
+
+      {/* Teacher Educational & Performance Analytics Dashboard (Phase 9.5) */}
+      {activeTab === 'analytics' && (
+        <TeacherManagementAnalyticsView
+          onOpenStudent360={handleOpenStudent360}
+        />
+      )}
+
+      {/* Schedules Management (Phase 10) */}
+      {activeTab === 'schedules' && (
+        <TimetableManagementView />
+      )}
+
+      {/* Unified Calendar (Phase 10) */}
+      {activeTab === 'calendar' && (
+        <CalendarView />
+      )}
+
+      {/* Attendance Management (Phase 10) */}
+      {activeTab === 'attendance' && (
+        <AttendanceManagementView />
+      )}
+
+      {/* Create Assignment Modal */}
+      <Modal isOpen={isAssignmentModalOpen} onClose={() => setIsAssignmentModalOpen(false)} title="تعریف تکلیف درسی جدید">
+        {formError && <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">{formError}</div>}
+        <form onSubmit={handleCreateAssignment} className="space-y-4 text-xs">
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">کلاس مخاطب</label>
+            <select
+              value={newAssignment.classId}
+              onChange={(e) => setNewAssignment({ ...newAssignment, classId: e.target.value })}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
+            >
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">درس مربوطه</label>
+            <select
+              value={newAssignment.courseId}
+              onChange={(e) => setNewAssignment({ ...newAssignment, courseId: e.target.value })}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
+            >
+              <option value="">انتخاب درس (اختیاری)</option>
+              {courses.map((cr) => (
+                <option key={cr.id} value={cr.id}>{cr.name} ({cr.code})</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">عنوان تکلیف</label>
+            <input
+              type="text"
+              required
+              value={newAssignment.title}
+              onChange={(e) => setNewAssignment({ ...newAssignment, title: e.target.value })}
+              placeholder="مثال: تمرین‌های درس ۲ فصل حد و پیوستگی"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">شرح و جزئیات تمرین</label>
+            <textarea
+              rows={3}
+              required
+              value={newAssignment.description}
+              onChange={(e) => setNewAssignment({ ...newAssignment, description: e.target.value })}
+              placeholder="حل تمرین‌های صفحات ۳۰ تا ۳۳ کتاب درسی و ارسال یادداشت پاسخ‌ها..."
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">مهلت تحویل</label>
+            <input
+              type="date"
+              value={newAssignment.dueDate}
+              onChange={(e) => setNewAssignment({ ...newAssignment, dueDate: e.target.value })}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
+            />
+          </div>
+          <button type="submit" className="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-sm transition">
+            ثبت و ارسال به کارتابل دانش‌آموزان کلاس
+          </button>
+        </form>
+      </Modal>
+
+      {/* Grade Submission Modal */}
+      <Modal isOpen={!!selectedSubmission} onClose={() => setSelectedSubmission(null)} title="ثبت نمره و ارزیابی تکلیف">
+        <form onSubmit={handleGradeSubmission} className="space-y-4 text-xs">
+          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span className="font-bold text-slate-700">پاسخ دانش‌آموز:</span>
+            <p className="mt-1 text-slate-800 leading-relaxed">{selectedSubmission?.content}</p>
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">نمره کسب‌شده (از ۲۰)</label>
+            <input
+              type="number"
+              step="0.5"
+              min="0"
+              max="20"
+              required
+              value={gradeData.score}
+              onChange={(e) => setGradeData({ ...gradeData, score: parseFloat(e.target.value) || 0 })}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-emerald-700"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">بازخورد و نکات اصلاحی دبیر</label>
+            <textarea
+              rows={3}
+              value={gradeData.feedback}
+              onChange={(e) => setGradeData({ ...gradeData, feedback: e.target.value })}
+              placeholder="عالی بود، در حل سوال ۳ دقت بیشتری به بازه دامنه تابع داشته باشید."
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+            />
+          </div>
+          <button type="submit" className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition">
+            تأیید نمره و ثبت در کارنامه
+          </button>
+        </form>
+      </Modal>
+
+      {/* Edit Assignment Modal */}
+      <Modal isOpen={isEditAssignmentModalOpen} onClose={() => setIsEditAssignmentModalOpen(false)} title="ویرایش تکلیف درسی">
+        {formError && <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">{formError}</div>}
+        <form onSubmit={handleSaveEditAssignment} className="space-y-4 text-xs">
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">کلاس مخاطب</label>
+            <select
+              value={editAssignment.classId}
+              onChange={(e) => setEditAssignment({ ...editAssignment, classId: e.target.value })}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
+            >
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">درس مربوطه</label>
+            <select
+              value={editAssignment.courseId}
+              onChange={(e) => setEditAssignment({ ...editAssignment, courseId: e.target.value })}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
+            >
+              <option value="">انتخاب درس (اختیاری)</option>
+              {courses.map((cr) => (
+                <option key={cr.id} value={cr.id}>{cr.name} ({cr.code})</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">عنوان تکلیف</label>
+            <input
+              type="text"
+              required
+              value={editAssignment.title}
+              onChange={(e) => setEditAssignment({ ...editAssignment, title: e.target.value })}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">شرح و جزئیات تمرین</label>
+            <textarea
+              rows={3}
+              required
+              value={editAssignment.description}
+              onChange={(e) => setEditAssignment({ ...editAssignment, description: e.target.value })}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">مهلت تحویل</label>
+            <input
+              type="date"
+              value={editAssignment.dueDate}
+              onChange={(e) => setEditAssignment({ ...editAssignment, dueDate: e.target.value })}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
+            />
+          </div>
+          <button type="submit" className="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-sm transition">
+            ذخیره تغییرات تکلیف
+          </button>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        isOpen={confirmConfig.isOpen}
+        title={confirmConfig.title}
+        message={confirmConfig.message}
+        variant={confirmConfig.variant || 'destructive'}
+        confirmText="بله، اطمینان دارم"
+        cancelText="انصراف"
+        onConfirm={() => {
+          confirmConfig.onConfirm();
+          setConfirmConfig((prev) => ({ ...prev, isOpen: false }));
+        }}
+        onClose={() => setConfirmConfig((prev) => ({ ...prev, isOpen: false }))}
+      />
+
+      <Student360Drawer
+        isOpen={isStudent360Open}
+        onClose={() => setIsStudent360Open(false)}
+        studentId={student360Id}
+      />
+    </div>
+  );
+}
