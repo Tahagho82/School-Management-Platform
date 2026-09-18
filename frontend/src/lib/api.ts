@@ -1,40 +1,31 @@
+const PRODUCTION_BACKEND_URL = 'https://school-management-backend-9thy.onrender.com/api';
+
 export function getApiBaseUrl(): string {
   if (typeof window !== 'undefined') {
-    // 1. Check custom localStorage override
-    const localOverride = localStorage.getItem('DANA_API_URL');
-    if (localOverride) return localOverride.replace(/\/+$/, '');
+    const isLocalhost =
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1';
 
-    // 2. Check build-time environment variable
-    const envUrl = process.env.NEXT_PUBLIC_API_URL;
-    if (envUrl) return envUrl.replace(/\/+$/, '');
-
-    // 3. Fallback
-    return 'http://localhost:4000/api';
-  }
-
-  return (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/+$/, '');
-}
-
-export function setCustomApiUrl(url: string | null): void {
-  if (typeof window === 'undefined') return;
-  if (!url || !url.trim()) {
-    localStorage.removeItem('DANA_API_URL');
-  } else {
-    let cleanUrl = url.trim().replace(/\/+$/, '');
-    if (!cleanUrl.endsWith('/api')) {
-      cleanUrl += '/api';
+    // On local development machine, prioritize local backend
+    if (isLocalhost) {
+      return (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/+$/, '');
     }
-    localStorage.setItem('DANA_API_URL', cleanUrl);
-  }
-}
 
-export function isLocalhostApiOnRemoteHost(): boolean {
-  if (typeof window === 'undefined') return false;
-  const isLocalhost =
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1';
-  const baseUrl = getApiBaseUrl();
-  return !isLocalhost && (baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1'));
+    // On remote hosting (Render, etc.), use env variable if valid and remote, otherwise embedded production backend
+    const envUrl = process.env.NEXT_PUBLIC_API_URL;
+    if (envUrl && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {
+      return envUrl.replace(/\/+$/, '');
+    }
+
+    return PRODUCTION_BACKEND_URL;
+  }
+
+  // Server-side
+  const envUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (envUrl && !envUrl.includes('localhost')) {
+    return envUrl.replace(/\/+$/, '');
+  }
+  return PRODUCTION_BACKEND_URL;
 }
 
 class ApiClient {

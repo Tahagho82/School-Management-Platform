@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../lib/auth-context';
-import { getApiBaseUrl, setCustomApiUrl, isLocalhostApiOnRemoteHost } from '../../lib/api';
 import Link from 'next/link';
 import {
   Lock,
@@ -21,9 +20,6 @@ import {
   Users,
   ChevronRight,
   Clock,
-  Settings,
-  Check,
-  RefreshCw,
 } from 'lucide-react';
 
 export default function LoginPage() {
@@ -37,18 +33,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [loadingSeconds, setLoadingSeconds] = useState(0);
 
-  // Server Configuration & Diagnostics
-  const [isServerConfigOpen, setIsServerConfigOpen] = useState(false);
-  const [serverUrlInput, setServerUrlInput] = useState('');
-  const [serverTestStatus, setServerTestStatus] = useState<'idle' | 'testing' | 'success' | 'error'>('idle');
-  const [serverTestMsg, setServerTestMsg] = useState('');
-  const [isLocalhostWarning, setIsLocalhostWarning] = useState(false);
-
-  useEffect(() => {
-    setIsLocalhostWarning(isLocalhostApiOnRemoteHost());
-    setServerUrlInput(getApiBaseUrl());
-  }, []);
-
   useEffect(() => {
     let interval: any;
     if (loading) {
@@ -61,46 +45,6 @@ export default function LoginPage() {
     }
     return () => clearInterval(interval);
   }, [loading]);
-
-  const handleTestAndSaveServer = async () => {
-    if (!serverUrlInput.trim()) {
-      setServerTestStatus('error');
-      setServerTestMsg('لطفاً آدرس معتبر وارد فرمایید');
-      return;
-    }
-    setServerTestStatus('testing');
-    setServerTestMsg('در حال آزمون ارتباط با سرور...');
-    try {
-      let clean = serverUrlInput.trim().replace(/\/+$/, '');
-      const healthEndpoint = clean.endsWith('/api') ? `${clean}/health` : `${clean}/api/health`;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
-      const res = await fetch(healthEndpoint, { signal: controller.signal });
-      clearTimeout(timeoutId);
-
-      if (res.ok) {
-        setCustomApiUrl(clean);
-        setIsLocalhostWarning(isLocalhostApiOnRemoteHost());
-        setServerTestStatus('success');
-        setServerTestMsg('اتصال با موفقیت برقرار شد و آدرس ذخیره گردید.');
-        setError(null);
-      } else {
-        setServerTestStatus('error');
-        setServerTestMsg(`سرور با کد خطای ${res.status} پاسخ داد.`);
-      }
-    } catch (e: any) {
-      setServerTestStatus('error');
-      setServerTestMsg('عدم پاسخ‌گویی سرور. لطفاً از روشن بودن سرور و فعال بودن HTTPS اطمینان حاصل کنید.');
-    }
-  };
-
-  const handleResetServerUrl = () => {
-    setCustomApiUrl(null);
-    setServerUrlInput(getApiBaseUrl());
-    setIsLocalhostWarning(isLocalhostApiOnRemoteHost());
-    setServerTestStatus('idle');
-    setServerTestMsg('');
-  };
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -236,25 +180,6 @@ export default function LoginPage() {
               </p>
             </div>
 
-            {isLocalhostWarning && (
-              <div className="mb-5 p-3.5 bg-amber-50 border border-amber-300 rounded-2xl text-xs text-amber-900 flex flex-col gap-2 shadow-xs">
-                <div className="flex items-center gap-2 font-bold text-amber-800">
-                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>آدرس سرور تنظیم نشده است (اتصال به localhost)</span>
-                </div>
-                <p className="text-[11px] text-amber-700 leading-relaxed">
-                  سامانه روی دامنه اینترنتی در حال اجراست اما تلاش می‌کند به <code>localhost:4000</code> متصل شود. می‌توانید با کلیک بر روی دکمه زیر، آدرس آنلاین بک‌اند را وارد نمایید.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setIsServerConfigOpen(true)}
-                  className="self-start text-[11px] font-bold text-brand-700 hover:text-brand-900 underline cursor-pointer"
-                >
-                  تنظیم دستی آدرس سرور (Backend URL)
-                </button>
-              </div>
-            )}
-
             {error && (
               <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
@@ -343,77 +268,7 @@ export default function LoginPage() {
               )}
             </form>
 
-            {/* Server Configuration Drawer / Accordion */}
-            <div className="mt-4 pt-4 border-t border-slate-100">
-              <div className="flex items-center justify-between text-[11px] text-slate-400">
-                <button
-                  type="button"
-                  onClick={() => setIsServerConfigOpen(!isServerConfigOpen)}
-                  className="flex items-center gap-1 hover:text-slate-600 transition cursor-pointer"
-                >
-                  <Settings className="w-3.5 h-3.5" />
-                  <span>{isServerConfigOpen ? 'بستن تنظیمات سرور' : 'تنظیم آدرس سرور (API URL)'}</span>
-                </button>
-                <span className="text-[10px] text-slate-400 truncate max-w-[160px]" dir="ltr">
-                  {serverUrlInput}
-                </span>
-              </div>
-
-              {isServerConfigOpen && (
-                <div className="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-2.5">
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      آدرس سرور بک‌اند (Backend URL):
-                    </label>
-                    <input
-                      type="text"
-                      dir="ltr"
-                      value={serverUrlInput}
-                      onChange={(e) => setServerUrlInput(e.target.value)}
-                      placeholder="https://your-backend.onrender.com/api"
-                      className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono focus:outline-none focus:ring-1 focus:ring-brand-500"
-                    />
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleTestAndSaveServer}
-                      disabled={serverTestStatus === 'testing'}
-                      className="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-bold text-[11px] transition flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                    >
-                      {serverTestStatus === 'testing' ? (
-                        <RefreshCw className="w-3 h-3 animate-spin" />
-                      ) : (
-                        <Check className="w-3 h-3" />
-                      )}
-                      <span>ذخیره و تست اتصال</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleResetServerUrl}
-                      className="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-[11px] transition cursor-pointer"
-                    >
-                      پیش‌فرض
-                    </button>
-                  </div>
-
-                  {serverTestMsg && (
-                    <div
-                      className={`p-2 rounded-lg text-[11px] leading-relaxed ${
-                        serverTestStatus === 'success'
-                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                          : 'bg-rose-50 text-rose-800 border border-rose-200'
-                      }`}
-                    >
-                      {serverTestMsg}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="mt-4 pt-3 border-t border-slate-100 text-center">
+            <div className="mt-6 pt-5 border-t border-slate-100 text-center">
               <p className="text-[11px] text-slate-400 leading-relaxed">
                 {isDemoMode
                   ? 'محیط نسخه نمایشی فعال است؛ می‌توانید با کلیک بر روی نقش‌های روبه‌رو مستقیماً وارد شوید.'
