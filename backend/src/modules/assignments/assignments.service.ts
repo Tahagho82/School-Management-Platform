@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { UpdateAssignmentDto } from './dto/update-assignment.dto';
@@ -450,5 +450,91 @@ export class AssignmentsService {
         deleted: true,
       };
     }
+  }
+
+  async bulkDeleteAssignments(ids: string[], user: any) {
+    if (!ids || ids.length === 0) {
+      throw new BadRequestException('حداقل یک شناسه باید ارسال شود');
+    }
+    const uniqueIds = Array.from(new Set(ids));
+
+    const assignments = await this.prisma.assignment.findMany({
+      where: { id: { in: uniqueIds } },
+      include: {
+        class: true,
+        _count: { select: { submissions: true } },
+      },
+    });
+
+    if (assignments.length !== uniqueIds.length) {
+      throw new NotFoundException('یک یا چند تکلیف انتخاب‌شده در سامانه یافت نشد');
+    }
+
+    if (user && user.role !== Role.SUPER_ADMIN) {
+      if (user.schoolId) {
+        const outOfScope = assignments.some((a) => a.class.schoolId !== user.schoolId);
+        if (outOfScope) {
+          throw new ForbiddenException('عملیات گروهی لغو شد: شما مجاز به دستکاری تکالیف مدرسه دیگر نیستید');
+        }
+      }
+      if (user.role === Role.TEACHER) {
+        const teacherProfileId = user.teacherProfile?.id;
+        const notOwned = assignments.some((a) => a.teacherId !== teacherProfileId);
+        if (notOwned) {
+          throw new ForbiddenException('شما فقط مجاز به حذف تکالیف ایجادشده توسط خود هستید');
+        }
+      }
+    }
+
+    const toArchiveIds: string[] = [];
+    const toHardDeleteIds: string[] = [];
+
+    for (const a of assignments) {
+      if (a._count.submissions > 0) {
+        toArchiveIds.push(a.id);
+      } else {
+        toHardDeleteIds.push(a.id);
+      }
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      if (toArchiveIds.length > 0) {
+        await tx.assignment.updateMany({
+          where: { id: { in: toArchiveIds } },
+          data: { status: 'ARCHIVED' },
+        });
+      }
+      if (toHardDeleteIds.length > 0) {
+        await tx.assignment.deleteMany({
+          where: { id: { in: toHardDeleteIds } },
+        });
+      }
+    });
+
+    const schoolId = assignments[0]?.class.schoolId || user?.schoolId || null;
+
+    await this.auditLogService.log({
+      actorUserId: user?.id || null,
+      schoolId,
+      action: toHardDeleteIds.length > 0 ? AuditAction.DELETE : AuditAction.DEACTIVATE,
+      resource: AuditResource.ASSIGNMENT,
+      resourceId: uniqueIds[0],
+      success: true,
+      metadata: {
+        bulk: true,
+        total: uniqueIds.length,
+        archivedCount: toArchiveIds.length,
+        deletedCount: toHardDeleteIds.length,
+        assignmentIds: uniqueIds,
+      },
+    });
+
+    return {
+      success: true,
+      total: uniqueIds.length,
+      archivedCount: toArchiveIds.length,
+      deletedCount: toHardDeleteIds.length,
+      message: `عملیات گروهی با موفقیت انجام شد: ${toHardDeleteIds.length} تکلیف حذف و ${toArchiveIds.length} تکلیف دارای پاسخ بایگانی شدند.`,
+    };
   }
 }

@@ -92,6 +92,17 @@ export function SchoolAdminView({
     onConfirm: () => {},
   });
 
+  // Multi-selection states (Phase 12)
+  const [selectedClassIds, setSelectedClassIds] = useState<string[]>([]);
+  const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([]);
+  const [selectedStaffIds, setSelectedStaffIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setSelectedClassIds([]);
+    setSelectedCourseIds([]);
+    setSelectedStaffIds([]);
+  }, [activeTab]);
+
   // New Class modal
   const [isClassModalOpen, setIsClassModalOpen] = useState(false);
   const [newClass, setNewClass] = useState({
@@ -404,6 +415,26 @@ export function SchoolAdminView({
     });
   };
 
+  const handleBulkDeleteClasses = () => {
+    if (selectedClassIds.length === 0) return;
+    setConfirmConfig({
+      isOpen: true,
+      title: `حذف یا بایگانی گروهی (${selectedClassIds.length} کلاس)`,
+      message: `آیا از حذف یا بایگانی این ${selectedClassIds.length} کلاس انتخاب‌شده اطمینان دارید؟ کلاس‌های دارای دانش‌آموز، تکلیف یا برنامه درسی به صورت خودکار بایگانی می‌شوند و کلاس‌های بدون وابستگی به‌طور کامل حذف خواهند شد.`,
+      variant: 'destructive',
+      onConfirm: async () => {
+        try {
+          const res: any = await api.post('/classes/bulk-delete', { ids: selectedClassIds });
+          toast.success(res.message || `${selectedClassIds.length} کلاس با موفقیت تعیین تکلیف شدند`);
+          setSelectedClassIds([]);
+          fetchData();
+        } catch (err: any) {
+          toast.error(err.message || 'خطا در حذف یا بایگانی گروهی کلاس‌ها');
+        }
+      },
+    });
+  };
+
   const handleOpenEditCourse = (crs: any) => {
     setEditCourse({
       id: crs.id,
@@ -443,6 +474,26 @@ export function SchoolAdminView({
           fetchData();
         } catch (err: any) {
           toast.error(err.message || 'خطا در حذف یا غیرفعال‌سازی درس');
+        }
+      },
+    });
+  };
+
+  const handleBulkDeleteCourses = () => {
+    if (selectedCourseIds.length === 0) return;
+    setConfirmConfig({
+      isOpen: true,
+      title: `حذف یا غیرفعال‌سازی گروهی (${selectedCourseIds.length} درس)`,
+      message: `آیا از حذف یا غیرفعال‌سازی این ${selectedCourseIds.length} درس انتخاب‌شده اطمینان دارید؟ دروس دارای تکلیف یا انتساب به کلاس به صورت خودکار غیرفعال خواهند شد و دروس بدون سابقه حذف خواهند شد.`,
+      variant: 'destructive',
+      onConfirm: async () => {
+        try {
+          const res: any = await api.post('/classes/courses/bulk-delete', { ids: selectedCourseIds });
+          toast.success(res.message || `${selectedCourseIds.length} درس با موفقیت تعیین تکلیف شدند`);
+          setSelectedCourseIds([]);
+          fetchData();
+        } catch (err: any) {
+          toast.error(err.message || 'خطا در حذف یا غیرفعال‌سازی گروهی دروس');
         }
       },
     });
@@ -553,6 +604,46 @@ export function SchoolAdminView({
     } catch (err: any) {
       toast.error(err.message || 'خطا در تغییر وضعیت فعالیت کاربر');
     }
+  };
+
+  const handleBulkDeactivateUsers = () => {
+    if (selectedStaffIds.length === 0) return;
+    setConfirmConfig({
+      isOpen: true,
+      title: `غیرفعال‌سازی گروهی (${selectedStaffIds.length} کاربر)`,
+      message: `آیا از غیرفعال‌سازی این ${selectedStaffIds.length} حساب کاربری اطمینان دارید؟ کاربران غیرفعال قادر به ورود به سامانه نخواهند بود اما سوابق تحصیلی آنان در سامانه محفوظ خواهد ماند.`,
+      variant: 'warning',
+      onConfirm: async () => {
+        try {
+          const res: any = await api.post('/users/bulk-deactivate', { ids: selectedStaffIds });
+          toast.success(res.message || `${selectedStaffIds.length} کاربر با موفقیت غیرفعال شدند`);
+          setSelectedStaffIds([]);
+          fetchData();
+        } catch (err: any) {
+          toast.error(err.message || 'خطا در غیرفعال‌سازی گروهی کاربران');
+        }
+      },
+    });
+  };
+
+  const handleBulkActivateUsers = () => {
+    if (selectedStaffIds.length === 0) return;
+    setConfirmConfig({
+      isOpen: true,
+      title: `فعال‌سازی گروهی (${selectedStaffIds.length} کاربر)`,
+      message: `آیا از فعال‌سازی مجدد دسترسی این ${selectedStaffIds.length} کاربر به سامانه اطمینان دارید؟`,
+      variant: 'primary',
+      onConfirm: async () => {
+        try {
+          const res: any = await api.post('/users/bulk-activate', { ids: selectedStaffIds });
+          toast.success(res.message || `${selectedStaffIds.length} کاربر با موفقیت فعال شدند`);
+          setSelectedStaffIds([]);
+          fetchData();
+        } catch (err: any) {
+          toast.error(err.message || 'خطا در فعال‌سازی گروهی کاربران');
+        }
+      },
+    });
   };
 
   const handleOpenCounselorModal = (student: User) => {
@@ -1093,6 +1184,23 @@ export function SchoolAdminView({
             <table className="w-full text-right text-xs">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
+                  <th className="p-3.5 w-10 text-center">
+                    <input
+                      type="checkbox"
+                      className="rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+                      checked={paginatedClasses.length > 0 && paginatedClasses.every(c => selectedClassIds.includes(c.id))}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          const pageIds = paginatedClasses.map(c => c.id);
+                          setSelectedClassIds(prev => Array.from(new Set([...prev, ...pageIds])));
+                        } else {
+                          const pageIds = new Set(paginatedClasses.map(c => c.id));
+                          setSelectedClassIds(prev => prev.filter(id => !pageIds.has(id)));
+                        }
+                      }}
+                      title="انتخاب همه کلاس‌های صفحه جاری"
+                    />
+                  </th>
                   <th className="p-3.5">نام کلاس</th>
                   <th className="p-3.5">پایه تحصیلی</th>
                   <th className="p-3.5">سال تحصیلی</th>
@@ -1104,13 +1212,13 @@ export function SchoolAdminView({
               <tbody className="divide-y divide-slate-100">
                 {classes.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center text-slate-400">
+                    <td colSpan={7} className="p-8 text-center text-slate-400">
                       هنوز کلاسی ثبت نشده است. با دکمه «ایجاد کلاس جدید» کلاس‌های سال جاری را تعریف نمایید.
                     </td>
                   </tr>
                 ) : filteredClasses.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center">
+                    <td colSpan={7} className="p-8 text-center">
                       <EmptyState
                         title="کلاسی با این مشخصات یافت نشد"
                         description="عبارت جستجو یا فیلتر پایه را بازنشانی فرمایید."
@@ -1132,7 +1240,21 @@ export function SchoolAdminView({
                   </tr>
                 ) : (
                   paginatedClasses.map((c) => (
-                    <tr key={c.id} className="hover:bg-slate-50/70 transition">
+                    <tr key={c.id} className={`hover:bg-slate-50/70 transition ${selectedClassIds.includes(c.id) ? 'bg-brand-50/40' : ''}`}>
+                      <td className="p-3.5 text-center">
+                        <input
+                          type="checkbox"
+                          className="rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+                          checked={selectedClassIds.includes(c.id)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedClassIds(prev => [...prev, c.id]);
+                            } else {
+                              setSelectedClassIds(prev => prev.filter(id => id !== c.id));
+                            }
+                          }}
+                        />
+                      </td>
                       <td className="p-3.5 font-bold text-slate-800 flex items-center gap-2">
                         <Layers3 className="w-4 h-4 text-brand-600" />
                         {c.name}
@@ -1203,6 +1325,32 @@ export function SchoolAdminView({
               setClassPage(1);
             }}
           />
+
+          {/* Sticky/Floating Bulk Action Bar for Classes */}
+          {selectedClassIds.length > 0 && (
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 backdrop-blur-md text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700/60 flex items-center gap-4 animate-fade-in">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-brand-400 animate-pulse" />
+                <span className="text-xs font-bold">{selectedClassIds.length} کلاس انتخاب شده</span>
+              </div>
+              <div className="h-4 w-px bg-slate-700" />
+              <button
+                type="button"
+                onClick={() => setSelectedClassIds([])}
+                className="text-xs text-slate-300 hover:text-white transition cursor-pointer"
+              >
+                لغو انتخاب
+              </button>
+              <button
+                type="button"
+                onClick={handleBulkDeleteClasses}
+                className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>حذف یا بایگانی گروهی</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -1247,6 +1395,23 @@ export function SchoolAdminView({
             <table className="w-full text-right text-xs">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
+                  <th className="p-3.5 w-10 text-center">
+                    <input
+                      type="checkbox"
+                      className="rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+                      checked={paginatedCourses.length > 0 && paginatedCourses.every(crs => selectedCourseIds.includes(crs.id))}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          const pageIds = paginatedCourses.map(crs => crs.id);
+                          setSelectedCourseIds(prev => Array.from(new Set([...prev, ...pageIds])));
+                        } else {
+                          const pageIds = new Set(paginatedCourses.map(crs => crs.id));
+                          setSelectedCourseIds(prev => prev.filter(id => !pageIds.has(id)));
+                        }
+                      }}
+                      title="انتخاب همه دروس صفحه جاری"
+                    />
+                  </th>
                   <th className="p-3.5">نام درس</th>
                   <th className="p-3.5">کد درس</th>
                   <th className="p-3.5">تعداد کلاس‌های دارای تخصیص</th>
@@ -1257,13 +1422,13 @@ export function SchoolAdminView({
               <tbody className="divide-y divide-slate-100">
                 {courses.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="p-8 text-center text-slate-400">
+                    <td colSpan={6} className="p-8 text-center text-slate-400">
                       هنوز هیچ درسی برای این مدرسه ثبت نشده است. با استفاده از دکمه «تعریف درس جدید» اقدام فرمایید.
                     </td>
                   </tr>
                 ) : filteredCourses.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="p-8 text-center">
+                    <td colSpan={6} className="p-8 text-center">
                       <EmptyState
                         title="درسی با این مشخصات یافت نشد"
                         description="عبارت جستجو را تغییر دهید یا بازنشانی نمایید."
@@ -1284,7 +1449,21 @@ export function SchoolAdminView({
                   </tr>
                 ) : (
                   paginatedCourses.map((crs) => (
-                    <tr key={crs.id} className="hover:bg-slate-50/70 transition">
+                    <tr key={crs.id} className={`hover:bg-slate-50/70 transition ${selectedCourseIds.includes(crs.id) ? 'bg-brand-50/40' : ''}`}>
+                      <td className="p-3.5 text-center">
+                        <input
+                          type="checkbox"
+                          className="rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+                          checked={selectedCourseIds.includes(crs.id)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedCourseIds(prev => [...prev, crs.id]);
+                            } else {
+                              setSelectedCourseIds(prev => prev.filter(id => id !== crs.id));
+                            }
+                          }}
+                        />
+                      </td>
                       <td className="p-3.5 font-bold text-slate-800 flex items-center gap-2">
                         <BookOpen className="w-4 h-4 text-indigo-600" />
                         {crs.name}
@@ -1342,6 +1521,32 @@ export function SchoolAdminView({
               setCoursePage(1);
             }}
           />
+
+          {/* Sticky/Floating Bulk Action Bar for Courses */}
+          {selectedCourseIds.length > 0 && (
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 backdrop-blur-md text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700/60 flex items-center gap-4 animate-fade-in">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-brand-400 animate-pulse" />
+                <span className="text-xs font-bold">{selectedCourseIds.length} درس انتخاب شده</span>
+              </div>
+              <div className="h-4 w-px bg-slate-700" />
+              <button
+                type="button"
+                onClick={() => setSelectedCourseIds([])}
+                className="text-xs text-slate-300 hover:text-white transition cursor-pointer"
+              >
+                لغو انتخاب
+              </button>
+              <button
+                type="button"
+                onClick={handleBulkDeleteCourses}
+                className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>حذف یا غیرفعال‌سازی گروهی</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -1436,6 +1641,27 @@ export function SchoolAdminView({
             <table className="w-full text-right text-xs">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
+                  <th className="p-3.5 w-10 text-center">
+                    <input
+                      type="checkbox"
+                      className="rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+                      checked={
+                        paginatedStaff.filter(u => u.role === 'STUDENT' || u.role === 'TEACHER' || u.role === 'COUNSELOR').length > 0 &&
+                        paginatedStaff.filter(u => u.role === 'STUDENT' || u.role === 'TEACHER' || u.role === 'COUNSELOR').every(u => selectedStaffIds.includes(u.id))
+                      }
+                      onChange={(e) => {
+                        const manageablePageUsers = paginatedStaff.filter(u => u.role === 'STUDENT' || u.role === 'TEACHER' || u.role === 'COUNSELOR');
+                        if (e.target.checked) {
+                          const pageIds = manageablePageUsers.map(u => u.id);
+                          setSelectedStaffIds(prev => Array.from(new Set([...prev, ...pageIds])));
+                        } else {
+                          const pageIds = new Set(manageablePageUsers.map(u => u.id));
+                          setSelectedStaffIds(prev => prev.filter(id => !pageIds.has(id)));
+                        }
+                      }}
+                      title="انتخاب همه کاربران قابل مدیریت این صفحه"
+                    />
+                  </th>
                   <th className="p-3.5">نام و نام خانوادگی</th>
                   <th className="p-3.5">نام کاربری / شناسه</th>
                   <th className="p-3.5">نقش</th>
@@ -1448,13 +1674,13 @@ export function SchoolAdminView({
               <tbody className="divide-y divide-slate-100">
                 {staff.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="p-8 text-center text-slate-400">
+                    <td colSpan={8} className="p-8 text-center text-slate-400">
                       هنوز کاربری برای این مدرسه ثبت نشده است. با دکمه «افزودن کاربر جدید» اقدام فرمایید.
                     </td>
                   </tr>
                 ) : filteredStaff.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="p-8 text-center">
+                    <td colSpan={8} className="p-8 text-center">
                       <EmptyState
                         title="کاربری با این مشخصات یافت نشد"
                         description="می‌توانید عبارت جستجو را تغییر دهید یا فیلترها را حذف کنید."
@@ -1479,7 +1705,25 @@ export function SchoolAdminView({
                   paginatedStaff.map((u) => {
                     const isManageable = u.role === 'STUDENT' || u.role === 'TEACHER' || u.role === 'COUNSELOR';
                     return (
-                      <tr key={u.id} className="hover:bg-slate-50/70 transition">
+                      <tr key={u.id} className={`hover:bg-slate-50/70 transition ${selectedStaffIds.includes(u.id) ? 'bg-brand-50/40' : ''}`}>
+                        <td className="p-3.5 text-center">
+                          {isManageable ? (
+                            <input
+                              type="checkbox"
+                              className="rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+                              checked={selectedStaffIds.includes(u.id)}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedStaffIds(prev => [...prev, u.id]);
+                                } else {
+                                  setSelectedStaffIds(prev => prev.filter(id => id !== u.id));
+                                }
+                              }}
+                            />
+                          ) : (
+                            <span className="text-slate-300">—</span>
+                          )}
+                        </td>
                         <td className="p-3.5 font-bold text-slate-800">
                           {u.firstName} {u.lastName}
                         </td>
@@ -1598,6 +1842,40 @@ export function SchoolAdminView({
               setStaffPage(1);
             }}
           />
+
+          {/* Sticky/Floating Bulk Action Bar for Staff */}
+          {selectedStaffIds.length > 0 && (
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 backdrop-blur-md text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700/60 flex items-center gap-4 animate-fade-in">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-brand-400 animate-pulse" />
+                <span className="text-xs font-bold">{selectedStaffIds.length} کاربر انتخاب شده</span>
+              </div>
+              <div className="h-4 w-px bg-slate-700" />
+              <button
+                type="button"
+                onClick={() => setSelectedStaffIds([])}
+                className="text-xs text-slate-300 hover:text-white transition cursor-pointer"
+              >
+                لغو انتخاب
+              </button>
+              <button
+                type="button"
+                onClick={handleBulkDeactivateUsers}
+                className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer"
+              >
+                <UserX className="w-3.5 h-3.5" />
+                <span>غیرفعال‌سازی گروهی</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleBulkActivateUsers}
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer"
+              >
+                <UserCheck className="w-3.5 h-3.5" />
+                <span>فعال‌سازی گروهی</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -2613,8 +2891,8 @@ export function SchoolAdminView({
         variant={confirmConfig.variant || 'destructive'}
         confirmText="بله، اطمینان دارم"
         cancelText="انصراف"
-        onConfirm={() => {
-          confirmConfig.onConfirm();
+        onConfirm={async () => {
+          await confirmConfig.onConfirm();
           setConfirmConfig((prev) => ({ ...prev, isOpen: false }));
         }}
         onClose={() => setConfirmConfig((prev) => ({ ...prev, isOpen: false }))}

@@ -999,4 +999,149 @@ export class UsersService {
       return res;
     }
   }
+
+  async bulkDeactivate(ids: string[], currentUser: any) {
+    if (!ids || ids.length === 0) {
+      throw new BadRequestException('حداقل یک شناسه برای غیرفعال‌سازی گروهی باید ارسال شود');
+    }
+    const uniqueIds = Array.from(new Set(ids));
+
+    if (uniqueIds.includes(currentUser.id)) {
+      throw new BadRequestException('امکان غیرفعال‌سازی حساب کاربری خود در عملیات گروهی وجود ندارد');
+    }
+
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: uniqueIds } },
+      select: { id: true, username: true, role: true, schoolId: true, isActive: true },
+    });
+
+    if (users.length !== uniqueIds.length) {
+      throw new NotFoundException('یک یا چند کاربر انتخاب‌شده در سامانه یافت نشد');
+    }
+
+    if (currentUser.role === Role.SCHOOL_ADMIN) {
+      const outOfScope = users.some((u) => u.schoolId !== currentUser.schoolId);
+      if (outOfScope) {
+        throw new ForbiddenException('عملیات گروهی لغو شد: شما فقط مجاز به غیرفعال‌سازی کاربران مدرسه خود هستید');
+      }
+
+      const manageableRoles: Role[] = [Role.TEACHER, Role.COUNSELOR, Role.STUDENT];
+      const hasUnmanageableRole = users.some((u) => !manageableRoles.includes(u.role));
+      if (hasUnmanageableRole) {
+        throw new ForbiddenException('مدیر مدرسه فقط مجاز به غیرفعال‌سازی دبیران، مشاوران و دانش‌آموزان است');
+      }
+    } else if (currentUser.role !== Role.SUPER_ADMIN) {
+      throw new ForbiddenException('شما اجازه غیرفعال‌سازی کاربران را ندارید');
+    }
+
+    await this.prisma.user.updateMany({
+      where: { id: { in: uniqueIds } },
+      data: { isActive: false },
+    });
+
+    const schoolId = users[0]?.schoolId || currentUser?.schoolId || null;
+
+    await this.auditLogService.log({
+      actorUserId: currentUser?.id || null,
+      schoolId,
+      action: AuditAction.DEACTIVATE,
+      resource: AuditResource.USER,
+      resourceId: uniqueIds[0],
+      success: true,
+      metadata: {
+        bulk: true,
+        count: uniqueIds.length,
+        userIds: uniqueIds,
+        usernames: users.map((u) => u.username),
+      },
+    });
+
+    return {
+      success: true,
+      count: uniqueIds.length,
+      message: `${uniqueIds.length} کاربر با موفقیت غیرفعال شدند`,
+    };
+  }
+
+  async bulkActivate(ids: string[], currentUser: any) {
+    if (!ids || ids.length === 0) {
+      throw new BadRequestException('حداقل یک شناسه برای فعال‌سازی گروهی باید ارسال شود');
+    }
+    const uniqueIds = Array.from(new Set(ids));
+
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: uniqueIds } },
+      select: { id: true, username: true, role: true, schoolId: true, isActive: true },
+    });
+
+    if (users.length !== uniqueIds.length) {
+      throw new NotFoundException('یک یا چند کاربر انتخاب‌شده در سامانه یافت نشد');
+    }
+
+    if (currentUser.role === Role.SCHOOL_ADMIN) {
+      const outOfScope = users.some((u) => u.schoolId !== currentUser.schoolId);
+      if (outOfScope) {
+        throw new ForbiddenException('عملیات گروهی لغو شد: شما فقط مجاز به فعال‌سازی کاربران مدرسه خود هستید');
+      }
+
+      const manageableRoles: Role[] = [Role.TEACHER, Role.COUNSELOR, Role.STUDENT];
+      const hasUnmanageableRole = users.some((u) => !manageableRoles.includes(u.role));
+      if (hasUnmanageableRole) {
+        throw new ForbiddenException('مدیر مدرسه فقط مجاز به فعال‌سازی دبیران، مشاوران و دانش‌آموزان است');
+      }
+    } else if (currentUser.role !== Role.SUPER_ADMIN) {
+      throw new ForbiddenException('شما اجازه فعال‌سازی کاربران را ندارید');
+    }
+
+    const schoolId = users[0]?.schoolId || currentUser?.schoolId;
+    if (schoolId) {
+      const school = await this.prisma.school.findUnique({
+        where: { id: schoolId },
+        include: {
+          users: { where: { isActive: true }, select: { role: true } },
+        },
+      });
+
+      if (school) {
+        if (!school.isActive) {
+          throw new BadRequestException('امکان فعال‌سازی کاربر در یک مدرسه غیرفعال وجود ندارد');
+        }
+
+        const currentlyInactive = users.filter((u) => !u.isActive);
+        if (school.users.length + currentlyInactive.length > school.maxUsers) {
+          throw new ForbiddenException({
+            statusCode: 403,
+            error: 'LIMIT_REACHED',
+            message: `سقف مجاز کل کاربران مدرسه با فعال‌سازی این تعداد تکمیل می‌شود (حداکثر ${school.maxUsers} کاربر)`,
+          });
+        }
+      }
+    }
+
+    await this.prisma.user.updateMany({
+      where: { id: { in: uniqueIds } },
+      data: { isActive: true },
+    });
+
+    await this.auditLogService.log({
+      actorUserId: currentUser?.id || null,
+      schoolId: schoolId || null,
+      action: AuditAction.ACTIVATE,
+      resource: AuditResource.USER,
+      resourceId: uniqueIds[0],
+      success: true,
+      metadata: {
+        bulk: true,
+        count: uniqueIds.length,
+        userIds: uniqueIds,
+        usernames: users.map((u) => u.username),
+      },
+    });
+
+    return {
+      success: true,
+      count: uniqueIds.length,
+      message: `${uniqueIds.length} کاربر با موفقیت فعال شدند`,
+    };
+  }
 }

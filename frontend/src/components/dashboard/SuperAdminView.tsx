@@ -5,6 +5,7 @@ import { api } from '../../lib/api';
 import { School, User, Task, Role } from '../../types';
 import { StatsCard } from '../ui/StatsCard';
 import { Modal } from '../ui/Modal';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useToast } from '../ui/Toast';
 import { DashboardSkeleton } from '../ui/Skeleton';
 import { EmptyState } from '../ui/EmptyState';
@@ -55,6 +56,19 @@ export function SuperAdminView({ activeTab }: { activeTab: string }) {
   const [systemAnalytics, setSystemAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const toast = useToast();
+
+  const [confirmConfig, setConfirmConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    variant?: 'destructive' | 'warning' | 'primary';
+    onConfirm: () => Promise<void> | void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
 
   // Management Intelligence State (Phase 9.5)
   const [mgmtData, setMgmtData] = useState<any>(null);
@@ -321,13 +335,39 @@ export function SuperAdminView({ activeTab }: { activeTab: string }) {
     }
   };
 
-  const handleToggleSchoolStatus = async (s: School) => {
-    try {
-      await api.patch(`/schools/${s.id}/status`);
-      toast.success(`وضعیت مدرسه (${s.name}) با موفقیت تغییر یافت`);
-      fetchData();
-    } catch (err: any) {
-      toast.error(err.message || 'خطا در تغییر وضعیت مدرسه');
+  const handleToggleSchoolStatus = (s: School) => {
+    if (s.isActive) {
+      setConfirmConfig({
+        isOpen: true,
+        title: `غیرفعال‌سازی مدرسه (${s.name})`,
+        message: `آیا از غیرفعال‌سازی این مدرسه اطمینان دارید؟ با غیرفعال‌سازی، ورود و فعالیت تمام کاربران وابسته به این مدرسه موقتاً متوقف خواهد شد.`,
+        variant: 'warning',
+        onConfirm: async () => {
+          try {
+            await api.patch(`/schools/${s.id}/status`);
+            toast.success(`مدرسه (${s.name}) با موفقیت غیرفعال شد`);
+            fetchData();
+          } catch (err: any) {
+            toast.error(err.message || 'خطا در تغییر وضعیت مدرسه');
+          }
+        },
+      });
+    } else {
+      setConfirmConfig({
+        isOpen: true,
+        title: `فعال‌سازی مجدد مدرسه (${s.name})`,
+        message: `آیا از فعال‌سازی مجدد این مدرسه و فعال شدن دسترسی کاربران آن به سامانه اطمینان دارید؟`,
+        variant: 'primary',
+        onConfirm: async () => {
+          try {
+            await api.patch(`/schools/${s.id}/status`);
+            toast.success(`مدرسه (${s.name}) با موفقیت فعال شد`);
+            fetchData();
+          } catch (err: any) {
+            toast.error(err.message || 'خطا در تغییر وضعیت مدرسه');
+          }
+        },
+      });
     }
   };
 
@@ -374,18 +414,39 @@ export function SuperAdminView({ activeTab }: { activeTab: string }) {
     }
   };
 
-  const handleToggleActiveUser = async (u: User) => {
-    try {
-      if (u.isActive) {
-        await api.patch(`/users/${u.id}/deactivate`);
-        toast.success(`کاربر (${u.firstName} ${u.lastName}) با موفقیت غیرفعال شد`);
-      } else {
-        await api.patch(`/users/${u.id}/activate`);
-        toast.success(`کاربر (${u.firstName} ${u.lastName}) با موفقیت فعال شد`);
-      }
-      fetchData();
-    } catch (err: any) {
-      toast.error(err.message || 'خطا در تغییر وضعیت فعالیت کاربر');
+  const handleToggleActiveUser = (u: User) => {
+    if (u.isActive) {
+      setConfirmConfig({
+        isOpen: true,
+        title: `غیرفعال‌سازی حساب کاربری (${u.firstName} ${u.lastName})`,
+        message: `آیا از غیرفعال‌سازی این کاربر اطمینان دارید؟ کاربر قادر به ورود به سامانه نخواهد بود اما کلیه سوابق و داده‌های تاریخی در سیستم حفظ می‌شود.`,
+        variant: 'warning',
+        onConfirm: async () => {
+          try {
+            await api.patch(`/users/${u.id}/deactivate`);
+            toast.success(`کاربر (${u.firstName} ${u.lastName}) با موفقیت غیرفعال شد`);
+            fetchData();
+          } catch (err: any) {
+            toast.error(err.message || 'خطا در غیرفعال‌سازی کاربر');
+          }
+        },
+      });
+    } else {
+      setConfirmConfig({
+        isOpen: true,
+        title: `فعال‌سازی حساب کاربری (${u.firstName} ${u.lastName})`,
+        message: `آیا از برقراری مجدد دسترسی این کاربر به سامانه اطمینان دارید؟`,
+        variant: 'primary',
+        onConfirm: async () => {
+          try {
+            await api.patch(`/users/${u.id}/activate`);
+            toast.success(`کاربر (${u.firstName} ${u.lastName}) با موفقیت فعال شد`);
+            fetchData();
+          } catch (err: any) {
+            toast.error(err.message || 'خطا در فعال‌سازی کاربر');
+          }
+        },
+      });
     }
   };
 
@@ -2199,6 +2260,20 @@ export function SuperAdminView({ activeTab }: { activeTab: string }) {
           </div>
         )}
       </DetailDrawer>
+
+      <ConfirmDialog
+        isOpen={confirmConfig.isOpen}
+        title={confirmConfig.title}
+        message={confirmConfig.message}
+        variant={confirmConfig.variant || 'destructive'}
+        confirmText="بله، اطمینان دارم"
+        cancelText="انصراف"
+        onConfirm={async () => {
+          await confirmConfig.onConfirm();
+          setConfirmConfig((prev) => ({ ...prev, isOpen: false }));
+        }}
+        onClose={() => setConfirmConfig((prev) => ({ ...prev, isOpen: false }))}
+      />
     </div>
   );
 }

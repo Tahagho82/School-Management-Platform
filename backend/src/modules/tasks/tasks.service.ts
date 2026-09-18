@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
@@ -312,5 +312,56 @@ export class TasksService {
     });
 
     return { message: 'تسک با موفقیت حذف شد', deleted: true };
+  }
+
+  async bulkDelete(ids: string[], userId: string, role: Role, userSchoolId?: string | null) {
+    if (!ids || ids.length === 0) {
+      throw new BadRequestException('حداقل یک شناسه باید ارسال شود');
+    }
+    const uniqueIds = Array.from(new Set(ids));
+
+    const tasks = await this.prisma.task.findMany({
+      where: { id: { in: uniqueIds } },
+    });
+
+    if (tasks.length !== uniqueIds.length) {
+      throw new NotFoundException('یک یا چند تسک انتخاب‌شده در سامانه یافت نشد');
+    }
+
+    if (role === Role.SUPER_ADMIN) {
+      // Allowed
+    } else if (role === Role.SCHOOL_ADMIN) {
+      const outOfScope = tasks.some((t) => t.schoolId !== userSchoolId);
+      if (outOfScope) {
+        throw new ForbiddenException('عملیات گروهی لغو شد: شما مجاز به حذف تسک‌های مدرسه دیگر نیستید');
+      }
+    } else {
+      const notCreator = tasks.some((t) => t.creatorId !== userId);
+      if (notCreator) {
+        throw new ForbiddenException('شما فقط مجاز به حذف تسک‌های ایجادشده توسط خود هستید');
+      }
+    }
+
+    await this.prisma.task.deleteMany({
+      where: { id: { in: uniqueIds } },
+    });
+
+    const schoolId = tasks[0]?.schoolId || userSchoolId || null;
+
+    await this.auditLogService.log({
+      actorUserId: userId,
+      schoolId,
+      action: AuditAction.DELETE,
+      resource: AuditResource.TASK,
+      resourceId: uniqueIds[0],
+      success: true,
+      metadata: { bulk: true, count: uniqueIds.length, taskIds: uniqueIds },
+    });
+
+    return {
+      success: true,
+      count: uniqueIds.length,
+      message: `${uniqueIds.length} تسک با موفقیت حذف شدند`,
+    };
   }
 }

@@ -1,8 +1,9 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
+import { BulkActionDto } from '../../common/dto/bulk-action.dto';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { TaskPriority, TaskStatus } from '@prisma/client';
 
@@ -13,6 +14,12 @@ export class TasksController {
   @Post()
   create(@Body() dto: CreateTaskDto, @CurrentUser() user: any) {
     return this.tasksService.create(dto, user.id, user.schoolId);
+  }
+
+  @Post('bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  bulkDelete(@Body() dto: BulkActionDto, @CurrentUser() user: any) {
+    return this.tasksService.bulkDelete(dto.ids, user.id, user.role, user.schoolId);
   }
 
   @Get()

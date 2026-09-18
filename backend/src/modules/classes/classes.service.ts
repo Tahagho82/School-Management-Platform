@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { CreateClassDto } from './dto/create-class.dto';
 import { UpdateClassDto } from './dto/update-class.dto';
@@ -429,6 +429,8 @@ export class ClassesService {
             enrollments: true,
             assignments: true,
             exams: true,
+            schedules: true,
+            classSessions: true,
           },
         },
       },
@@ -445,7 +447,9 @@ export class ClassesService {
     const hasDependencies =
       classObj._count.enrollments > 0 ||
       classObj._count.assignments > 0 ||
-      classObj._count.exams > 0;
+      classObj._count.exams > 0 ||
+      classObj._count.schedules > 0 ||
+      classObj._count.classSessions > 0;
 
     if (hasDependencies) {
       // Soft-delete / Archive
@@ -489,6 +493,102 @@ export class ClassesService {
         deleted: true,
       };
     }
+  }
+
+  async bulkDeleteClasses(ids: string[], user: any) {
+    if (!ids || ids.length === 0) {
+      throw new BadRequestException('حداقل یک شناسه برای حذف گروهی باید ارسال شود');
+    }
+    const uniqueIds = Array.from(new Set(ids));
+
+    const classes = await this.prisma.class.findMany({
+      where: { id: { in: uniqueIds } },
+      include: {
+        _count: {
+          select: {
+            enrollments: true,
+            assignments: true,
+            exams: true,
+            schedules: true,
+            classSessions: true,
+          },
+        },
+      },
+    });
+
+    if (classes.length !== uniqueIds.length) {
+      throw new NotFoundException('یک یا چند کلاس انتخاب‌شده در سامانه یافت نشد');
+    }
+
+    if (user && user.role !== Role.SUPER_ADMIN) {
+      const outOfScope = classes.some((c) => c.schoolId !== user.schoolId);
+      if (outOfScope) {
+        throw new ForbiddenException('عملیات گروهی لغو شد: شما اجازه دستکاری کلاس‌های مدرسه دیگر را ندارید');
+      }
+    }
+
+    const toArchiveIds: string[] = [];
+    const toHardDeleteIds: string[] = [];
+
+    for (const c of classes) {
+      const hasDependencies =
+        c._count.enrollments > 0 ||
+        c._count.assignments > 0 ||
+        c._count.exams > 0 ||
+        c._count.schedules > 0 ||
+        c._count.classSessions > 0;
+
+      if (hasDependencies) {
+        toArchiveIds.push(c.id);
+      } else {
+        toHardDeleteIds.push(c.id);
+      }
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      if (toArchiveIds.length > 0) {
+        await tx.class.updateMany({
+          where: { id: { in: toArchiveIds } },
+          data: { status: 'ARCHIVED' },
+        });
+      }
+
+      if (toHardDeleteIds.length > 0) {
+        await tx.classTeacher.deleteMany({
+          where: { classId: { in: toHardDeleteIds } },
+        });
+        await tx.class.deleteMany({
+          where: { id: { in: toHardDeleteIds } },
+        });
+      }
+    });
+
+    const schoolId = classes[0]?.schoolId || user?.schoolId || null;
+
+    await this.auditLogService.log({
+      actorUserId: user?.id || null,
+      schoolId,
+      action: toHardDeleteIds.length > 0 ? AuditAction.DELETE : AuditAction.DEACTIVATE,
+      resource: AuditResource.CLASS,
+      resourceId: uniqueIds[0],
+      success: true,
+      metadata: {
+        bulk: true,
+        total: uniqueIds.length,
+        archivedCount: toArchiveIds.length,
+        deletedCount: toHardDeleteIds.length,
+        classIds: uniqueIds,
+      },
+    });
+
+    return {
+      success: true,
+      count: uniqueIds.length,
+      total: uniqueIds.length,
+      archivedCount: toArchiveIds.length,
+      deletedCount: toHardDeleteIds.length,
+      message: `عملیات گروهی با موفقیت انجام شد: ${toHardDeleteIds.length} کلاس حذف و ${toArchiveIds.length} کلاس دارای سابقه بایگانی شدند.`,
+    };
   }
 
   async getCourse(id: string, user?: any) {
@@ -566,6 +666,9 @@ export class ClassesService {
             classTeachers: true,
             exams: true,
             questions: true,
+            schedules: true,
+            classSessions: true,
+            studyPlanItems: true,
           },
         },
       },
@@ -583,7 +686,10 @@ export class ClassesService {
       course._count.assignments > 0 ||
       course._count.classTeachers > 0 ||
       course._count.exams > 0 ||
-      course._count.questions > 0;
+      course._count.questions > 0 ||
+      course._count.schedules > 0 ||
+      course._count.classSessions > 0 ||
+      course._count.studyPlanItems > 0;
 
     if (hasDependencies) {
       const updated = await this.prisma.course.update({
@@ -624,6 +730,103 @@ export class ClassesService {
         deleted: true,
       };
     }
+  }
+
+  async bulkDeleteCourses(ids: string[], user: any) {
+    if (!ids || ids.length === 0) {
+      throw new BadRequestException('حداقل یک شناسه برای حذف گروهی باید ارسال شود');
+    }
+    const uniqueIds = Array.from(new Set(ids));
+
+    const courses = await this.prisma.course.findMany({
+      where: { id: { in: uniqueIds } },
+      include: {
+        _count: {
+          select: {
+            assignments: true,
+            classTeachers: true,
+            exams: true,
+            questions: true,
+            schedules: true,
+            classSessions: true,
+            studyPlanItems: true,
+          },
+        },
+      },
+    });
+
+    if (courses.length !== uniqueIds.length) {
+      throw new NotFoundException('یک یا چند درس انتخاب‌شده در سامانه یافت نشد');
+    }
+
+    if (user && user.role !== Role.SUPER_ADMIN) {
+      const outOfScope = courses.some((c) => c.schoolId !== user.schoolId);
+      if (outOfScope) {
+        throw new ForbiddenException('عملیات گروهی لغو شد: شما اجازه دستکاری دروس مدرسه دیگر را ندارید');
+      }
+    }
+
+    const toDeactivateIds: string[] = [];
+    const toHardDeleteIds: string[] = [];
+
+    for (const c of courses) {
+      const hasDependencies =
+        c._count.assignments > 0 ||
+        c._count.classTeachers > 0 ||
+        c._count.exams > 0 ||
+        c._count.questions > 0 ||
+        c._count.schedules > 0 ||
+        c._count.classSessions > 0 ||
+        c._count.studyPlanItems > 0;
+
+      if (hasDependencies) {
+        toDeactivateIds.push(c.id);
+      } else {
+        toHardDeleteIds.push(c.id);
+      }
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      if (toDeactivateIds.length > 0) {
+        await tx.course.updateMany({
+          where: { id: { in: toDeactivateIds } },
+          data: { status: 'INACTIVE' },
+        });
+      }
+
+      if (toHardDeleteIds.length > 0) {
+        await tx.course.deleteMany({
+          where: { id: { in: toHardDeleteIds } },
+        });
+      }
+    });
+
+    const schoolId = courses[0]?.schoolId || user?.schoolId || null;
+
+    await this.auditLogService.log({
+      actorUserId: user?.id || null,
+      schoolId,
+      action: toHardDeleteIds.length > 0 ? AuditAction.DELETE : AuditAction.DEACTIVATE,
+      resource: AuditResource.COURSE,
+      resourceId: uniqueIds[0],
+      success: true,
+      metadata: {
+        bulk: true,
+        total: uniqueIds.length,
+        deactivatedCount: toDeactivateIds.length,
+        deletedCount: toHardDeleteIds.length,
+        courseIds: uniqueIds,
+      },
+    });
+
+    return {
+      success: true,
+      count: uniqueIds.length,
+      total: uniqueIds.length,
+      deactivatedCount: toDeactivateIds.length,
+      deletedCount: toHardDeleteIds.length,
+      message: `عملیات گروهی با موفقیت انجام شد: ${toHardDeleteIds.length} درس حذف و ${toDeactivateIds.length} درس دارای سابقه غیرفعال شدند.`,
+    };
   }
 
   async removeEnrollment(classId: string, studentProfileId: string, user?: any) {

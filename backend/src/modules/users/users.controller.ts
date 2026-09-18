@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, ForbiddenException } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, ForbiddenException, HttpCode, HttpStatus } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { BulkActionDto } from '../../common/dto/bulk-action.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '@prisma/client';
@@ -14,6 +15,20 @@ export class UsersController {
   @Roles(Role.SUPER_ADMIN, Role.SCHOOL_ADMIN)
   create(@Body() createUserDto: CreateUserDto, @CurrentUser() currentUser: any) {
     return this.usersService.create(createUserDto, currentUser);
+  }
+
+  @Post('bulk-deactivate')
+  @HttpCode(HttpStatus.OK)
+  @Roles(Role.SUPER_ADMIN, Role.SCHOOL_ADMIN)
+  async bulkDeactivate(@Body() dto: BulkActionDto, @CurrentUser() currentUser: any) {
+    return this.usersService.bulkDeactivate(dto.ids, currentUser);
+  }
+
+  @Post('bulk-activate')
+  @HttpCode(HttpStatus.OK)
+  @Roles(Role.SUPER_ADMIN, Role.SCHOOL_ADMIN)
+  async bulkActivate(@Body() dto: BulkActionDto, @CurrentUser() currentUser: any) {
+    return this.usersService.bulkActivate(dto.ids, currentUser);
   }
 
   @Get()

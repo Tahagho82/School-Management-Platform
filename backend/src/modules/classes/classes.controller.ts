@@ -1,9 +1,10 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, ForbiddenException } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, ForbiddenException, HttpCode, HttpStatus } from '@nestjs/common';
 import { ClassesService } from './classes.service';
 import { CreateClassDto } from './dto/create-class.dto';
 import { UpdateClassDto } from './dto/update-class.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { EnrollStudentDto } from './dto/enroll-student.dto';
+import { BulkActionDto } from '../../common/dto/bulk-action.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '@prisma/client';
@@ -85,10 +86,24 @@ export class ClassesController {
     return this.classesService.updateCourse(courseId, dto, user);
   }
 
+  @Post('courses/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @Roles(Role.SUPER_ADMIN, Role.SCHOOL_ADMIN)
+  bulkDeleteCourses(@Body() dto: BulkActionDto, @CurrentUser() user: any) {
+    return this.classesService.bulkDeleteCourses(dto.ids, user);
+  }
+
   @Delete('courses/:courseId')
   @Roles(Role.SUPER_ADMIN, Role.SCHOOL_ADMIN)
   deleteCourse(@Param('courseId') courseId: string, @CurrentUser() user: any) {
     return this.classesService.deleteCourse(courseId, user);
+  }
+
+  @Post('bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @Roles(Role.SUPER_ADMIN, Role.SCHOOL_ADMIN)
+  bulkDeleteClasses(@Body() dto: BulkActionDto, @CurrentUser() user: any) {
+    return this.classesService.bulkDeleteClasses(dto.ids, user);
   }
 
   @Get(':id')

@@ -787,6 +787,64 @@ export class ExamsService {
     return { message: 'آزمون با موفقیت حذف شد', deleted: true };
   }
 
+  async bulkDeleteExams(ids: string[], currentUser: any) {
+    if (!ids || ids.length === 0) {
+      throw new BadRequestException('حداقل یک شناسه برای حذف گروهی آزمون باید ارسال شود');
+    }
+    const uniqueIds = Array.from(new Set(ids));
+
+    const exams = await this.prisma.exam.findMany({
+      where: { id: { in: uniqueIds } },
+      include: {
+        _count: { select: { attempts: true } },
+      },
+    });
+
+    if (exams.length !== uniqueIds.length) {
+      throw new NotFoundException('یک یا چند آزمون انتخاب‌شده در سامانه یافت نشد');
+    }
+
+    for (const exam of exams) {
+      this.assertCanManageExam(exam, currentUser);
+    }
+
+    const hasAttempts = exams.some((e) => e._count.attempts > 0);
+    if (hasAttempts) {
+      throw new BadRequestException('امکان حذف گروهی وجود ندارد: یک یا چند آزمون دارای پاسخ‌های ثبت‌شده هستند');
+    }
+
+    const invalidStatus = exams.some(
+      (e) => e.status !== ExamStatus.DRAFT && e.status !== ExamStatus.CANCELLED,
+    );
+    if (invalidStatus) {
+      throw new BadRequestException('تنها آزمون‌های در وضعیت پیش‌نویس یا لغوشده قابل حذف هستند');
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.examAssignment.deleteMany({ where: { examId: { in: uniqueIds } } });
+      await tx.examQuestion.deleteMany({ where: { examId: { in: uniqueIds } } });
+      await tx.exam.deleteMany({ where: { id: { in: uniqueIds } } });
+    });
+
+    const schoolId = exams[0]?.schoolId || currentUser?.schoolId || null;
+
+    await this.auditLogService.log({
+      actorUserId: currentUser?.id || null,
+      schoolId,
+      action: AuditAction.DELETE,
+      resource: AuditResource.EXAM,
+      resourceId: uniqueIds[0],
+      success: true,
+      metadata: { bulk: true, count: uniqueIds.length, examIds: uniqueIds },
+    });
+
+    return {
+      success: true,
+      count: uniqueIds.length,
+      message: `${uniqueIds.length} آزمون با موفقیت حذف شدند`,
+    };
+  }
+
   async cancelExam(id: string, currentUser: any) {
     const exam = await this.findOneExam(id, currentUser);
     this.assertCanManageExam(exam, currentUser);

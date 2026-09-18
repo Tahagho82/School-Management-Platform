@@ -7,6 +7,8 @@ import {
   Body,
   Param,
   Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ExamsService } from './exams.service';
 import { CreateQuestionDto } from './dto/create-question.dto';
@@ -16,6 +18,7 @@ import { UpdateExamDto } from './dto/update-exam.dto';
 import { AddQuestionsToExamDto } from './dto/add-questions-to-exam.dto';
 import { SubmitAnswerDto } from './dto/submit-answer.dto';
 import { GradeAttemptDto } from './dto/grade-attempt.dto';
+import { BulkActionDto } from '../../common/dto/bulk-action.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '@prisma/client';
@@ -84,6 +87,13 @@ export class ExamsController {
   @Roles(Role.TEACHER, Role.SCHOOL_ADMIN, Role.SUPER_ADMIN)
   createExam(@Body() dto: CreateExamDto, @CurrentUser() user: any) {
     return this.examsService.createExam(dto, user);
+  }
+
+  @Post('bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @Roles(Role.TEACHER, Role.SCHOOL_ADMIN, Role.SUPER_ADMIN)
+  bulkDeleteExams(@Body() dto: BulkActionDto, @CurrentUser() user: any) {
+    return this.examsService.bulkDeleteExams(dto.ids, user);
   }
 
   @Get()

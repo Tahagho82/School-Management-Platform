@@ -1,9 +1,10 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, ForbiddenException } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, ForbiddenException, HttpCode, HttpStatus } from '@nestjs/common';
 import { AssignmentsService } from './assignments.service';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { UpdateAssignmentDto } from './dto/update-assignment.dto';
 import { SubmitAssignmentDto } from './dto/submit-assignment.dto';
 import { GradeSubmissionDto } from './dto/grade-submission.dto';
+import { BulkActionDto } from '../../common/dto/bulk-action.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '@prisma/client';
@@ -20,6 +21,13 @@ export class AssignmentsController {
       throw new ForbiddenException('فقط معلمان مجاز به تعریف تکلیف هستند');
     }
     return this.assignmentsService.create(dto, teacherProfileId, user);
+  }
+
+  @Post('bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @Roles(Role.TEACHER, Role.SUPER_ADMIN, Role.SCHOOL_ADMIN)
+  bulkDelete(@Body() dto: BulkActionDto, @CurrentUser() user: any) {
+    return this.assignmentsService.bulkDeleteAssignments(dto.ids, user);
   }
 
   @Get()
