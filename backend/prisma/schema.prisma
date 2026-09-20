@@ -165,6 +165,27 @@ enum AttendanceStatus {
   EXCUSED
 }
 
+enum AcademicYearStatus {
+  PLANNED
+  ACTIVE
+  CLOSED
+  ARCHIVED
+}
+
+enum TermStatus {
+  PLANNED
+  ACTIVE
+  CLOSED
+  ARCHIVED
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+  WITHDRAWN
+  TRANSFERRED
+}
+
 model School {
   id          String   @id @default(uuid())
   name        String
@@ -195,6 +216,10 @@ model School {
   schedules      Schedule[]
   classSessions  ClassSession[]
   attendanceRecords AttendanceRecord[]
+  academicYears  AcademicYear[]
+  terms          Term[]
+  grades         Grade[]
+  majors         Major[]
 }
 
 model User {
@@ -351,19 +376,105 @@ model Course {
   @@index([schoolId, status])
 }
 
+model AcademicYear {
+  id          String             @id @default(uuid())
+  schoolId    String
+  school      School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  title       String             // e.g. "سال تحصیلی ۱۴۰۴-۱۴۰۵"
+  code        String             // e.g. "1404-1405"
+  startDate   DateTime?
+  endDate     DateTime?
+  status      AcademicYearStatus @default(PLANNED)
+  isCurrent   Boolean            @default(false)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  terms       Term[]
+  classes     Class[]
+  schedules   Schedule[]
+
+  @@unique([schoolId, code])
+  @@index([schoolId, status])
+  @@index([schoolId, isCurrent])
+}
+
+model Term {
+  id             String       @id @default(uuid())
+  schoolId       String
+  school         School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  title          String       // e.g. "نیم‌سال اول"
+  code           String       // e.g. "TERM-1"
+  startDate      DateTime?
+  endDate        DateTime?
+  status         TermStatus   @default(PLANNED)
+  isCurrent      Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  classes        Class[]
+
+  @@unique([academicYearId, code])
+  @@index([schoolId, status])
+}
+
+model Grade {
+  id          String   @id @default(uuid())
+  schoolId    String
+  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  name        String   // e.g. "پایه دهم"
+  code        String   // e.g. "G10"
+  orderIndex  Int      @default(10)
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  classes     Class[]
+
+  @@unique([schoolId, code])
+  @@index([schoolId, orderIndex])
+}
+
+model Major {
+  id          String   @id @default(uuid())
+  schoolId    String
+  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  name        String   // e.g. "علوم تجربی", "ریاضی و فیزیک", "شبکه و نرم‌افزار"
+  code        String   // e.g. "EXP", "MATH", "HUM", "NET"
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  classes     Class[]
+
+  @@unique([schoolId, code])
+  @@index([schoolId, isActive])
+}
+
 model Class {
-  id            String          @id @default(uuid())
-  schoolId      String
-  school        School          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  name          String          // e.g., "کلاس ۱۰۱ تجربی"
-  gradeLevel    String
-  academicYear  String          // e.g., "1403-1404"
-  major         String?         // e.g., "ریاضی و فیزیک"
-  status        String          @default("ACTIVE")
-  teacherId     String?
-  teacher       TeacherProfile? @relation(fields: [teacherId], references: [id])
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  id             String          @id @default(uuid())
+  schoolId       String
+  school         School          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  name           String          // e.g., "کلاس ۱۰۱ تجربی"
+  gradeLevel     String
+  academicYear   String          // e.g., "1403-1404"
+  major          String?         // e.g., "ریاضی و فیزیک"
+  status         String          @default("ACTIVE")
+  teacherId      String?
+  teacher        TeacherProfile? @relation(fields: [teacherId], references: [id])
+  academicYearId String?
+  academicYearRef AcademicYear?  @relation(fields: [academicYearId], references: [id], onDelete: SetNull)
+  termId         String?
+  termRef        Term?           @relation(fields: [termId], references: [id], onDelete: SetNull)
+  gradeId        String?
+  gradeRef       Grade?          @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  majorId        String?
+  majorRef       Major?          @relation(fields: [majorId], references: [id], onDelete: SetNull)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   enrollments   Enrollment[]
   assignments   Assignment[]
@@ -373,6 +484,9 @@ model Class {
   classSessions ClassSession[]
 
   @@index([schoolId, academicYear])
+  @@index([academicYearId])
+  @@index([gradeId])
+  @@index([majorId])
   @@index([teacherId])
 }
 
@@ -384,22 +498,29 @@ model ClassTeacher {
   teacher   TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
   courseId  String?
   course    Course?        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  status    String         @default("ACTIVE")
+  role      String         @default("PRIMARY")
   createdAt DateTime       @default(now())
 
   @@unique([classId, teacherId, courseId])
   @@index([teacherId])
+  @@index([courseId])
 }
 
 model Enrollment {
-  id         String         @id @default(uuid())
+  id         String           @id @default(uuid())
   classId    String
-  class      Class          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  class      Class            @relation(fields: [classId], references: [id], onDelete: Cascade)
   studentId  String
-  student    StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  enrolledAt DateTime       @default(now())
+  student    StudentProfile   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status     EnrollmentStatus @default(ACTIVE)
+  enrolledAt DateTime         @default(now())
+  startDate  DateTime?
+  endDate    DateTime?
 
   @@unique([classId, studentId])
   @@index([studentId])
+  @@index([status])
 }
 
 model Assignment {
@@ -800,6 +921,10 @@ enum AuditResource {
   SCHEDULE
   CLASS_SESSION
   ATTENDANCE
+  ACADEMIC_YEAR
+  TERM
+  GRADE
+  MAJOR
 }
 
 model Notification {
@@ -845,27 +970,30 @@ model AuditLog {
 }
 
 model Schedule {
-  id           String         @id @default(uuid())
-  schoolId     String
-  school       School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  classId      String
-  class        Class          @relation(fields: [classId], references: [id], onDelete: Cascade)
-  courseId     String
-  course       Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  teacherId    String
-  teacher      TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
-  dayOfWeek    DayOfWeek
-  startTime    String         // "HH:mm" e.g. "08:00"
-  endTime      String         // "HH:mm" e.g. "09:30"
-  room         String?
-  academicYear String         // e.g. "1403-1404"
-  isActive     Boolean        @default(true)
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  id             String         @id @default(uuid())
+  schoolId       String
+  school         School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  classId        String
+  class          Class          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  courseId       String
+  course         Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacherId      String
+  teacher        TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  dayOfWeek      DayOfWeek
+  startTime      String         // "HH:mm" e.g. "08:00"
+  endTime        String         // "HH:mm" e.g. "09:30"
+  room           String?
+  academicYear   String         // e.g. "1403-1404"
+  academicYearId String?
+  academicYearRef AcademicYear? @relation(fields: [academicYearId], references: [id], onDelete: SetNull)
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 
   sessions     ClassSession[]
 
   @@index([schoolId, academicYear])
+  @@index([academicYearId])
   @@index([schoolId, dayOfWeek])
   @@index([teacherId, dayOfWeek])
   @@index([classId, dayOfWeek])

@@ -130,7 +130,8 @@ export class ClassesController {
   @Post(':id/enroll')
   @Roles(Role.SUPER_ADMIN, Role.SCHOOL_ADMIN)
   enroll(@Param('id') classId: string, @Body() dto: EnrollStudentDto, @CurrentUser() user: any) {
-    return this.classesService.enrollStudent(classId, dto.studentProfileId, user);
+    const studentId = dto.studentProfileId || dto.studentId;
+    return this.classesService.enrollStudent(classId, studentId, user);
   }
 
   @Delete(':id/enroll/:studentProfileId')
@@ -147,10 +148,11 @@ export class ClassesController {
   @Roles(Role.SUPER_ADMIN, Role.SCHOOL_ADMIN)
   assignTeacher(
     @Param('id') classId: string,
-    @Body() body: { teacherProfileId: string; courseId?: string },
+    @Body() body: { teacherProfileId?: string; teacherId?: string; courseId?: string },
     @CurrentUser() user: any,
   ) {
-    return this.classesService.assignTeacher(classId, body.teacherProfileId, body.courseId, user);
+    const teacherId = body.teacherProfileId || body.teacherId;
+    return this.classesService.assignTeacher(classId, teacherId, body.courseId, user);
   }
 
   @Delete(':id/teachers/:classTeacherId')

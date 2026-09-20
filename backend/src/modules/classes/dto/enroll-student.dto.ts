@@ -1,7 +1,11 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 
 export class EnrollStudentDto {
-  @IsNotEmpty({ message: 'شناسه دانش‌آموز الزامی است' })
+  @IsOptional()
   @IsString()
-  studentProfileId: string;
+  studentProfileId?: string;
+
+  @IsOptional()
+  @IsString()
+  studentId?: string;
 }

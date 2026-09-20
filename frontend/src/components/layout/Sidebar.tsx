@@ -47,6 +47,7 @@ export function Sidebar({ activeTab, setActiveTab, isMobileOpen = false, onClose
       case 'SCHOOL_ADMIN':
         return [
           { id: 'overview', label: 'نمای کلی مدرسه', icon: LayoutDashboard },
+          { id: 'academic-years', label: 'سال تحصیلی و ساختار آموزشی', icon: GraduationCap },
           { id: 'analytics', label: 'تحلیل آموزشی مدرسه', icon: TrendingUp },
           { id: 'schedules', label: 'برنامه هفتگی و کلاسی', icon: CalendarDays },
           { id: 'calendar', label: 'تقویم آموزشی', icon: Calendar },
@@ -62,6 +63,7 @@ export function Sidebar({ activeTab, setActiveTab, isMobileOpen = false, onClose
       case 'VICE_PRINCIPAL':
         return [
           { id: 'overview', label: 'داشبورد معاونت', icon: LayoutDashboard },
+          { id: 'academic-years', label: 'سال تحصیلی و ساختار آموزشی', icon: GraduationCap },
           { id: 'analytics', label: 'تحلیل آموزشی مدرسه', icon: TrendingUp },
           { id: 'schedules', label: 'برنامه هفتگی و کلاسی', icon: CalendarDays },
           { id: 'calendar', label: 'تقویم آموزشی', icon: Calendar },

@@ -96,14 +96,89 @@ export interface CounselorProfile {
   students?: StudentProfile[];
 }
 
+export type AcademicYearStatus = 'PLANNED' | 'ACTIVE' | 'CLOSED' | 'ARCHIVED';
+export type TermStatus = 'PLANNED' | 'ACTIVE' | 'CLOSED' | 'ARCHIVED';
+export type EnrollmentStatus = 'ACTIVE' | 'COMPLETED' | 'WITHDRAWN' | 'TRANSFERRED';
+
+export interface AcademicYear {
+  id: string;
+  schoolId: string;
+  title: string;
+  code: string;
+  startDate?: string;
+  endDate?: string;
+  status: AcademicYearStatus;
+  isCurrent: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  terms?: Term[];
+  _count?: {
+    classes?: number;
+    schedules?: number;
+  };
+}
+
+export interface Term {
+  id: string;
+  schoolId: string;
+  academicYearId: string;
+  title: string;
+  code: string;
+  startDate?: string;
+  endDate?: string;
+  status: TermStatus;
+  isCurrent: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Grade {
+  id: string;
+  schoolId: string;
+  name: string;
+  code: string;
+  orderIndex: number;
+  description?: string;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  _count?: {
+    classes?: number;
+  };
+}
+
+export interface Major {
+  id: string;
+  schoolId: string;
+  name: string;
+  code: string;
+  description?: string;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  _count?: {
+    classes?: number;
+  };
+}
+
 export interface Class {
   id: string;
   name: string;
   gradeLevel: string;
   academicYear: string;
+  major?: string;
+  status?: string;
   schoolId: string;
   teacherId?: string;
   teacher?: TeacherProfile;
+  academicYearId?: string;
+  academicYearRef?: AcademicYear;
+  termId?: string;
+  termRef?: Term;
+  gradeId?: string;
+  gradeRef?: Grade;
+  majorId?: string;
+  majorRef?: Major;
   _count?: {
     enrollments: number;
     assignments?: number;
@@ -111,6 +186,7 @@ export interface Class {
   enrollments?: Array<{
     id: string;
     student: StudentProfile;
+    status?: EnrollmentStatus;
   }>;
 }
 

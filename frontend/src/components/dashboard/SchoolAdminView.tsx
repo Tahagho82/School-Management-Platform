@@ -57,6 +57,7 @@ import { SchoolManagementAnalyticsView } from './SchoolManagementAnalyticsView';
 import { TimetableManagementView } from './TimetableManagementView';
 import { CalendarView } from './CalendarView';
 import { AttendanceManagementView } from './AttendanceManagementView';
+import { AcademicOperationsView } from './AcademicOperationsView';
 
 export function SchoolAdminView({
   activeTab,
@@ -1114,6 +1115,9 @@ export function SchoolAdminView({
           </div>
         </div>
       )}
+
+      {/* View: Academic Operations & Years */}
+      {activeTab === 'academic-years' && <AcademicOperationsView />}
 
       {/* View: Classes */}
       {activeTab === 'classes' && (

@@ -5,13 +5,17 @@ export class CreateClassDto {
   @IsString()
   name: string;
 
-  @IsNotEmpty({ message: 'پایه تحصیلی الزامی است' })
+  @IsOptional()
   @IsString()
-  gradeLevel: string;
+  gradeLevel?: string;
 
-  @IsNotEmpty({ message: 'سال تحصیلی الزامی است' })
+  @IsOptional()
   @IsString()
-  academicYear: string;
+  academicYear?: string;
+
+  @IsOptional()
+  @IsString()
+  major?: string;
 
   @IsOptional()
   @IsString()
@@ -20,4 +24,20 @@ export class CreateClassDto {
   @IsOptional()
   @IsString()
   teacherId?: string;
+
+  @IsOptional()
+  @IsString()
+  academicYearId?: string;
+
+  @IsOptional()
+  @IsString()
+  termId?: string;
+
+  @IsOptional()
+  @IsString()
+  gradeId?: string;
+
+  @IsOptional()
+  @IsString()
+  majorId?: string;
 }

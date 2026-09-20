@@ -1,0 +1,51 @@
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, ForbiddenException } from '@nestjs/common';
+import { AcademicYearsService } from './academic-years.service';
+import { CreateGradeDto, UpdateGradeDto } from './dto/create-grade.dto';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Role } from '@prisma/client';
+
+@Controller('grades')
+export class GradesController {
+  constructor(private readonly service: AcademicYearsService) {}
+
+  @Post()
+  @Roles(Role.SUPER_ADMIN, Role.SCHOOL_ADMIN)
+  create(@Body() dto: CreateGradeDto, @CurrentUser() user: any) {
+    const schoolId = user.role === Role.SUPER_ADMIN ? (dto.schoolId || user.schoolId) : user.schoolId;
+    if (!schoolId) {
+      throw new ForbiddenException('شناسه مدرسه مشخص نشده است');
+    }
+    return this.service.createGrade(dto, schoolId, user);
+  }
+
+  @Get()
+  findAll(
+    @Query('search') search?: string,
+    @Query('isActive') isActive?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @CurrentUser() user?: any,
+  ) {
+    const schoolId = user.role === Role.SUPER_ADMIN ? undefined : user.schoolId;
+    const isActiveBool = isActive !== undefined ? isActive === 'true' : undefined;
+    return this.service.findAllGrades(schoolId, { search, isActive: isActiveBool, page, limit });
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string, @CurrentUser() user: any) {
+    return this.service.findOneGrade(id, user);
+  }
+
+  @Patch(':id')
+  @Roles(Role.SUPER_ADMIN, Role.SCHOOL_ADMIN)
+  update(@Param('id') id: string, @Body() dto: UpdateGradeDto, @CurrentUser() user: any) {
+    return this.service.updateGrade(id, dto, user);
+  }
+
+  @Delete(':id')
+  @Roles(Role.SUPER_ADMIN, Role.SCHOOL_ADMIN)
+  delete(@Param('id') id: string, @CurrentUser() user: any) {
+    return this.service.deleteGrade(id, user);
+  }
+}

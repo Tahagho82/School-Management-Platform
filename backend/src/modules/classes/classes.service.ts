@@ -17,16 +17,80 @@ export class ClassesService {
 
   async create(dto: CreateClassDto, schoolId: string, currentUser?: any) {
     const targetSchoolId = dto.schoolId || schoolId;
+
+    let academicYearStr = dto.academicYear;
+    let gradeLevelStr = dto.gradeLevel;
+    let majorStr = dto.major;
+
+    if (dto.academicYearId) {
+      const year = await this.prisma.academicYear.findUnique({ where: { id: dto.academicYearId } });
+      if (!year) throw new NotFoundException('سال تحصیلی مورد نظر یافت نشد');
+      if (currentUser && currentUser.role !== Role.SUPER_ADMIN && year.schoolId !== targetSchoolId) {
+        throw new ForbiddenException('سال تحصیلی انتخاب شده متعلق به مدرسه شما نیست');
+      }
+      if (!academicYearStr) academicYearStr = year.code || year.title;
+    } else if (!academicYearStr) {
+      const currentYear = await this.prisma.academicYear.findFirst({
+        where: { schoolId: targetSchoolId, isCurrent: true },
+      });
+      academicYearStr = currentYear ? currentYear.code : '1403-1404';
+    }
+
+    if (dto.gradeId) {
+      const grade = await this.prisma.grade.findUnique({ where: { id: dto.gradeId } });
+      if (!grade) throw new NotFoundException('پایه تحصیلی مورد نظر یافت نشد');
+      if (currentUser && currentUser.role !== Role.SUPER_ADMIN && grade.schoolId !== targetSchoolId) {
+        throw new ForbiddenException('پایه تحصیلی انتخاب شده متعلق به مدرسه شما نیست');
+      }
+      if (!gradeLevelStr) gradeLevelStr = grade.name;
+    } else if (!gradeLevelStr) {
+      gradeLevelStr = 'دهم';
+    }
+
+    if (dto.majorId) {
+      const major = await this.prisma.major.findUnique({ where: { id: dto.majorId } });
+      if (!major) throw new NotFoundException('رشته تحصیلی مورد نظر یافت نشد');
+      if (currentUser && currentUser.role !== Role.SUPER_ADMIN && major.schoolId !== targetSchoolId) {
+        throw new ForbiddenException('رشته تحصیلی انتخاب شده متعلق به مدرسه شما نیست');
+      }
+      if (!majorStr) majorStr = major.name;
+    }
+
+    if (dto.termId) {
+      const term = await this.prisma.term.findUnique({ where: { id: dto.termId } });
+      if (!term) throw new NotFoundException('ترم تحصیلی مورد نظر یافت نشد');
+      if (currentUser && currentUser.role !== Role.SUPER_ADMIN && term.schoolId !== targetSchoolId) {
+        throw new ForbiddenException('ترم تحصیلی انتخاب شده متعلق به مدرسه شما نیست');
+      }
+    }
+
+    if (dto.teacherId) {
+      const teacher = await this.prisma.teacherProfile.findUnique({ where: { id: dto.teacherId } });
+      if (!teacher) throw new NotFoundException('پروفایل دبیر یافت نشد');
+      if (currentUser && currentUser.role !== Role.SUPER_ADMIN && teacher.schoolId && teacher.schoolId !== targetSchoolId) {
+        throw new ForbiddenException('دبیر انتخاب شده متعلق به مدرسه شما نیست');
+      }
+    }
+
     const created = await this.prisma.class.create({
       data: {
         name: dto.name,
-        gradeLevel: dto.gradeLevel,
-        academicYear: dto.academicYear,
+        gradeLevel: gradeLevelStr,
+        academicYear: academicYearStr,
+        major: majorStr,
         schoolId: targetSchoolId,
         teacherId: dto.teacherId,
+        academicYearId: dto.academicYearId,
+        termId: dto.termId,
+        gradeId: dto.gradeId,
+        majorId: dto.majorId,
       },
       include: {
         teacher: { include: { user: { select: SAFE_USER_SELECT } } },
+        academicYearRef: true,
+        gradeRef: true,
+        majorRef: true,
+        termRef: true,
         _count: { select: { enrollments: true } },
       },
     });
@@ -379,6 +443,45 @@ export class ClassesService {
       throw new ForbiddenException('شما اجازه ویرایش کلاس مدرسه دیگری را ندارید');
     }
 
+    let academicYearStr = dto.academicYear;
+    let gradeLevelStr = dto.gradeLevel;
+    let majorStr = dto.major;
+
+    if (dto.academicYearId) {
+      const year = await this.prisma.academicYear.findUnique({ where: { id: dto.academicYearId } });
+      if (!year) throw new NotFoundException('سال تحصیلی مورد نظر یافت نشد');
+      if (user && user.role !== Role.SUPER_ADMIN && year.schoolId !== classObj.schoolId) {
+        throw new ForbiddenException('سال تحصیلی انتخاب شده متعلق به مدرسه شما نیست');
+      }
+      if (!academicYearStr) academicYearStr = year.code || year.title;
+    }
+
+    if (dto.gradeId) {
+      const grade = await this.prisma.grade.findUnique({ where: { id: dto.gradeId } });
+      if (!grade) throw new NotFoundException('پایه تحصیلی مورد نظر یافت نشد');
+      if (user && user.role !== Role.SUPER_ADMIN && grade.schoolId !== classObj.schoolId) {
+        throw new ForbiddenException('پایه تحصیلی انتخاب شده متعلق به مدرسه شما نیست');
+      }
+      if (!gradeLevelStr) gradeLevelStr = grade.name;
+    }
+
+    if (dto.majorId) {
+      const major = await this.prisma.major.findUnique({ where: { id: dto.majorId } });
+      if (!major) throw new NotFoundException('رشته تحصیلی مورد نظر یافت نشد');
+      if (user && user.role !== Role.SUPER_ADMIN && major.schoolId !== classObj.schoolId) {
+        throw new ForbiddenException('رشته تحصیلی انتخاب شده متعلق به مدرسه شما نیست');
+      }
+      if (!majorStr) majorStr = major.name;
+    }
+
+    if (dto.termId) {
+      const term = await this.prisma.term.findUnique({ where: { id: dto.termId } });
+      if (!term) throw new NotFoundException('ترم تحصیلی مورد نظر یافت نشد');
+      if (user && user.role !== Role.SUPER_ADMIN && term.schoolId !== classObj.schoolId) {
+        throw new ForbiddenException('ترم تحصیلی انتخاب شده متعلق به مدرسه شما نیست');
+      }
+    }
+
     if (dto.teacherId) {
       const teacher = await this.prisma.teacherProfile.findUnique({
         where: { id: dto.teacherId },
@@ -395,14 +498,22 @@ export class ClassesService {
       where: { id },
       data: {
         name: dto.name,
-        gradeLevel: dto.gradeLevel,
-        academicYear: dto.academicYear,
-        major: dto.major,
+        gradeLevel: gradeLevelStr,
+        academicYear: academicYearStr,
+        major: majorStr,
         teacherId: dto.teacherId,
         status: dto.status,
+        academicYearId: dto.academicYearId,
+        termId: dto.termId,
+        gradeId: dto.gradeId,
+        majorId: dto.majorId,
       },
       include: {
         teacher: { include: { user: { select: SAFE_USER_SELECT } } },
+        academicYearRef: true,
+        gradeRef: true,
+        majorRef: true,
+        termRef: true,
         _count: { select: { enrollments: true, assignments: true } },
       },
     });

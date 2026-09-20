@@ -24,6 +24,7 @@ import { ParentsModule } from './modules/parents/parents.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SchedulingModule } from './modules/scheduling/scheduling.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
+import { AcademicYearsModule } from './modules/academic-years/academic-years.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { AttendanceModule } from './modules/attendance/attendance.module';
     UsersModule,
     SchoolsModule,
     ClassesModule,
+    AcademicYearsModule,
     TasksModule,
     StudyPlansModule,
     WorkReportsModule,
