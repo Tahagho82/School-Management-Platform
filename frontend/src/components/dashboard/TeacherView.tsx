@@ -11,6 +11,7 @@ import { DashboardSkeleton } from '../ui/Skeleton';
 import { EmptyState } from '../ui/EmptyState';
 import { StatusBadge } from '../ui/StatusBadge';
 import { Button } from '../ui/Button';
+import { PersianDatePicker } from '../ui/PersianDatePicker';
 import {
   Layers,
   GraduationCap,
@@ -720,12 +721,11 @@ export function TeacherView({
             />
           </div>
           <div>
-            <label className="block font-bold text-slate-700 mb-1">مهلت تحویل</label>
-            <input
-              type="date"
+            <PersianDatePicker
+              label="مهلت تحویل (شمسی)"
               value={newAssignment.dueDate}
-              onChange={(e) => setNewAssignment({ ...newAssignment, dueDate: e.target.value })}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
+              onChange={(val) => setNewAssignment({ ...newAssignment, dueDate: val })}
+              placeholder="انتخاب مهلت تحویل..."
             />
           </div>
           <button type="submit" className="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-sm transition">
@@ -820,12 +820,11 @@ export function TeacherView({
             />
           </div>
           <div>
-            <label className="block font-bold text-slate-700 mb-1">مهلت تحویل</label>
-            <input
-              type="date"
+            <PersianDatePicker
+              label="مهلت تحویل (شمسی)"
               value={editAssignment.dueDate}
-              onChange={(e) => setEditAssignment({ ...editAssignment, dueDate: e.target.value })}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500"
+              onChange={(val) => setEditAssignment({ ...editAssignment, dueDate: val })}
+              placeholder="انتخاب مهلت تحویل..."
             />
           </div>
           <button type="submit" className="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-sm transition">

@@ -12,6 +12,7 @@ import { EmptyState } from '../ui/EmptyState';
 import { StatusBadge } from '../ui/StatusBadge';
 import { Button } from '../ui/Button';
 import { Pagination, FilterBar, FilterChip, DetailDrawer, DetailItem } from '../ui';
+import { PersianDatePicker } from '../ui/PersianDatePicker';
 import {
   Users,
   GraduationCap,
@@ -2427,12 +2428,11 @@ export function SchoolAdminView({
               </select>
             </div>
             <div>
-              <label className="block font-bold text-slate-700 mb-1">مهلت انجام</label>
-              <input
-                type="date"
+              <PersianDatePicker
+                label="مهلت انجام (شمسی)"
                 value={newTask.dueDate}
-                onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
+                onChange={(val) => setNewTask({ ...newTask, dueDate: val })}
+                placeholder="انتخاب مهلت انجام..."
               />
             </div>
           </div>

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
 import { translateDayOfWeek } from '../../lib/utils';
+import { PersianDatePicker } from '../ui/PersianDatePicker';
 import {
   CalendarDays,
   Clock,
@@ -600,32 +601,21 @@ export function TimetableManagementView({ initialClassId }: TimetableManagementP
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">از تاریخ:</label>
-                  <input
-                    type="date"
-                    value={generateData.startDate}
-                    onChange={(e) =>
-                      setGenerateData({ ...generateData, startDate: e.target.value })
-                    }
-                    required
-                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-center font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">تا تاریخ:</label>
-                  <input
-                    type="date"
-                    value={generateData.endDate}
-                    onChange={(e) =>
-                      setGenerateData({ ...generateData, endDate: e.target.value })
-                    }
-                    required
-                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-center font-mono"
-                  />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <PersianDatePicker
+                  label="از تاریخ (شمسی):"
+                  value={generateData.startDate}
+                  onChange={(val) => setGenerateData({ ...generateData, startDate: val })}
+                  required
+                  placeholder="مثال: ۱۴۰۵/۰۷/۰۱"
+                />
+                <PersianDatePicker
+                  label="تا تاریخ (شمسی):"
+                  value={generateData.endDate}
+                  onChange={(val) => setGenerateData({ ...generateData, endDate: val })}
+                  required
+                  placeholder="مثال: ۱۴۰۵/۱۰/۳۰"
+                />
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">

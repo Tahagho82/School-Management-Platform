@@ -31,7 +31,8 @@ import {
   Edit2,
   Ban,
 } from 'lucide-react';
-import { formatDate } from '../../lib/utils';
+import { formatDate, formatDateTime } from '../../lib/utils';
+import { PersianDatePicker } from '../ui/PersianDatePicker';
 import { FilterBar, FilterChip } from '../ui/FilterBar';
 import { Pagination } from '../ui/Pagination';
 import { DetailDrawer, DetailItem } from '../ui/DetailDrawer';
@@ -904,8 +905,8 @@ export function ExamManagementView({ userRole }: ExamManagementViewProps) {
                       <span>سوالات: <strong className="text-slate-700">{exam._count?.examQuestions || 0} عدد</strong></span>
                     </div>
                     <div className="text-[11px] text-slate-400 flex items-center gap-3">
-                      <span>شروع: {formatDate(exam.startAt)}</span>
-                      <span>پایان: {formatDate(exam.endAt)}</span>
+                      <span>شروع: {formatDateTime(exam.startAt)}</span>
+                      <span>پایان: {formatDateTime(exam.endAt)}</span>
                     </div>
                   </div>
 
@@ -1107,27 +1108,23 @@ export function ExamManagementView({ userRole }: ExamManagementViewProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">تاریخ و ساعت شروع</label>
-              <input
-                type="datetime-local"
-                required
-                value={newExam.startAt}
-                onChange={(e) => setNewExam({ ...newExam, startAt: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">تاریخ و ساعت پایان</label>
-              <input
-                type="datetime-local"
-                required
-                value={newExam.endAt}
-                onChange={(e) => setNewExam({ ...newExam, endAt: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
-              />
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <PersianDatePicker
+              label="تاریخ و ساعت شروع (شمسی)"
+              required
+              includeTime
+              value={newExam.startAt}
+              onChange={(val) => setNewExam({ ...newExam, startAt: val })}
+              placeholder="انتخاب تاریخ و ساعت..."
+            />
+            <PersianDatePicker
+              label="تاریخ و ساعت پایان (شمسی)"
+              required
+              includeTime
+              value={newExam.endAt}
+              onChange={(val) => setNewExam({ ...newExam, endAt: val })}
+              placeholder="انتخاب تاریخ و ساعت..."
+            />
           </div>
 
           <div className="space-y-2 pt-2 border-t border-slate-100">
@@ -2077,26 +2074,24 @@ export function ExamManagementView({ userRole }: ExamManagementViewProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">زمان شروع</label>
-              <input
-                type="datetime-local"
-                disabled={editExam.status === 'ACTIVE'}
-                value={editExam.startAt}
-                onChange={(e) => setEditExam({ ...editExam, startAt: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-left disabled:opacity-60"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">زمان پایان</label>
-              <input
-                type="datetime-local"
-                value={editExam.endAt}
-                onChange={(e) => setEditExam({ ...editExam, endAt: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-left"
-              />
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <PersianDatePicker
+              label="زمان شروع (شمسی)"
+              required
+              includeTime
+              disabled={editExam.status === 'ACTIVE'}
+              value={editExam.startAt}
+              onChange={(val) => setEditExam({ ...editExam, startAt: val })}
+              placeholder="انتخاب زمان شروع..."
+            />
+            <PersianDatePicker
+              label="زمان پایان (شمسی)"
+              required
+              includeTime
+              value={editExam.endAt}
+              onChange={(val) => setEditExam({ ...editExam, endAt: val })}
+              placeholder="انتخاب زمان پایان..."
+            />
           </div>
 
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">

@@ -9,6 +9,8 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useToast } from '../ui/Toast';
 import { EmptyState } from '../ui/EmptyState';
 import { StatusBadge } from '../ui/StatusBadge';
+import { PersianDatePicker } from '../ui/PersianDatePicker';
+import { formatDate } from '../../lib/utils';
 import {
   CalendarDays,
   Plus,
@@ -24,7 +26,6 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import { formatDate } from '../../lib/utils';
 
 export function AcademicOperationsView() {
   const [subTab, setSubTab] = useState<'years' | 'grades' | 'majors'>('years');
@@ -452,7 +453,14 @@ export function AcademicOperationsView() {
                                       year.isCurrent ? 'text-emerald-600' : 'text-gray-400'
                                     }`}
                                   />
-                                  <span>{year.title}</span>
+                                  <div>
+                                    <span className="font-bold text-gray-800">{year.title}</span>
+                                    {year.startDate && (
+                                      <p className="text-[11px] text-gray-500">
+                                        {formatDate(year.startDate)} تا {formatDate(year.endDate)}
+                                      </p>
+                                    )}
+                                  </div>
                                 </div>
                               </td>
                               <td className="py-3 px-4 font-mono text-gray-600">{year.code}</td>
@@ -595,7 +603,14 @@ export function AcademicOperationsView() {
                               </span>
                             )}
                           </div>
-                          <span className="text-[11px] font-mono text-gray-500">{term.code}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-mono text-gray-500">{term.code}</span>
+                            {term.startDate && (
+                              <span className="text-[11px] text-gray-500">
+                                ({formatDate(term.startDate)} تا {formatDate(term.endDate)})
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <div className="flex items-center gap-1">
                           <button
@@ -865,24 +880,18 @@ export function AcademicOperationsView() {
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">تاریخ شروع</label>
-              <input
-                type="date"
-                value={yearForm.startDate}
-                onChange={(e) => setYearForm({ ...yearForm, startDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">تاریخ پایان</label>
-              <input
-                type="date"
-                value={yearForm.endDate}
-                onChange={(e) => setYearForm({ ...yearForm, endDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
-              />
-            </div>
+            <PersianDatePicker
+              label="تاریخ شروع سال تحصیلی (شمسی)"
+              value={yearForm.startDate}
+              onChange={(val) => setYearForm({ ...yearForm, startDate: val })}
+              placeholder="مثال: ۱۴۰۵/۰۷/۰۱"
+            />
+            <PersianDatePicker
+              label="تاریخ پایان سال تحصیلی (شمسی)"
+              value={yearForm.endDate}
+              onChange={(val) => setYearForm({ ...yearForm, endDate: val })}
+              placeholder="مثال: ۱۴۰۶/۰۳/۳۱"
+            />
           </div>
           <div className="pt-2 flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setIsYearModalOpen(false)}>
@@ -935,6 +944,20 @@ export function AcademicOperationsView() {
                 <option value="CLOSED">بسته شده</option>
               </select>
             </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <PersianDatePicker
+              label="تاریخ شروع نیم‌سال (شمسی)"
+              value={termForm.startDate}
+              onChange={(val) => setTermForm({ ...termForm, startDate: val })}
+              placeholder="مثال: ۱۴۰۵/۰۷/۰۱"
+            />
+            <PersianDatePicker
+              label="تاریخ پایان نیم‌سال (شمسی)"
+              value={termForm.endDate}
+              onChange={(val) => setTermForm({ ...termForm, endDate: val })}
+              placeholder="مثال: ۱۴۰۵/۱۱/۳۰"
+            />
           </div>
           <div className="flex items-center gap-2 pt-1">
             <input

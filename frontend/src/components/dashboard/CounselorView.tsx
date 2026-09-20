@@ -11,6 +11,7 @@ import { DashboardSkeleton } from '../ui/Skeleton';
 import { EmptyState } from '../ui/EmptyState';
 import { StatusBadge } from '../ui/StatusBadge';
 import { Button } from '../ui/Button';
+import { PersianDatePicker } from '../ui/PersianDatePicker';
 import {
   GraduationCap,
   CalendarCheck,
@@ -1069,27 +1070,21 @@ export function CounselorView({ activeTab }: { activeTab: string }) {
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">تاریخ شروع</label>
-              <input
-                type="date"
-                required
-                value={newPlan.startDate}
-                onChange={(e) => setNewPlan({ ...newPlan, startDate: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">تاریخ پایان</label>
-              <input
-                type="date"
-                required
-                value={newPlan.endDate}
-                onChange={(e) => setNewPlan({ ...newPlan, endDate: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
-              />
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <PersianDatePicker
+              label="تاریخ شروع (شمسی)"
+              required
+              value={newPlan.startDate}
+              onChange={(val) => setNewPlan({ ...newPlan, startDate: val })}
+              placeholder="مثال: ۱۴۰۵/۰۷/۰۱"
+            />
+            <PersianDatePicker
+              label="تاریخ پایان (شمسی)"
+              required
+              value={newPlan.endDate}
+              onChange={(val) => setNewPlan({ ...newPlan, endDate: val })}
+              placeholder="مثال: ۱۴۰۵/۰۷/۱۵"
+            />
           </div>
           <div>
             <label className="block font-bold text-slate-700 mb-1">یادداشت مشاور</label>
@@ -1294,27 +1289,21 @@ export function CounselorView({ activeTab }: { activeTab: string }) {
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">تاریخ شروع</label>
-              <input
-                type="date"
-                required
-                value={editPlan.startDate}
-                onChange={(e) => setEditPlan({ ...editPlan, startDate: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">تاریخ پایان</label>
-              <input
-                type="date"
-                required
-                value={editPlan.endDate}
-                onChange={(e) => setEditPlan({ ...editPlan, endDate: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
-              />
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <PersianDatePicker
+              label="تاریخ شروع (شمسی)"
+              required
+              value={editPlan.startDate}
+              onChange={(val) => setEditPlan({ ...editPlan, startDate: val })}
+              placeholder="مثال: ۱۴۰۵/۰۷/۰۱"
+            />
+            <PersianDatePicker
+              label="تاریخ پایان (شمسی)"
+              required
+              value={editPlan.endDate}
+              onChange={(val) => setEditPlan({ ...editPlan, endDate: val })}
+              placeholder="مثال: ۱۴۰۵/۰۷/۱۵"
+            />
           </div>
           <div>
             <label className="block font-bold text-slate-700 mb-1">یادداشت و توصیه‌های مشاور</label>

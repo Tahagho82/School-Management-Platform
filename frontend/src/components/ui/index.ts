@@ -16,3 +16,4 @@ export * from './MathRenderer';
 export * from './Pagination';
 export * from './FilterBar';
 export * from './DetailDrawer';
+export * from './PersianDatePicker';

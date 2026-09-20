@@ -22,7 +22,15 @@ import {
   RefreshCw,
   AlertCircle,
 } from 'lucide-react';
-import { formatDate } from '../../lib/utils';
+import {
+  formatDate,
+  formatDateTime,
+  PERSIAN_MONTH_NAMES,
+  gregorianToJalali,
+  jalaliToGregorian,
+  getJalaliMonthDays,
+  toPersianDigits,
+} from '../../lib/utils';
 
 interface CalendarEvent {
   id: string;
@@ -62,7 +70,11 @@ function formatLocalDate(d: Date): string {
 }
 
 export function CalendarView() {
-  const [currentDate, setCurrentDate] = useState<Date>(new Date());
+  const [currentJalali, setCurrentJalali] = useState(() => {
+    const now = new Date();
+    const [jy, jm] = gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    return { year: jy, month: jm };
+  });
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedType, setSelectedType] = useState<string>('ALL');
@@ -70,36 +82,26 @@ export function CalendarView() {
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Calculate start & end of current month query window
+  // Calculate start & end of current Persian month query window
   const { startDateStr, endDateStr, monthLabel } = useMemo(() => {
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
+    const daysInMonth = getJalaliMonthDays(currentJalali.year, currentJalali.month);
+    const [startGy, startGm, startGd] = jalaliToGregorian(currentJalali.year, currentJalali.month, 1);
+    const [endGy, endGm, endGd] = jalaliToGregorian(currentJalali.year, currentJalali.month, daysInMonth);
 
-    // First day of current month
-    const firstDay = new Date(year, month, 1);
-    // Last day of current month
-    const lastDay = new Date(year, month + 1, 0);
-
-    // Expand to cover surrounding days to ensure query covers full calendar grid
-    const queryStart = new Date(firstDay);
+    const queryStart = new Date(startGy, startGm - 1, startGd);
     queryStart.setDate(queryStart.getDate() - 10);
 
-    const queryEnd = new Date(lastDay);
+    const queryEnd = new Date(endGy, endGm - 1, endGd);
     queryEnd.setDate(queryEnd.getDate() + 10);
 
-    let label = '';
-    try {
-      label = new Intl.DateTimeFormat('fa-IR', { month: 'long', year: 'numeric' }).format(currentDate);
-    } catch {
-      label = `${year}/${month + 1}`;
-    }
+    const label = `${PERSIAN_MONTH_NAMES[currentJalali.month - 1]} ${toPersianDigits(currentJalali.year)}`;
 
     return {
       startDateStr: formatLocalDate(queryStart),
       endDateStr: formatLocalDate(queryEnd),
       monthLabel: label,
     };
-  }, [currentDate]);
+  }, [currentJalali]);
 
   // Fetch calendar events
   const fetchEvents = async () => {
@@ -162,76 +164,83 @@ export function CalendarView() {
 
   // Month navigation
   const handlePrevMonth = () => {
-    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
+    setCurrentJalali((prev) =>
+      prev.month === 1 ? { year: prev.year - 1, month: 12 } : { ...prev, month: prev.month - 1 }
+    );
   };
 
   const handleNextMonth = () => {
-    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+    setCurrentJalali((prev) =>
+      prev.month === 12 ? { year: prev.year + 1, month: 1 } : { ...prev, month: prev.month + 1 }
+    );
   };
 
   const handleToday = () => {
-    setCurrentDate(new Date());
+    const now = new Date();
+    const [jy, jm] = gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    setCurrentJalali({ year: jy, month: jm });
   };
 
-  // Build calendar grid cells for current month
+  // Build authentic Persian calendar grid cells for current month
   const calendarCells = useMemo(() => {
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
+    const { year, month } = currentJalali;
+    const daysInMonth = getJalaliMonthDays(year, month);
 
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-
-    // Standard JS Sunday is 0, Saturday is 6.
-    // Shift: Sat -> 0, Sun -> 1, Mon -> 2, Tue -> 3, Wed -> 4, Thu -> 5, Fri -> 6
-    const jsDayToPersian = (jsDay: number) => (jsDay === 6 ? 0 : jsDay + 1);
-
-    const firstDayIndex = jsDayToPersian(firstDay.getDay());
-    const totalDays = lastDay.getDate();
+    // First day of current Jalali month in Gregorian
+    const [firstGy, firstGm, firstGd] = jalaliToGregorian(year, month, 1);
+    const firstGDate = new Date(firstGy, firstGm - 1, firstGd);
+    // Saturday = 0, Friday = 6
+    const firstDayIndex = (firstGDate.getDay() + 1) % 7;
 
     const cells: { date: Date; isCurrentMonth: boolean; dateStr: string; persianDayNumber: string }[] = [];
 
     // Previous month filler days
+    const prevMonth = month === 1 ? 12 : month - 1;
+    const prevYear = month === 1 ? year - 1 : year;
+    const prevMonthDays = getJalaliMonthDays(prevYear, prevMonth);
+
     for (let i = firstDayIndex - 1; i >= 0; i--) {
-      const d = new Date(year, month, -i);
+      const pDay = prevMonthDays - i;
+      const [pGy, pGm, pGd] = jalaliToGregorian(prevYear, prevMonth, pDay);
+      const d = new Date(pGy, pGm - 1, pGd);
       cells.push({
         date: d,
         isCurrentMonth: false,
         dateStr: formatLocalDate(d),
-        persianDayNumber: String(d.getDate()),
+        persianDayNumber: toPersianDigits(pDay),
       });
     }
 
     // Current month days
-    for (let day = 1; day <= totalDays; day++) {
-      const d = new Date(year, month, day);
-      let pDay = String(day);
-      try {
-        pDay = new Intl.DateTimeFormat('fa-IR', { day: 'numeric' }).format(d);
-      } catch {
-        // fallback
-      }
+    for (let day = 1; day <= daysInMonth; day++) {
+      const [gy, gm, gd] = jalaliToGregorian(year, month, day);
+      const d = new Date(gy, gm - 1, gd);
       cells.push({
         date: d,
         isCurrentMonth: true,
         dateStr: formatLocalDate(d),
-        persianDayNumber: pDay,
+        persianDayNumber: toPersianDigits(day),
       });
     }
 
     // Next month filler days to complete grid rows
     const remaining = (7 - (cells.length % 7)) % 7;
-    for (let i = 1; i <= remaining; i++) {
-      const d = new Date(year, month + 1, i);
+    const nextMonth = month === 12 ? 1 : month + 1;
+    const nextYear = month === 12 ? year + 1 : year;
+
+    for (let day = 1; day <= remaining; day++) {
+      const [nGy, nGm, nGd] = jalaliToGregorian(nextYear, nextMonth, day);
+      const d = new Date(nGy, nGm - 1, nGd);
       cells.push({
         date: d,
         isCurrentMonth: false,
         dateStr: formatLocalDate(d),
-        persianDayNumber: String(d.getDate()),
+        persianDayNumber: toPersianDigits(day),
       });
     }
 
     return cells;
-  }, [currentDate]);
+  }, [currentJalali]);
 
   // Group events by date string "YYYY-MM-DD"
   const eventsByDate = useMemo(() => {

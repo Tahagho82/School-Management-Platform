@@ -22,6 +22,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { formatDate, translateAttendanceStatus } from '../../lib/utils';
+import { PersianDatePicker } from '../ui/PersianDatePicker';
 
 export function AttendanceManagementView() {
   const { role, user } = useAuth();
@@ -282,15 +283,11 @@ export function AttendanceManagementView() {
 
           {/* Date Picker */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-slate-400" />
-              تاریخ جلسه:
-            </label>
-            <input
-              type="date"
+            <PersianDatePicker
+              label="تاریخ جلسه (شمسی)"
               value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-brand-500 transition font-mono"
+              onChange={(val) => setSelectedDate(val)}
+              placeholder="انتخاب تاریخ جلسه..."
             />
           </div>
 
