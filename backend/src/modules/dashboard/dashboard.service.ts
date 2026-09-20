@@ -219,9 +219,14 @@ export class DashboardService {
   }
 
   async getStudentProgress(studentProfileId: string, currentUser?: any) {
+    let resolvedId = studentProfileId;
+    if (studentProfileId === 'me' && currentUser) {
+      resolvedId = currentUser.studentProfile?.id || currentUser.id;
+    }
+
     const student = await this.prisma.studentProfile.findFirst({
       where: {
-        OR: [{ id: studentProfileId }, { userId: studentProfileId }],
+        OR: [{ id: resolvedId }, { userId: resolvedId }],
       },
       include: {
         user: { select: SAFE_USER_SELECT },
@@ -310,7 +315,7 @@ export class DashboardService {
     const totalStudyMinutes = workReports.reduce((sum, r) => sum + (r.durationMinutes || 0), 0);
     const totalStudyHours = +(totalStudyMinutes / 60).toFixed(1);
 
-    const allClassAssignments = enrolledClasses.flatMap((e) => e.class.assignments);
+    const allClassAssignments = enrolledClasses.flatMap((e) => e.class?.assignments || []);
     const totalAssignments = allClassAssignments.length;
     const submittedCount = submissions.length;
     const lateSubmissionsCount = submissions.filter((s) => s.status === 'LATE').length;

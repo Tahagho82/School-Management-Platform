@@ -8,6 +8,28 @@ import { Role } from '@prisma/client';
 export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
 
+  // 0. Student Me Analytics
+  @Get('students/me')
+  @Roles(Role.STUDENT)
+  getMyStudentAnalytics(@CurrentUser() currentUser: any) {
+    return this.analyticsService.getStudentAnalytics('me', currentUser);
+  }
+
+  @Get('students/me/courses')
+  @Roles(Role.STUDENT)
+  getMyStudentCourseAnalytics(@CurrentUser() currentUser: any) {
+    return this.analyticsService.getStudentCourseAnalytics('me', currentUser);
+  }
+
+  @Get('students/me/trends')
+  @Roles(Role.STUDENT)
+  getMyStudentTrends(
+    @Query('days') days: string,
+    @CurrentUser() currentUser: any,
+  ) {
+    return this.analyticsService.getStudentTrends('me', Number(days) || 30, currentUser);
+  }
+
   // 1. Student Overall Analytics
   @Get('students/:id')
   @Roles(

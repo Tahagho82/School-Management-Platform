@@ -1678,8 +1678,8 @@ export class ExamsService {
       exam: {
         id: exam.id,
         title: exam.title,
-        course: exam.course.name,
-        class: exam.class.name,
+        course: exam.course?.name || '—',
+        class: exam.class?.name || '—',
         totalScore: exam.totalScore,
         passingScore: exam.passingScore,
         isPublished: exam.isPublished,
@@ -1744,7 +1744,8 @@ export class ExamsService {
 
     return {
       examTitle: exam.title,
-      courseName: exam.course.name,
+      courseName: exam.course?.name || '—',
+      className: exam.class?.name || '—',
       totalScore: result.totalScore,
       maxScore: result.maxScore,
       percentage: result.percentage,

@@ -24,12 +24,17 @@ export class StudentsService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Resolves StudentProfile by either StudentProfile.id or User.id
+   * Resolves StudentProfile by either StudentProfile.id or User.id or 'me'
    */
-  async findStudentProfileWithUser(studentIdentifier: string) {
+  async findStudentProfileWithUser(studentIdentifier: string, currentUser?: any) {
+    let identifier = studentIdentifier;
+    if (identifier === 'me' && currentUser) {
+      identifier = currentUser.studentProfile?.id || currentUser.id;
+    }
+
     const student = await this.prisma.studentProfile.findFirst({
       where: {
-        OR: [{ id: studentIdentifier }, { userId: studentIdentifier }],
+        OR: [{ id: identifier }, { userId: identifier }],
       },
       include: {
         user: { select: SAFE_USER_SELECT },
@@ -143,11 +148,11 @@ export class StudentsService {
    * Comprehensive Student 360 Profile & Academic Core
    */
   async getStudent360Profile(studentIdentifier: string, currentUser: any) {
-    const student = await this.findStudentProfileWithUser(studentIdentifier);
+    const student = await this.findStudentProfileWithUser(studentIdentifier, currentUser);
     await this.validateStudentAccess(student, currentUser);
 
     const now = new Date();
-    const studentSchoolId = student.schoolId || student.user.schoolId;
+    const studentSchoolId = student.schoolId || student.user?.schoolId;
 
     // 1. Fetch School & Academic Classes in parallel
     const [school, enrollments] = await Promise.all([
@@ -176,9 +181,9 @@ export class StudentsService {
       }),
     ]);
 
-    const enrolledClassIds = enrollments.map((e) => e.classId);
+    const enrolledClassIds = enrollments.map((e) => e.classId).filter(Boolean);
     const activeEnrollment =
-      enrollments.find((e) => e.class.status === 'ACTIVE') || enrollments[0] || null;
+      enrollments.find((e) => e.class?.status === 'ACTIVE') || enrollments[0] || null;
 
     // Extract unique courses & teachers for this student
     const coursesMap = new Map<string, any>();
@@ -186,18 +191,20 @@ export class StudentsService {
 
     for (const en of enrollments) {
       const cls = en.class;
-      if (cls.teacher) {
+      if (!cls) continue;
+
+      if (cls.teacher && cls.teacher.user) {
         teachersMap.set(cls.teacher.id, {
           id: cls.teacher.id,
           userId: cls.teacher.userId,
-          name: `${cls.teacher.user.firstName} ${cls.teacher.user.lastName}`,
+          name: `${cls.teacher.user.firstName || ''} ${cls.teacher.user.lastName || ''}`.trim(),
           specialization: cls.teacher.specialization || 'دبیر اصلی',
           className: cls.name,
           courseName: 'مدیریت کلاس',
         });
       }
 
-      for (const ct of cls.classTeachers) {
+      for (const ct of cls.classTeachers || []) {
         if (ct.course) {
           coursesMap.set(ct.course.id, {
             id: ct.course.id,
@@ -205,17 +212,17 @@ export class StudentsService {
             code: ct.course.code,
             className: cls.name,
             classId: cls.id,
-            teacherName: ct.teacher
-              ? `${ct.teacher.user.firstName} ${ct.teacher.user.lastName}`
+            teacherName: ct.teacher?.user
+              ? `${ct.teacher.user.firstName || ''} ${ct.teacher.user.lastName || ''}`.trim()
               : 'نامشخص',
           });
         }
 
-        if (ct.teacher) {
+        if (ct.teacher && ct.teacher.user) {
           teachersMap.set(ct.teacher.id, {
             id: ct.teacher.id,
             userId: ct.teacher.userId,
-            name: `${ct.teacher.user.firstName} ${ct.teacher.user.lastName}`,
+            name: `${ct.teacher.user.firstName || ''} ${ct.teacher.user.lastName || ''}`.trim(),
             specialization: ct.teacher.specialization || ct.course?.name || 'دبیر درس',
             className: cls.name,
             courseName: ct.course?.name || '—',
@@ -680,11 +687,11 @@ export class StudentsService {
           status: r.status,
           note: r.note,
           markedAt: r.markedAt,
-          sessionDate: r.session.sessionDate,
-          startTime: r.session.startTime,
-          endTime: r.session.endTime,
-          courseName: r.session.course?.name || '—',
-          className: r.session.class?.name || '—',
+          sessionDate: r.session?.sessionDate,
+          startTime: r.session?.startTime,
+          endTime: r.session?.endTime,
+          courseName: r.session?.course?.name || '—',
+          className: r.session?.class?.name || '—',
         })),
       },
     };

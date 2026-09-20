@@ -24,10 +24,15 @@ export class AnalyticsService {
   // -------------------------------------------------------------
   // HELPER: Resolve Student Profile with User Details
   // -------------------------------------------------------------
-  async findStudentProfileWithUser(studentIdentifier: string) {
+  async findStudentProfileWithUser(studentIdentifier: string, currentUser?: any) {
+    let identifier = studentIdentifier;
+    if (identifier === 'me' && currentUser) {
+      identifier = currentUser.studentProfile?.id || currentUser.id;
+    }
+
     const student = await this.prisma.studentProfile.findFirst({
       where: {
-        OR: [{ id: studentIdentifier }, { userId: studentIdentifier }],
+        OR: [{ id: identifier }, { userId: identifier }],
       },
       include: {
         user: { select: SAFE_USER_SELECT },
@@ -139,7 +144,7 @@ export class AnalyticsService {
   // 1. STUDENT PERFORMANCE ENGINE (Overall Analytics)
   // -------------------------------------------------------------
   async getStudentAnalytics(studentIdentifier: string, currentUser: any) {
-    const student = await this.findStudentProfileWithUser(studentIdentifier);
+    const student = await this.findStudentProfileWithUser(studentIdentifier, currentUser);
     await this.validateStudentScope(student, currentUser);
 
     const [enrollments, attempts, submissions, studyPlans, workReports] = await Promise.all([
@@ -374,7 +379,7 @@ export class AnalyticsService {
   // 2. COURSE PERFORMANCE BREAKDOWN FOR A STUDENT
   // -------------------------------------------------------------
   async getStudentCourseAnalytics(studentIdentifier: string, currentUser: any) {
-    const student = await this.findStudentProfileWithUser(studentIdentifier);
+    const student = await this.findStudentProfileWithUser(studentIdentifier, currentUser);
     await this.validateStudentScope(student, currentUser);
 
     const [enrollments, attempts, submissions, studyPlans, workReports] = await Promise.all([
@@ -423,36 +428,36 @@ export class AnalyticsService {
     const courseMap = new Map<string, { id: string; name: string; code: string }>();
 
     enrollments.forEach((e) => {
-      e.class.classTeachers.forEach((ct) => {
+      e.class?.classTeachers?.forEach((ct) => {
         if (ct.course) courseMap.set(ct.course.id, { id: ct.course.id, name: ct.course.name, code: ct.course.code });
       });
     });
     attempts.forEach((a) => {
-      if (a.exam.course) courseMap.set(a.exam.course.id, { id: a.exam.course.id, name: a.exam.course.name, code: a.exam.course.code });
+      if (a.exam?.course) courseMap.set(a.exam.course.id, { id: a.exam.course.id, name: a.exam.course.name, code: a.exam.course.code });
     });
     submissions.forEach((s) => {
-      if (s.assignment.course) courseMap.set(s.assignment.course.id, { id: s.assignment.course.id, name: s.assignment.course.name, code: s.assignment.course.code });
+      if (s.assignment?.course) courseMap.set(s.assignment.course.id, { id: s.assignment.course.id, name: s.assignment.course.name, code: s.assignment.course.code });
     });
     studyPlans.forEach((p) => {
-      p.items.forEach((i) => {
+      p.items?.forEach((i) => {
         if (i.course) courseMap.set(i.course.id, { id: i.course.id, name: i.course.name, code: i.course.code });
       });
     });
 
     const courses = Array.from(courseMap.values()).map((course) => {
       // Exams for this course
-      const courseAttempts = attempts.filter((a) => a.exam.courseId === course.id && a.score !== null);
+      const courseAttempts = attempts.filter((a) => a.exam?.courseId === course.id && a.score !== null);
       let examAverage: number | null = null;
       let examPassRate: number | null = null;
       if (courseAttempts.length > 0) {
         const avgScore = courseAttempts.reduce((s, a) => s + (a.score || 0), 0) / courseAttempts.length;
         examAverage = +avgScore.toFixed(2);
-        const passCount = courseAttempts.filter((a) => (a.score || 0) >= (a.exam.passingScore || 10)).length;
+        const passCount = courseAttempts.filter((a) => (a.score || 0) >= (a.exam?.passingScore || 10)).length;
         examPassRate = +((passCount / courseAttempts.length) * 100).toFixed(1);
       }
 
       // Assignments for this course
-      const courseSubs = submissions.filter((s) => s.assignment.courseId === course.id);
+      const courseSubs = submissions.filter((s) => s.assignment?.courseId === course.id);
       const scoredSubs = courseSubs.filter((s) => s.score !== null && s.score !== undefined);
       const assignmentAverage =
         scoredSubs.length > 0
@@ -498,7 +503,7 @@ export class AnalyticsService {
   // 3. STUDENT PERFORMANCE TRENDS (7d, 30d, 90d)
   // -------------------------------------------------------------
   async getStudentTrends(studentIdentifier: string, days: number = 30, currentUser: any) {
-    const student = await this.findStudentProfileWithUser(studentIdentifier);
+    const student = await this.findStudentProfileWithUser(studentIdentifier, currentUser);
     await this.validateStudentScope(student, currentUser);
 
     const safeDays = [7, 30, 90].includes(Number(days)) ? Number(days) : 30;

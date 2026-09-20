@@ -279,16 +279,16 @@ export class ParentsService {
         major: student.major,
         studentNumber: student.studentNumber,
         counselor: student.counselor ? {
-          name: `${student.counselor.user.firstName} ${student.counselor.user.lastName}`,
-          phone: student.counselor.user.phone,
+          name: student.counselor.user ? `${student.counselor.user.firstName || ''} ${student.counselor.user.lastName || ''}`.trim() : '—',
+          phone: student.counselor.user?.phone || null,
         } : null,
       },
       class: enrollment?.class ? {
         id: enrollment.class.id,
         name: enrollment.class.name,
         gradeLevel: enrollment.class.gradeLevel,
-        mainTeacher: enrollment.class.teacher ? `${enrollment.class.teacher.user.firstName} ${enrollment.class.teacher.user.lastName}` : null,
-        coursesCount: enrollment.class.classTeachers.length,
+        mainTeacher: enrollment.class.teacher?.user ? `${enrollment.class.teacher.user.firstName || ''} ${enrollment.class.teacher.user.lastName || ''}`.trim() : null,
+        coursesCount: enrollment.class.classTeachers?.length || 0,
       } : null,
       kpis: {
         pendingAssignments,
