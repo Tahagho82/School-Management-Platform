@@ -14,6 +14,7 @@ import {
   AuditAction,
   AuditResource,
   TaskStatus,
+  ExamStatus,
 } from '@prisma/client';
 import { SAFE_USER_SELECT } from '../../common/utils/user-select.util';
 import { CreateScheduleDto } from './dto/create-schedule.dto';
@@ -194,6 +195,16 @@ export class SchedulingService {
         select: { classId: true },
       });
       where.classId = { in: enrollments.map((e) => e.classId) };
+    } else if (user.role === Role.COUNSELOR) {
+      const counselorStudents = await this.prisma.studentProfile.findMany({
+        where: { counselorId: user.counselorProfile?.id },
+        select: { enrollments: { select: { classId: true } } },
+      });
+      const classIds = new Set<string>();
+      counselorStudents.forEach((cs) => {
+        cs.enrollments.forEach((e) => classIds.add(e.classId));
+      });
+      where.classId = { in: Array.from(classIds) };
     } else if (user.role === Role.PARENT) {
       const parentStudents = await this.prisma.parentStudent.findMany({
         where: { parentId: user.parentProfile?.id },
@@ -212,10 +223,23 @@ export class SchedulingService {
       where.classId = { in: Array.from(classIds) };
     }
 
-    // Filters
-    if (query.classId) where.classId = query.classId;
+    // Safe Filters: only narrow down allowed scope, never widen or escape role boundaries
+    if (query.classId) {
+      if (user.role === Role.STUDENT || user.role === Role.PARENT || user.role === Role.COUNSELOR) {
+        const allowedClassIds: string[] = where.classId?.in || [];
+        where.classId = allowedClassIds.includes(query.classId) ? query.classId : '__NONE__';
+      } else {
+        where.classId = query.classId;
+      }
+    }
+    if (query.teacherId) {
+      if (user.role === Role.TEACHER) {
+        where.teacherId = user.teacherProfile?.id || '__NONE__';
+      } else {
+        where.teacherId = query.teacherId;
+      }
+    }
     if (query.courseId) where.courseId = query.courseId;
-    if (query.teacherId) where.teacherId = query.teacherId;
     if (query.dayOfWeek) where.dayOfWeek = query.dayOfWeek;
     if (query.academicYear) where.academicYear = query.academicYear;
     if (query.isActive !== undefined) where.isActive = query.isActive === 'true' || query.isActive === true;
@@ -539,6 +563,16 @@ export class SchedulingService {
         select: { classId: true },
       });
       where.classId = { in: enrollments.map((e) => e.classId) };
+    } else if (user.role === Role.COUNSELOR) {
+      const counselorStudents = await this.prisma.studentProfile.findMany({
+        where: { counselorId: user.counselorProfile?.id },
+        select: { enrollments: { select: { classId: true } } },
+      });
+      const classIds = new Set<string>();
+      counselorStudents.forEach((cs) => {
+        cs.enrollments.forEach((e) => classIds.add(e.classId));
+      });
+      where.classId = { in: Array.from(classIds) };
     } else if (user.role === Role.PARENT) {
       const parentStudents = await this.prisma.parentStudent.findMany({
         where: { parentId: user.parentProfile?.id },
@@ -557,9 +591,23 @@ export class SchedulingService {
       where.classId = { in: Array.from(classIds) };
     }
 
-    if (query.classId) where.classId = query.classId;
+    // Safe Filters
+    if (query.classId) {
+      if (user.role === Role.STUDENT || user.role === Role.PARENT || user.role === Role.COUNSELOR) {
+        const allowedClassIds: string[] = where.classId?.in || [];
+        where.classId = allowedClassIds.includes(query.classId) ? query.classId : '__NONE__';
+      } else {
+        where.classId = query.classId;
+      }
+    }
+    if (query.teacherId) {
+      if (user.role === Role.TEACHER) {
+        where.teacherId = user.teacherProfile?.id || '__NONE__';
+      } else {
+        where.teacherId = query.teacherId;
+      }
+    }
     if (query.courseId) where.courseId = query.courseId;
-    if (query.teacherId) where.teacherId = query.teacherId;
     if (query.status) where.status = query.status;
 
     if (query.startDate && query.endDate) {
@@ -733,6 +781,16 @@ export class SchedulingService {
           select: { classId: true },
         });
         sessionWhere.classId = { in: enrollments.map((e) => e.classId) };
+      } else if (user.role === Role.COUNSELOR) {
+        const counselorStudents = await this.prisma.studentProfile.findMany({
+          where: { counselorId: user.counselorProfile?.id },
+          select: { enrollments: { select: { classId: true } } },
+        });
+        const classIds = new Set<string>();
+        counselorStudents.forEach((cs) => {
+          cs.enrollments.forEach((e) => classIds.add(e.classId));
+        });
+        sessionWhere.classId = { in: Array.from(classIds) };
       } else if (user.role === Role.PARENT) {
         const parentStudents = await this.prisma.parentStudent.findMany({
           where: { parentId: user.parentProfile?.id },
@@ -751,9 +809,23 @@ export class SchedulingService {
         sessionWhere.classId = { in: Array.from(classIds) };
       }
 
-      if (query.classId) sessionWhere.classId = query.classId;
+      // Safe Filters
+      if (query.classId) {
+        if (user.role === Role.STUDENT || user.role === Role.PARENT || user.role === Role.COUNSELOR) {
+          const allowedClassIds: string[] = sessionWhere.classId?.in || [];
+          sessionWhere.classId = allowedClassIds.includes(query.classId) ? query.classId : '__NONE__';
+        } else {
+          sessionWhere.classId = query.classId;
+        }
+      }
+      if (query.teacherId) {
+        if (user.role === Role.TEACHER) {
+          sessionWhere.teacherId = user.teacherProfile?.id || '__NONE__';
+        } else {
+          sessionWhere.teacherId = query.teacherId;
+        }
+      }
       if (query.courseId) sessionWhere.courseId = query.courseId;
-      if (query.teacherId) sessionWhere.teacherId = query.teacherId;
 
       const sessions = await this.prisma.classSession.findMany({
         where: sessionWhere,
@@ -821,6 +893,17 @@ export class SchedulingService {
           select: { classId: true },
         });
         examWhere.classId = { in: enrollments.map((e) => e.classId) };
+        examWhere.status = { in: [ExamStatus.SCHEDULED, ExamStatus.ACTIVE, ExamStatus.COMPLETED] };
+      } else if (user.role === Role.COUNSELOR) {
+        const counselorStudents = await this.prisma.studentProfile.findMany({
+          where: { counselorId: user.counselorProfile?.id },
+          select: { enrollments: { select: { classId: true } } },
+        });
+        const classIds = new Set<string>();
+        counselorStudents.forEach((cs) => {
+          cs.enrollments.forEach((e) => classIds.add(e.classId));
+        });
+        examWhere.classId = { in: Array.from(classIds) };
       } else if (user.role === Role.PARENT) {
         const parentStudents = await this.prisma.parentStudent.findMany({
           where: { parentId: user.parentProfile?.id },
@@ -837,9 +920,18 @@ export class SchedulingService {
           ps.student?.enrollments.forEach((e) => classIds.add(e.classId));
         });
         examWhere.classId = { in: Array.from(classIds) };
+        examWhere.status = { in: [ExamStatus.SCHEDULED, ExamStatus.ACTIVE, ExamStatus.COMPLETED] };
       }
 
-      if (query.classId) examWhere.classId = query.classId;
+      // Safe Filters
+      if (query.classId) {
+        if (user.role === Role.STUDENT || user.role === Role.PARENT || user.role === Role.COUNSELOR) {
+          const allowedClassIds: string[] = examWhere.classId?.in || [];
+          examWhere.classId = allowedClassIds.includes(query.classId) ? query.classId : '__NONE__';
+        } else {
+          examWhere.classId = query.classId;
+        }
+      }
       if (query.courseId) examWhere.courseId = query.courseId;
 
       const exams = await this.prisma.exam.findMany({
@@ -903,7 +995,7 @@ export class SchedulingService {
 
       if (user.role === Role.STUDENT) {
         taskWhere.assigneeId = user.id;
-      } else if (user.role === Role.TEACHER) {
+      } else if (user.role === Role.TEACHER || user.role === Role.COUNSELOR) {
         taskWhere.OR = [{ assigneeId: user.id }, { creatorId: user.id }];
       } else if (user.role === Role.PARENT) {
         const parentStudents = await this.prisma.parentStudent.findMany({

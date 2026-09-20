@@ -935,6 +935,18 @@ export class AnalyticsService {
       throw new ForbiddenException('دسترسی غیرمجاز به درس مدرسه دیگر');
     }
 
+    if (currentUser.role === Role.TEACHER) {
+      const teacherProfileId = currentUser.teacherProfile?.id;
+      const isTeacherOfCourse =
+        course.classTeachers.some((ct) => ct.teacherId === teacherProfileId) ||
+        course.assignments.some((a) => a.teacherId === teacherProfileId) ||
+        course.exams.some((e) => e.teacherId === teacherProfileId);
+
+      if (!isTeacherOfCourse) {
+        throw new ForbiddenException('شما مدرس این درس نیستید');
+      }
+    }
+
     // Unique students enrolled in this course
     const studentSet = new Set<string>();
     course.classTeachers.forEach((ct) => {
@@ -991,6 +1003,15 @@ export class AnalyticsService {
     const where: any = {};
     if (effectiveSchoolId) where.schoolId = effectiveSchoolId;
 
+    if (currentUser.role === Role.TEACHER) {
+      const teacherProfileId = currentUser.teacherProfile?.id;
+      where.OR = [
+        { classTeachers: { some: { teacherId: teacherProfileId } } },
+        { assignments: { some: { teacherId: teacherProfileId } } },
+        { exams: { some: { teacherId: teacherProfileId } } },
+      ];
+    }
+
     const [total, courses] = await Promise.all([
       isPaginated ? this.prisma.course.count({ where }) : Promise.resolve(0),
       this.prisma.course.findMany({
@@ -1003,7 +1024,7 @@ export class AnalyticsService {
     ]);
 
     const items = await Promise.all(courses.map((c) => this.getCourseAnalytics(c.id, currentUser)));
-    return paginateResponse(items, total || items.length, page, limit, isPaginated);
+    return paginateResponse(items, total || courses.length, page, limit, isPaginated);
   }
 
   // -------------------------------------------------------------

@@ -473,7 +473,11 @@ export class ExamsService {
     }
 
     if (currentUser.role === Role.TEACHER) {
-      where.teacherId = currentUser.teacherProfile?.id;
+      const teacherProfileId = currentUser.teacherProfile?.id;
+      where.OR = [
+        { teacherId: teacherProfileId },
+        { class: { classTeachers: { some: { teacherId: teacherProfileId } } } },
+      ];
     } else if (currentUser.role === Role.STUDENT) {
       const studentProfileId = currentUser.studentProfile?.id;
       const enrollments = await this.prisma.enrollment.findMany({
@@ -495,7 +499,14 @@ export class ExamsService {
       where.classId = { in: classIds };
     }
 
-    if (params.classId) where.classId = params.classId;
+    if (params.classId) {
+      if (currentUser.role === Role.STUDENT || currentUser.role === Role.COUNSELOR) {
+        const allowedClassIds: string[] = where.classId?.in || [];
+        where.classId = allowedClassIds.includes(params.classId) ? params.classId : '__NONE__';
+      } else {
+        where.classId = params.classId;
+      }
+    }
     if (params.courseId) where.courseId = params.courseId;
     if (params.status) where.status = params.status;
     if (params.type) where.type = params.type;

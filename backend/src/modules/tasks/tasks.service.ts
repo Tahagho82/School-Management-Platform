@@ -159,14 +159,14 @@ export class TasksService {
       return task;
     }
 
-    if (user.role === Role.SCHOOL_ADMIN) {
+    if (user.role === Role.SCHOOL_ADMIN || user.role === Role.VICE_PRINCIPAL) {
       if (task.schoolId !== user.schoolId) {
         throw new ForbiddenException('دسترسی غیرمجاز به تسک مدرسه دیگر');
       }
       return task;
     }
 
-    if (task.assigneeId !== user.id && task.creatorId !== user.id && task.schoolId !== user.schoolId) {
+    if (task.schoolId !== user.schoolId || (task.assigneeId !== user.id && task.creatorId !== user.id)) {
       throw new ForbiddenException('شما دسترسی مشاهده این تسک را ندارید');
     }
 
