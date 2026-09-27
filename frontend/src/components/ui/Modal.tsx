@@ -37,16 +37,16 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 'lg' }: Mod
   }[maxWidth];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#14251E]/50 backdrop-blur-xs animate-fade-in">
       <div
-        className={`relative w-full ${maxWidthClass} bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all`}
+        className={`relative w-full ${maxWidthClass} bg-white rounded-2xl shadow-nature-lg border border-[#DDE4DC] overflow-hidden transform transition-all`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-100 bg-slate-50/50">
-          <h3 className="text-base sm:text-lg font-bold text-slate-800">{title}</h3>
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-[#DDE4DC] bg-[#FAFBF7]">
+          <h3 className="text-base sm:text-lg font-bold text-[#26332C]">{title}</h3>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-200/50 rounded-lg transition"
+            className="p-1.5 text-[#7C877F] hover:text-[#26332C] hover:bg-[#EEF2EA] rounded-xl transition cursor-pointer"
             aria-label="بستن"
           >
             <X className="w-5 h-5" />

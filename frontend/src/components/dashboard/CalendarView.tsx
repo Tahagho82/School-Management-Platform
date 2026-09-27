@@ -292,7 +292,7 @@ export function CalendarView() {
   const getEventBadgeClass = (type: string) => {
     switch (type) {
       case 'CLASS_SESSION':
-        return 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100';
+        return 'bg-brand-50 text-brand-800 border border-brand-200 hover:bg-brand-100';
       case 'EXAM':
         return 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100';
       case 'TASK':
@@ -318,7 +318,7 @@ export function CalendarView() {
   const getEventTypeIcon = (type: string) => {
     switch (type) {
       case 'CLASS_SESSION':
-        return <Layers className="w-3.5 h-3.5 text-blue-600 shrink-0" />;
+        return <Layers className="w-3.5 h-3.5 text-brand-600 shrink-0" />;
       case 'EXAM':
         return <FileCheck className="w-3.5 h-3.5 text-amber-600 shrink-0" />;
       case 'TASK':
@@ -336,13 +336,13 @@ export function CalendarView() {
       <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 shadow-xs">
               <CalendarIcon className="w-6 h-6" />
             </div>
             <div>
               <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
                 <span>تقویم جامع آموزشی و رویدادها</span>
-                <span className="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full font-medium border border-indigo-200">
+                <span className="text-xs bg-brand-50 text-brand-800 px-2.5 py-0.5 rounded-full font-medium border border-brand-200">
                   فاز ۱۰
                 </span>
               </h1>
@@ -413,11 +413,11 @@ export function CalendarView() {
               onClick={() => setSelectedType('CLASS_SESSION')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
                 selectedType === 'CLASS_SESSION'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200'
+                  ? 'bg-brand-600 text-white shadow-xs'
+                  : 'bg-brand-50 text-brand-800 hover:bg-brand-100 border border-brand-200'
               }`}
             >
-              <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+              <span className="w-2 h-2 rounded-full bg-brand-500"></span>
               جلسات کلاسی
             </button>
             <button
@@ -507,7 +507,7 @@ export function CalendarView() {
                   key={`${cell.dateStr}-${index}`}
                   className={`min-h-[115px] p-2 flex flex-col justify-between transition border-l border-b border-slate-100 ${
                     cell.isCurrentMonth ? 'bg-white' : 'bg-slate-50/50 text-slate-400'
-                  } ${isToday ? 'bg-indigo-50/30' : ''}`}
+                  } ${isToday ? 'bg-brand-50/40' : ''}`}
                 >
                   {/* Day number header */}
                   <div className="flex items-center justify-between mb-1.5">

@@ -162,7 +162,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
           {/* Header Bar */}
           <div className="px-6 py-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 z-10">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-md shadow-brand-500/20">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-700 to-brand-500 flex items-center justify-center text-white font-black text-sm shadow-md shadow-brand-900/20">
                 <GraduationCap className="w-5 h-5" />
               </div>
               <div>
@@ -170,7 +170,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                   <h3 className="font-black text-base text-slate-900 dark:text-white">
                     پرونده جامع تحصیلی و آموزشی (Student 360)
                   </h3>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200/50">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-brand-50 text-brand-800 dark:bg-brand-950/50 dark:text-brand-300 border border-brand-200/50">
                     دید ۳۶۰ درجه
                   </span>
                 </div>
@@ -220,7 +220,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
             ) : data ? (
               <>
                 {/* Identity Hero Card */}
-                <div className="p-5 bg-gradient-to-br from-slate-900 via-indigo-950 to-brand-950 rounded-3xl text-white shadow-xl relative overflow-hidden">
+                <div className="p-5 bg-gradient-to-br from-[#14251E] via-[#1B3028] to-[#244234] rounded-3xl text-white shadow-xl relative overflow-hidden border border-[#2B4C3C]">
                   <div className="absolute top-0 right-0 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
 
                   <div className="relative z-1 flex flex-col md:flex-row md:items-center justify-between gap-5">
@@ -279,7 +279,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                       )}
 
                       {data.academic.currentClass && (
-                        <div className="px-3 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs text-center font-bold">
+                        <div className="px-3 py-1.5 rounded-xl bg-brand-500/20 border border-brand-400/30 text-brand-200 text-xs text-center font-bold">
                           کلاس جاری: {data.academic.currentClass.name}
                         </div>
                       )}
@@ -299,7 +299,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
 
                   <div className="p-3.5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 text-center shadow-xs">
                     <span className="text-[11px] text-slate-500 block mb-1">تکالیف ارسالی</span>
-                    <span className="text-lg font-black text-indigo-600 block">
+                    <span className="text-lg font-black text-brand-700 dark:text-brand-400 block">
                       {data.assignments.submitted} / {data.assignments.total}
                     </span>
                     <span className="text-[10px] text-slate-400 block mt-0.5">
@@ -329,7 +329,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
 
                   <div className="p-3.5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 text-center shadow-xs">
                     <span className="text-[11px] text-slate-500 block mb-1">آزمون‌های تکمیل‌شده</span>
-                    <span className="text-lg font-black text-blue-600 block">
+                    <span className="text-lg font-black text-brand-600 dark:text-brand-400 block">
                       {data.exams.completed} / {data.exams.assigned}
                     </span>
                     <span className="text-[10px] text-slate-400 block mt-0.5">
@@ -370,7 +370,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                         : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
-                    <TrendingUp className="w-3.5 h-3.5 text-indigo-600" />
+                    <TrendingUp className="w-3.5 h-3.5 text-brand-600" />
                     تحلیل و پایش آموزشی
                     {analyticsData?.attention?.status === 'NEEDS_ATTENTION' && (
                       <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
@@ -478,7 +478,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                               {/* Trend badge */}
                               <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center gap-1 border border-slate-200/60 dark:border-slate-700">
                                 {analyticsData.trend?.status === 'IMPROVING' && <><span>روند صعودی</span><ArrowUpRight className="w-3 h-3 text-emerald-600" /></>}
-                                {analyticsData.trend?.status === 'STABLE' && <><span>روند باثبات</span><Minus className="w-3 h-3 text-blue-600" /></>}
+                                {analyticsData.trend?.status === 'STABLE' && <><span>روند باثبات</span><Minus className="w-3 h-3 text-[#668FA3]" /></>}
                                 {analyticsData.trend?.status === 'DECLINING' && <><span>روند کاهشی</span><ArrowDownRight className="w-3 h-3 text-rose-600" /></>}
                                 {analyticsData.trend?.status === 'NO_DATA' && <span>داده ناکافی</span>}
                               </span>
@@ -582,7 +582,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                               </span>
                             </div>
                             {data.exams.recentResults?.[0] && (
-                              <span className="font-black text-sm text-blue-600">
+                              <span className="font-black text-sm text-brand-700 dark:text-brand-300">
                                 {data.exams.recentResults[0].score} / {data.exams.recentResults[0].totalScore}
                               </span>
                             )}
@@ -671,7 +671,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                     {/* Teachers Directory */}
                     <div className="p-5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 space-y-4">
                       <h4 className="font-black text-sm text-slate-800 dark:text-white flex items-center gap-2">
-                        <User className="w-4 h-4 text-indigo-600" />
+                        <User className="w-4 h-4 text-brand-600" />
                         اسامی دبیران مرتبط با دانش‌آموز
                       </h4>
 
@@ -682,7 +682,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                               key={t.id}
                               className="p-3.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200/70 dark:border-slate-700/70 flex items-center gap-3"
                             >
-                              <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-sm shrink-0">
+                              <div className="w-10 h-10 rounded-xl bg-brand-100 dark:bg-brand-900/50 text-brand-800 dark:text-brand-300 flex items-center justify-center font-bold text-sm shrink-0">
                                 {t.name?.[0]}
                               </div>
                               <div className="space-y-0.5 overflow-hidden">
@@ -692,7 +692,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                                 <span className="text-[11px] text-slate-400 block truncate">
                                   {t.specialization}
                                 </span>
-                                <span className="text-[10px] text-indigo-600 dark:text-indigo-400 block font-medium">
+                                <span className="text-[10px] text-brand-700 dark:text-brand-400 block font-medium">
                                   {t.courseName} ({t.className})
                                 </span>
                               </div>
@@ -772,12 +772,12 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                     <div className="p-5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 space-y-4">
                       <div className="flex items-center justify-between">
                         <h4 className="font-black text-sm text-slate-800 dark:text-white flex items-center gap-2">
-                          <FileCheck className="w-4 h-4 text-blue-600" />
+                          <FileCheck className="w-4 h-4 text-brand-600" />
                           نتایج آزمون‌های تحصیلی
                         </h4>
                         <span className="text-xs text-slate-500">
                           معدل کل آزمون‌ها:{' '}
-                          <strong className="text-blue-600">
+                          <strong className="text-brand-700 dark:text-brand-300">
                             {data.exams.averageScore !== null ? `${data.exams.averageScore}` : '—'}
                           </strong>
                         </span>
@@ -858,9 +858,9 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                             {data.studyPlans.completedItems}
                           </span>
                         </div>
-                        <div className="p-3 bg-blue-50 dark:bg-blue-950/30 rounded-xl border border-blue-100 dark:border-blue-800/40">
-                          <span className="text-[11px] text-blue-700 dark:text-blue-400 block font-semibold">در حال مطالعه</span>
-                          <span className="text-xl font-black text-blue-900 dark:text-blue-200 block mt-1">
+                        <div className="p-3 bg-[#EAF2F5] dark:bg-[#1C2C34]/40 rounded-xl border border-[#C4D9E2] dark:border-[#2C4452]">
+                          <span className="text-[11px] text-[#3D697E] dark:text-[#A4C9D9] block font-semibold">در حال مطالعه</span>
+                          <span className="text-xl font-black text-[#1D3B47] dark:text-[#E2EFF5] block mt-1">
                             {data.studyPlans.inProgressItems}
                           </span>
                         </div>
@@ -1035,16 +1035,16 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                     ) : analyticsData ? (
                       <>
                         {/* Hero Status Banner */}
-                        <div className="p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl border border-slate-700/60 shadow-md space-y-4">
+                        <div className="p-5 bg-gradient-to-r from-[#14251E] via-[#1B3028] to-[#14251E] text-white rounded-2xl border border-[#263D32] shadow-md space-y-4">
                           <div className="flex flex-wrap items-center justify-between gap-4">
                             <div className="flex items-center gap-3.5">
                               <div className="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
-                                <TrendingUp className="w-6 h-6 text-indigo-300" />
+                                <TrendingUp className="w-6 h-6 text-brand-300" />
                               </div>
                               <div>
                                 <h4 className="text-sm font-bold flex items-center gap-2">
                                   <span>موتور ارزیابی و تحلیل پیشرفت آموزشی</span>
-                                  <span className="px-2 py-0.5 bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 rounded-full text-[10px] font-medium">پایش هوشمند</span>
+                                  <span className="px-2 py-0.5 bg-brand-500/30 text-brand-200 border border-brand-400/30 rounded-full text-[10px] font-medium">پایش هوشمند</span>
                                 </h4>
                                 <p className="text-xs text-slate-300 mt-0.5">
                                   ارزیابی داده‌محور و قانون‌مند بر پایه آزمون‌ها، تکالیف، برنامه درسی و ساعات مطالعه واقعی
@@ -1063,7 +1063,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                                   </span>
                                 )}
                                 {analyticsData.trend?.status === 'STABLE' && (
-                                  <span className="text-blue-300 flex items-center gap-1">
+                                  <span className="text-[#A4C9D9] flex items-center gap-1">
                                     <span>باثبات</span>
                                     <Minus className="w-3.5 h-3.5" />
                                   </span>
@@ -1135,7 +1135,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
 
                           <div className="p-3.5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 text-center shadow-xs">
                             <span className="text-[11px] text-slate-500 block mb-1">تحقق تکالیف درسی</span>
-                            <span className="text-lg font-black text-indigo-600 block">
+                            <span className="text-lg font-black text-brand-700 dark:text-brand-400 block">
                               {analyticsData.overall?.assignmentCompletionRate}%
                             </span>
                             <span className="text-[10px] text-slate-400 block mt-0.5">
@@ -1212,11 +1212,11 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                               <span className="text-xs text-slate-500 font-bold block">نرخ تحویل تکالیف</span>
                               <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
                                 <div
-                                  className="bg-indigo-500 h-full rounded-full transition-all"
+                                  className="bg-brand-600 h-full rounded-full transition-all"
                                   style={{ width: `${Math.min(100, analyticsData.performanceSummary?.assignmentCompletion || 0)}%` }}
                                 />
                               </div>
-                              <span className="text-xs font-bold text-indigo-600 font-mono block text-left">
+                              <span className="text-xs font-bold text-brand-700 dark:text-brand-400 font-mono block text-left">
                                 {analyticsData.performanceSummary?.assignmentCompletion || 0}%
                               </span>
                             </div>
@@ -1259,7 +1259,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                                         ) : '—'}
                                       </td>
                                       <td className="p-3 text-slate-500">{c.assignmentCount} مورد</td>
-                                      <td className="p-3 font-bold text-indigo-600">
+                                      <td className="p-3 font-bold text-brand-700 dark:text-brand-400">
                                         {c.averageAssignmentScore !== null ? `${c.averageAssignmentScore}` : '—'}
                                       </td>
                                       <td className="p-3 font-mono text-purple-600 font-bold">{c.studyMinutes} د</td>
@@ -1268,7 +1268,7 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                                           c.compositePerformance === 'EXCELLENT'
                                             ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                                             : c.compositePerformance === 'GOOD'
-                                            ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
+                                            ? 'bg-[#EAF2F5] text-[#244E60] dark:bg-[#1C2C34] dark:text-[#A4C9D9]'
                                             : c.compositePerformance === 'NEEDS_IMPROVEMENT'
                                             ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
                                             : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
@@ -1351,22 +1351,22 @@ export function Student360Drawer({ isOpen, onClose, studentId }: Student360Drawe
                         <span className="text-[10px] text-amber-600 dark:text-amber-400 block mt-0.5">مورد ورود با تأخیر</span>
                       </div>
 
-                      <div className="p-3.5 bg-blue-50/60 dark:bg-blue-950/30 rounded-2xl border border-blue-200 dark:border-blue-900 text-center shadow-xs">
-                        <span className="text-[11px] text-blue-700 dark:text-blue-300 block mb-1">موجه</span>
-                        <span className="text-lg font-black text-blue-800 dark:text-blue-200 block">
+                      <div className="p-3.5 bg-[#EAF2F5]/70 dark:bg-[#1C2C34]/40 rounded-2xl border border-[#C4D9E2] dark:border-[#2C4452] text-center shadow-xs">
+                        <span className="text-[11px] text-[#244E60] dark:text-[#A4C9D9] block mb-1">موجه</span>
+                        <span className="text-lg font-black text-[#14323E] dark:text-[#E2EFF5] block">
                           {data.attendance?.summary?.excusedCount || 0}
                         </span>
-                        <span className="text-[10px] text-blue-600 dark:text-blue-400 block mt-0.5">غیبت موجه</span>
+                        <span className="text-[10px] text-[#3D697E] dark:text-[#A4C9D9] block mt-0.5">غیبت موجه</span>
                       </div>
 
-                      <div className="p-3.5 bg-indigo-50/60 dark:bg-indigo-950/30 rounded-2xl border border-indigo-200 dark:border-indigo-900 text-center shadow-xs">
-                        <span className="text-[11px] text-indigo-700 dark:text-indigo-300 block mb-1">نرخ انضباط حضور</span>
-                        <span className="text-lg font-black text-indigo-900 dark:text-indigo-200 block">
+                      <div className="p-3.5 bg-brand-50/70 dark:bg-brand-950/30 rounded-2xl border border-brand-200 dark:border-brand-900 text-center shadow-xs">
+                        <span className="text-[11px] text-brand-800 dark:text-brand-300 block mb-1">نرخ انضباط حضور</span>
+                        <span className="text-lg font-black text-brand-950 dark:text-brand-100 block">
                           {data.attendance?.summary?.totalSessions === 0 || data.attendance?.summary?.attendanceRate === null || data.attendance?.summary?.attendanceRate === undefined
                             ? 'N/A'
                             : `${data.attendance.summary.attendanceRate}%`}
                         </span>
-                        <span className="text-[10px] text-indigo-600 dark:text-indigo-400 block mt-0.5">درصد حضور</span>
+                        <span className="text-[10px] text-brand-700 dark:text-brand-400 block mt-0.5">درصد حضور</span>
                       </div>
                     </div>
 

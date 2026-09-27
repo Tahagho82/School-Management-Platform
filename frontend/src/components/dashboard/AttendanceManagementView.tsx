@@ -385,16 +385,16 @@ export function AttendanceManagementView() {
               </span>
             </div>
 
-            <div className="bg-blue-50/70 p-4 rounded-2xl border border-blue-200 shadow-2xs">
-              <span className="text-[11px] text-blue-700 font-semibold block">موجه</span>
-              <span className="text-lg font-black text-blue-800 mt-1 block">
+            <div className="bg-[#EAF2F5]/70 p-4 rounded-2xl border border-[#C4D9E2] shadow-2xs">
+              <span className="text-[11px] text-[#244E60] font-semibold block">موجه</span>
+              <span className="text-lg font-black text-[#14323E] mt-1 block">
                 {liveSummary.excused} نفر
               </span>
             </div>
 
-            <div className="bg-indigo-50/70 p-4 rounded-2xl border border-indigo-200 shadow-2xs">
-              <span className="text-[11px] text-indigo-700 font-semibold block">نرخ حضور</span>
-              <span className="text-lg font-black text-indigo-900 mt-1 block">
+            <div className="bg-brand-50/70 p-4 rounded-2xl border border-brand-200 shadow-2xs">
+              <span className="text-[11px] text-brand-800 font-semibold block">نرخ حضور</span>
+              <span className="text-lg font-black text-brand-950 mt-1 block">
                 {liveSummary.attendanceRate}
               </span>
             </div>
@@ -518,8 +518,8 @@ export function AttendanceManagementView() {
                               onClick={() => handleStatusChange(item.studentId, 'EXCUSED')}
                               className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
                                 item.status === 'EXCUSED'
-                                  ? 'bg-blue-600 text-white shadow-xs'
-                                  : 'text-slate-600 hover:text-blue-700'
+                                  ? 'bg-[#3D697E] text-white shadow-xs'
+                                  : 'text-slate-600 hover:text-[#3D697E]'
                               }`}
                             >
                               موجه

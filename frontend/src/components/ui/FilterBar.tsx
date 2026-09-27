@@ -66,7 +66,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         {/* Search input with icons */}
         <div className="relative flex-1 min-w-[200px]">
-          <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+          <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-[#7C877F]">
             <Search className="w-4 h-4" />
           </div>
           <input
@@ -74,7 +74,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
             placeholder={searchPlaceholder}
-            className="w-full pr-10 pl-9 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-colors shadow-2xs"
+            className="w-full pr-10 pl-9 py-2.5 bg-white border border-[#DDE4DC] rounded-xl text-xs sm:text-sm text-[#26332C] placeholder:text-[#7C877F]/60 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 transition-colors shadow-nature-sm"
           />
           {localSearch && (
             <button
@@ -83,7 +83,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 setLocalSearch('');
                 onSearchChange('');
               }}
-              className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+              className="absolute inset-y-0 left-0 pl-3 flex items-center text-[#7C877F] hover:text-[#26332C] transition cursor-pointer"
               title="پاک کردن جستجو"
               aria-label="پاک کردن جستجو"
             >
@@ -98,16 +98,16 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             <button
               type="button"
               onClick={toggleFilters}
-              className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition shadow-2xs ${
+              className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition shadow-nature-sm cursor-pointer ${
                 isFiltersOpen || activeFilterCount > 0
-                  ? 'bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 border-brand-200 dark:border-brand-800'
-                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  ? 'bg-brand-50 text-brand-700 border-brand-200'
+                  : 'bg-white text-[#46534B] border-[#DDE4DC] hover:bg-[#EEF2EA]'
               }`}
             >
               <Filter className="w-4 h-4" />
               <span>فیلترها</span>
               {activeFilterCount > 0 && (
-                <span className="w-5 h-5 flex items-center justify-center rounded-full bg-brand-600 text-white text-[11px] font-mono font-bold">
+                <span className="w-5 h-5 flex items-center justify-center rounded-full bg-brand-700 text-white text-[11px] font-mono font-bold">
                   {activeFilterCount}
                 </span>
               )}
@@ -120,8 +120,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
       {/* Expandable Filters Panel */}
       {filtersContent && isFiltersOpen && (
-        <div className="p-4 bg-slate-50/80 dark:bg-slate-900/60 rounded-2xl border border-slate-200/80 dark:border-slate-800 animate-in fade-in slide-in-from-top-2 duration-150">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/60 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300">
+        <div className="p-4 bg-[#FAFBF7] rounded-2xl border border-[#DDE4DC] animate-in fade-in slide-in-from-top-2 duration-150">
+          <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#DDE4DC] text-xs font-bold text-[#26332C]">
             <span className="flex items-center gap-1.5">
               <Filter className="w-3.5 h-3.5 text-brand-600" />
               تنظیم فیلترهای پیشرفته
@@ -130,7 +130,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               <button
                 type="button"
                 onClick={onClearAllChips}
-                className="text-slate-500 hover:text-rose-600 flex items-center gap-1 transition"
+                className="text-[#7C877F] hover:text-[#B85C5C] flex items-center gap-1 transition cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>حذف همه فیلترها</span>
@@ -146,21 +146,21 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
           {activeChips.length > 0 ? (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-slate-500 ml-1">فیلترهای فعال:</span>
+              <span className="text-[#7C877F] ml-1">فیلترهای فعال:</span>
               {activeChips.map((chip) => (
                 <span
                   key={chip.key}
-                  className="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-medium"
+                  className="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-lg bg-[#EEF2EA] text-[#26332C] border border-[#DDE4DC] font-medium"
                 >
-                  <span className="text-slate-500">{chip.label}:</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-100">
+                  <span className="text-[#7C877F]">{chip.label}:</span>
+                  <span className="font-bold text-[#26332C]">
                     {chip.displayValue}
                   </span>
                   {onRemoveChip && (
                     <button
                       type="button"
                       onClick={() => onRemoveChip(chip.key)}
-                      className="p-0.5 text-slate-400 hover:text-rose-600 rounded-sm transition"
+                      className="p-0.5 text-[#7C877F] hover:text-[#B85C5C] rounded-sm transition cursor-pointer"
                       aria-label={`حذف فیلتر ${chip.label}`}
                     >
                       <X className="w-3 h-3" />
@@ -172,7 +172,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 <button
                   type="button"
                   onClick={onClearAllChips}
-                  className="mr-2 text-rose-600 dark:text-rose-400 hover:underline font-medium"
+                  className="mr-2 text-[#B85C5C] hover:underline font-medium cursor-pointer"
                 >
                   پاک کردن همه
                 </button>
@@ -183,8 +183,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           )}
 
           {resultCount !== undefined && (
-            <div className="text-slate-500 font-mono text-[11px] mr-auto">
-              <span className="font-bold text-slate-700 dark:text-slate-300">
+            <div className="text-[#7C877F] font-mono text-[11px] mr-auto">
+              <span className="font-bold text-[#26332C]">
                 {resultCount.toLocaleString('fa-IR')}
               </span>{' '}
               نتیجه یافت شد

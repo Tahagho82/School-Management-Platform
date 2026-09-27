@@ -137,7 +137,7 @@ export function Sidebar({ activeTab, setActiveTab, isMobileOpen = false, onClose
       {isMobileOpen && (
         <div
           onClick={onCloseMobile}
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 md:hidden"
+          className="fixed inset-0 bg-[#14251E]/60 backdrop-blur-xs z-40 md:hidden"
           aria-hidden="true"
         />
       )}
@@ -145,14 +145,14 @@ export function Sidebar({ activeTab, setActiveTab, isMobileOpen = false, onClose
       <aside
         className={`
           fixed md:sticky inset-y-0 right-0 top-[57px] sm:top-[65px] z-40 md:z-20
-          w-64 bg-white border-l border-slate-200/80 p-4 shrink-0 flex flex-col justify-between
+          w-64 bg-[#182C23] border-l border-[#263D32] p-4 shrink-0 flex flex-col justify-between
           h-[calc(100vh-57px)] sm:h-[calc(100vh-65px)] overflow-y-auto self-start
           transition-transform duration-300 ease-in-out
           ${isMobileOpen ? 'translate-x-0 shadow-2xl' : 'translate-x-full md:translate-x-0'}
         `}
       >
         <div className="space-y-1">
-          <div className="sticky top-0 bg-white/95 backdrop-blur-xs z-10 px-3 py-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
+          <div className="sticky top-0 bg-[#182C23]/95 backdrop-blur-xs z-10 px-3 py-2 text-xs font-bold text-[#A8C0AE] uppercase tracking-wider">
             بخش‌های سامانه
           </div>
           {items.map((item) => {
@@ -165,26 +165,26 @@ export function Sidebar({ activeTab, setActiveTab, isMobileOpen = false, onClose
                   setActiveTab(item.id);
                   if (onCloseMobile) onCloseMobile();
                 }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition ${
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition group cursor-pointer ${
                   isActive
-                    ? 'bg-brand-600 text-white shadow-sm shadow-brand-500/20'
-                    : 'text-slate-600 hover:bg-slate-100/70 hover:text-slate-900'
+                    ? 'bg-[#315C4A] text-white shadow-sm shadow-[#14251E]/40 font-semibold'
+                    : 'text-[#C5D9CC] hover:bg-[#223B30] hover:text-white'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                <Icon className={`w-4 h-4 transition-colors ${isActive ? 'text-white' : 'text-[#8FA899] group-hover:text-white'}`} />
                 <span>{item.label}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="mt-6 p-3 bg-gradient-to-br from-slate-50 to-blue-50/40 rounded-xl border border-slate-200/60 text-xs text-slate-500 space-y-1 shrink-0">
-          <div className="font-bold text-slate-700 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+        <div className="mt-6 p-3 bg-[#1E372C]/70 rounded-xl border border-[#2B4B3D] text-xs text-[#A8C0AE] space-y-1 shrink-0">
+          <div className="font-bold text-[#FAFBF7] flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#5A8D74] inline-block animate-pulse"></span>
             نسخه v1.1 هوشمند مدارس
           </div>
-          <p className="text-[11px] text-slate-500 leading-relaxed">
-            هسته یکپارچه ساختار دروس، آزمون‌ها، تکالیف درسی و پایش پیشرفت.
+          <p className="text-[11px] text-[#A8C0AE] leading-relaxed">
+            طراحی آرام و متمرکز Nature / Calm برای تجربه کاربری پایدار و حرفه‌ای.
           </p>
         </div>
       </aside>

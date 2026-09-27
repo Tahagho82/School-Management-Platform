@@ -29,15 +29,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const variantStyles = {
       primary:
-        'bg-brand-600 hover:bg-brand-700 text-white shadow-sm shadow-brand-500/25 border border-transparent focus:ring-brand-500',
+        'bg-brand-700 hover:bg-brand-800 text-white shadow-sm shadow-brand-950/15 border border-transparent focus:ring-brand-600',
       secondary:
-        'bg-slate-100 hover:bg-slate-200/80 text-slate-800 border border-slate-200/60 focus:ring-slate-400',
+        'bg-[#EEF2EA] hover:bg-[#E2ECE5] text-[#26332C] border border-[#DDE4DC] focus:ring-[#7FA68F]',
       destructive:
-        'bg-rose-600 hover:bg-rose-700 text-white shadow-sm shadow-rose-500/25 border border-transparent focus:ring-rose-500',
+        'bg-[#B85C5C] hover:bg-[#9E4545] text-white shadow-sm shadow-red-950/15 border border-transparent focus:ring-[#B85C5C]',
       outline:
-        'border border-slate-300 hover:bg-slate-50 text-slate-700 focus:ring-slate-400 bg-white',
+        'border border-[#DDE4DC] hover:bg-[#FAFBF7] text-[#26332C] focus:ring-brand-600 bg-white',
       ghost:
-        'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent focus:ring-slate-400',
+        'text-[#46534B] hover:bg-[#EEF2EA] hover:text-[#26332C] border border-transparent focus:ring-brand-600',
     }[variant];
 
     const sizeStyles = {

@@ -37,10 +37,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+            className="block text-sm font-medium text-[#46534B] mb-1.5"
           >
             {label}
-            {required && <span className="text-red-500 mr-1">*</span>}
+            {required && <span className="text-[#B85C5C] mr-1">*</span>}
           </label>
         )}
         <div className="relative rounded-xl">
@@ -49,14 +49,14 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             ref={ref}
             disabled={disabled}
             required={required}
-            className={`w-full rounded-xl border bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm transition-colors appearance-none
+            className={`w-full rounded-xl border bg-white text-[#26332C] text-sm transition-colors appearance-none
               focus:outline-none focus:ring-2
               ${
                 error
-                  ? 'border-red-500 dark:border-red-500/70 focus:ring-red-500/30 focus:border-red-500'
-                  : 'border-gray-200 dark:border-gray-800 focus:ring-brand-500/20 focus:border-brand-500'
+                  ? 'border-[#B85C5C] focus:ring-[#B85C5C]/20 focus:border-[#B85C5C]'
+                  : 'border-[#DDE4DC] focus:ring-brand-600/20 focus:border-brand-600'
               }
-              ${disabled ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800/50' : ''}
+              ${disabled ? 'opacity-50 cursor-not-allowed bg-[#EEF2EA]/50' : ''}
               py-2.5 px-3.5 ltr:pr-10 rtl:pl-10 ${className}`}
             {...props}
           >
@@ -68,14 +68,14 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                 ))
               : children}
           </select>
-          <div className="absolute inset-y-0 ltr:right-0 rtl:left-0 flex items-center px-3 pointer-events-none text-gray-400">
+          <div className="absolute inset-y-0 ltr:right-0 rtl:left-0 flex items-center px-3 pointer-events-none text-[#7C877F]">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
           </div>
         </div>
         {error ? (
-          <p className="mt-1.5 text-xs text-red-600 dark:text-red-400 flex items-center gap-1">
+          <p className="mt-1.5 text-xs text-[#B85C5C] flex items-center gap-1">
             <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fillRule="evenodd"
@@ -86,7 +86,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             {error}
           </p>
         ) : helperText ? (
-          <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">{helperText}</p>
+          <p className="mt-1.5 text-xs text-[#7C877F]">{helperText}</p>
         ) : null}
       </div>
     );

@@ -32,9 +32,9 @@ export function EmptyState({
 }: EmptyStateProps) {
   const defaultIcon =
     type === 'no_results' ? (
-      <SearchX className={compact ? "w-6 h-6 text-slate-400" : "w-10 h-10 text-slate-400"} />
+      <SearchX className={compact ? "w-6 h-6 text-[#7C877F]" : "w-10 h-10 text-[#7C877F]"} />
     ) : (
-      <Inbox className={compact ? "w-6 h-6 text-slate-400" : "w-10 h-10 text-slate-400"} />
+      <Inbox className={compact ? "w-6 h-6 text-[#7C877F]" : "w-10 h-10 text-[#7C877F]"} />
     );
 
   const defaultActionIcon =
@@ -47,21 +47,21 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'bg-white rounded-2xl border border-dashed border-slate-300/80 text-center flex flex-col items-center justify-center gap-3',
+        'bg-white rounded-2xl border border-dashed border-[#DDE4DC] text-center flex flex-col items-center justify-center gap-3',
         compact ? 'p-4 my-2' : 'p-8 my-4',
         className,
       )}
     >
       <div className={cn(
-        'rounded-2xl bg-slate-50 border border-slate-200/60 flex items-center justify-center text-slate-400',
+        'rounded-2xl bg-[#FAFBF7] border border-[#DDE4DC] flex items-center justify-center text-[#7C877F]',
         compact ? 'w-10 h-10' : 'w-16 h-16'
       )}>
         {icon || defaultIcon}
       </div>
 
       <div className="space-y-1 max-w-sm">
-        <h4 className={cn('font-bold text-slate-800', compact ? 'text-xs' : 'text-sm')}>{title}</h4>
-        {description && <p className={cn('text-slate-500 leading-relaxed', compact ? 'text-[11px]' : 'text-xs')}>{description}</p>}
+        <h4 className={cn('font-bold text-[#26332C]', compact ? 'text-xs' : 'text-sm')}>{title}</h4>
+        {description && <p className={cn('text-[#7C877F] leading-relaxed', compact ? 'text-[11px]' : 'text-xs')}>{description}</p>}
       </div>
 
       {action ? (

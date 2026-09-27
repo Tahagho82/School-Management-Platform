@@ -6,30 +6,27 @@ import {
   GraduationCap,
   ShieldCheck,
   CheckCircle2,
-  Lock,
-  Layers,
-  ArrowUpLeft,
 } from 'lucide-react';
 
 export function Footer() {
   return (
-    <footer className="bg-slate-900 text-slate-300 pt-16 pb-12 border-t border-slate-800">
+    <footer className="bg-[#14251E] text-[#C5D9CC] pt-16 pb-12 border-t border-[#263D32]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand Col */}
           <div className="md:col-span-1 space-y-4">
             <Link href="/" className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-brand-600 flex items-center justify-center text-white shadow-md font-black text-xl">
+              <div className="w-10 h-10 rounded-2xl bg-brand-700 flex items-center justify-center text-white shadow-md font-black text-xl">
                 <GraduationCap className="w-6 h-6" />
               </div>
               <span className="text-xl font-black text-white tracking-tight">
                 سامانه دانا
               </span>
             </Link>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-[#A8C0AE] leading-relaxed">
               پلتفرم جامع و یکپارچه مدیریت مدارس، برنامه‌ریزی تحصیلی، ارزیابی، نظارت کلاسی و ارتباط هدفمند اولیا با مدرسه.
             </p>
-            <div className="flex items-center gap-2 text-xs text-emerald-400 font-medium">
+            <div className="flex items-center gap-2 text-xs text-[#7FA68F] font-medium">
               <ShieldCheck className="w-4 h-4" />
               <span>طراحی بر پایه استانداردهای امنیتی SaaS ابری</span>
             </div>
@@ -69,7 +66,7 @@ export function Footer() {
             <h4 className="text-xs font-black text-white uppercase tracking-wider">
               پرسوناها و دسترسی‌ها
             </h4>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <ul className="space-y-2 text-xs text-[#A8C0AE]">
               <li>مدیر ارشد پلتفرم (Super Admin)</li>
               <li>مدیران و معاونان آموزشی مدارس</li>
               <li>دبیران و معلمان دروس</li>
@@ -83,21 +80,21 @@ export function Footer() {
             <h4 className="text-xs font-black text-white uppercase tracking-wider">
               امنیت و پایداری
             </h4>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <ul className="space-y-2 text-xs text-[#A8C0AE]">
               <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-brand-400" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#7FA68F]" />
                 <span>تفکیک کامل و امن داده‌های هر مدرسه</span>
               </li>
               <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-brand-400" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#7FA68F]" />
                 <span>سطوح دسترسی متناسب با نقش هر کاربر</span>
               </li>
               <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-brand-400" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#7FA68F]" />
                 <span>ثبت و ممیزی رویدادهای مهم اداری و آموزشی</span>
               </li>
               <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-brand-400" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#7FA68F]" />
                 <span>حفظ حریم خصوصی خانواده‌ها و دسترسی امن</span>
               </li>
             </ul>
@@ -105,11 +102,11 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="pt-8 border-t border-[#263D32] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7C877F]">
           <div>
             © ۲۰۲۶ سامانه دانا (نسخه ۱.۰.۱). تمامی حقوق برای سامانه مدیریت هوشمند مدارس محفوظ است.
           </div>
-          <div className="flex items-center gap-4 text-slate-400">
+          <div className="flex items-center gap-4 text-[#A8C0AE]">
             <Link href="/features" className="hover:text-white transition-colors">
               مشاهده تمامی قابلیت‌ها
             </Link>
