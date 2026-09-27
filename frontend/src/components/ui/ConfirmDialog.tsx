@@ -47,26 +47,26 @@ export function ConfirmDialog({
 
   const iconConfig = {
     destructive: {
-      bg: 'bg-[#FDF2F2] text-[#B85C5C]',
+      bg: 'bg-rose-100 text-rose-600',
       icon: <AlertTriangle className="w-6 h-6" />,
       btnVariant: 'destructive' as const,
     },
     warning: {
-      bg: 'bg-[#FDF8ED] text-[#C89B52]',
+      bg: 'bg-amber-100 text-amber-600',
       icon: <AlertCircle className="w-6 h-6" />,
       btnVariant: 'primary' as const,
     },
     primary: {
-      bg: 'bg-brand-50 text-brand-700',
+      bg: 'bg-brand-100 text-brand-600',
       icon: <Info className="w-6 h-6" />,
       btnVariant: 'primary' as const,
     },
   }[variant];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#14251E]/50 backdrop-blur-xs animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
       <div
-        className="relative w-full max-w-md bg-white rounded-2xl shadow-nature-lg border border-[#DDE4DC] p-4 sm:p-6 space-y-4 transform transition-all text-right"
+        className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 sm:p-6 space-y-4 transform transition-all text-right"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-3.5">
@@ -74,13 +74,13 @@ export function ConfirmDialog({
             {iconConfig.icon}
           </div>
           <div className="flex-1 space-y-1">
-            <h3 className="text-base font-bold text-[#26332C]">{title}</h3>
-            <p className="text-xs text-[#46534B] leading-relaxed">{description || message}</p>
+            <h3 className="text-base font-bold text-slate-900">{title}</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">{description || message}</p>
           </div>
           <button
             onClick={onClose}
             disabled={loading}
-            className="p-1 text-[#7C877F] hover:text-[#26332C] rounded-lg transition shrink-0 cursor-pointer"
+            className="p-1 text-slate-400 hover:text-slate-600 rounded-lg transition shrink-0"
             aria-label="انصراف"
           >
             <X className="w-4 h-4" />
@@ -88,13 +88,13 @@ export function ConfirmDialog({
         </div>
 
         {warningNote && (
-          <div className="p-3 bg-[#FDF8ED] border border-[#F0E4C8] rounded-xl text-xs text-[#856128] leading-relaxed flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 text-[#C89B52] shrink-0 mt-0.5" />
+          <div className="p-3 bg-amber-50 border border-amber-200/80 rounded-xl text-xs text-amber-800 leading-relaxed flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <span>{warningNote}</span>
           </div>
         )}
 
-        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-2.5 pt-3 border-t border-[#DDE4DC]">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-2.5 pt-3 border-t border-slate-100">
           <Button
             variant="ghost"
             size="sm"

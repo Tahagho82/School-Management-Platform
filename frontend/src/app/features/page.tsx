@@ -31,8 +31,8 @@ export default function FeaturesPage() {
       name: 'مدیریت مدرسه',
       icon: School,
       tagline: 'ساختار، کلاس‌ها، کاربران و سهمیه‌ها',
-      color: 'from-brand-800 to-brand-700',
-      badgeColor: 'bg-brand-50 text-brand-800 border-brand-200',
+      color: 'from-blue-600 to-indigo-600',
+      badgeColor: 'bg-blue-50 text-blue-700 border-blue-200',
       features: [
         {
           title: 'مدیریت پایه‌ها، کلاس‌ها و دروس',
@@ -59,8 +59,8 @@ export default function FeaturesPage() {
       name: 'آموزش و تکالیف',
       icon: BookOpen,
       tagline: 'تکالیف درسی، اشتراک منابع و بازخورد دبیر',
-      color: 'from-[#2C533A] to-[#3D704E]',
-      badgeColor: 'bg-[#F0F7F2] text-[#2C533A] border-[#C5D9CC]',
+      color: 'from-indigo-600 to-purple-600',
+      badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
       features: [
         {
           title: 'تعریف و ارسال تکلیف با مهلت تحویل',
@@ -87,8 +87,8 @@ export default function FeaturesPage() {
       name: 'آزمون و ارزیابی',
       icon: Award,
       tagline: 'بانک سؤالات، آزمون آنلاین و صدور کارنامه',
-      color: 'from-brand-700 to-brand-600',
-      badgeColor: 'bg-brand-50 text-brand-700 border-brand-200',
+      color: 'from-purple-600 to-pink-600',
+      badgeColor: 'bg-purple-50 text-purple-700 border-purple-200',
       features: [
         {
           title: 'بانک سؤالات با فرمول‌های علمی و ریاضی',
@@ -115,8 +115,8 @@ export default function FeaturesPage() {
       name: 'مشاوره و هدایت تحصیلی',
       icon: HeartHandshake,
       tagline: 'پرونده ۳۶۰ درجه، پایش تحصیلی و حمایت تربیتی',
-      color: 'from-[#856128] to-[#A97E3B]',
-      badgeColor: 'bg-[#FDF8ED] text-[#856128] border-[#F0E4C8]',
+      color: 'from-amber-600 to-orange-600',
+      badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
       features: [
         {
           title: 'پرونده جامع ۳۶۰ درجه دانش‌آموز',
@@ -143,8 +143,8 @@ export default function FeaturesPage() {
       name: 'برنامه‌ریزی مطالعاتی',
       icon: Clock,
       tagline: 'برنامه درسی هفتگی، بودجه‌بندی و گزارش کار',
-      color: 'from-[#27483A] to-[#3F765D]',
-      badgeColor: 'bg-brand-50 text-brand-800 border-brand-200',
+      color: 'from-teal-600 to-emerald-600',
+      badgeColor: 'bg-teal-50 text-teal-700 border-teal-200',
       features: [
         {
           title: 'تدوین برنامه مطالعاتی اختصاصی',
@@ -171,8 +171,8 @@ export default function FeaturesPage() {
       name: 'برنامه هفتگی و حضور و غیاب',
       icon: UserCheck,
       tagline: 'موتور ضدتداخل، ثبت حضور و انضباط کلاسی',
-      color: 'from-[#2C533A] to-[#4F8A63]',
-      badgeColor: 'bg-[#F0F7F2] text-[#2C533A] border-[#C5D9CC]',
+      color: 'from-emerald-600 to-cyan-600',
+      badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
       features: [
         {
           title: 'موتور پیشگیری از تداخل برنامه هفتگی',
@@ -199,8 +199,8 @@ export default function FeaturesPage() {
       name: 'ارتباط با والدین',
       icon: Users,
       tagline: 'پرتال اولیا، سوییچ چندفرزند و شفافیت',
-      color: 'from-[#315C4A] to-[#3F765D]',
-      badgeColor: 'bg-brand-50 text-brand-700 border-brand-200',
+      color: 'from-rose-600 to-pink-600',
+      badgeColor: 'bg-rose-50 text-rose-700 border-rose-200',
       features: [
         {
           title: 'سوییچ آسان میان فرزندان در خانواده',
@@ -227,8 +227,8 @@ export default function FeaturesPage() {
       name: 'گزارش‌ها و تحلیل عملکرد',
       icon: BarChart3,
       tagline: 'داشبوردهای مدیریتی، شاخص‌ها و کارنامه‌ها',
-      color: 'from-[#345363] to-[#4F7588]',
-      badgeColor: 'bg-[#F0F6F9] text-[#345363] border-[#CADCE6]',
+      color: 'from-cyan-600 to-blue-700',
+      badgeColor: 'bg-cyan-50 text-cyan-700 border-cyan-200',
       features: [
         {
           title: 'داشبورد مدیریتی شاخص‌های کلیدی (KPIs)',
@@ -258,15 +258,15 @@ export default function FeaturesPage() {
       : categories.filter((c) => c.id === activeCategory);
 
   return (
-    <div className="min-h-screen bg-[#F7F8F3] text-[#26332C] flex flex-col font-sans selection:bg-brand-600 selection:text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-brand-500 selection:text-white">
       <Header />
 
       <main className="flex-1 space-y-16 py-12">
         {/* Page Hero */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-[#14251E] via-[#1B3028] to-[#14251E] text-white py-16 px-4">
+        <section className="relative overflow-hidden bg-gradient-to-b from-brand-950 via-slate-900 to-slate-900 text-white py-16 px-4">
           <div className="max-w-7xl mx-auto text-center space-y-5 relative z-10">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/10 border border-brand-400/20 text-[#A8C5B3] text-xs font-bold backdrop-blur-xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#C89B52]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/10 border border-brand-400/20 text-brand-300 text-xs font-bold backdrop-blur-xs">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
               <span>پوشش کامل نیازهای مدیریت و آموزش مدرسه</span>
             </div>
 
@@ -274,7 +274,7 @@ export default function FeaturesPage() {
               امکانات سامانه دانا
             </h1>
 
-            <p className="text-sm sm:text-base text-[#C5D9CC] max-w-2xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
               ۸ حوزه تخصصی طراحی‌شده بر اساس نیازهای واقعی روزانه مدارس، برای هماهنگی کامل میان مدیریت، دبیران، مشاوران، دانش‌آموزان و اولیا.
             </p>
 
@@ -284,8 +284,8 @@ export default function FeaturesPage() {
                 onClick={() => setActiveCategory('all')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeCategory === 'all'
-                    ? 'bg-brand-700 text-white shadow-md shadow-brand-950/20'
-                    : 'bg-white/10 text-[#C5D9CC] hover:bg-white/15'
+                    ? 'bg-brand-600 text-white shadow-md shadow-brand-500/25'
+                    : 'bg-white/10 text-slate-300 hover:bg-white/15'
                 }`}
               >
                 همه امکانات (۸ حوزه)
@@ -296,8 +296,8 @@ export default function FeaturesPage() {
                   onClick={() => setActiveCategory(c.id)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     activeCategory === c.id
-                      ? 'bg-brand-700 text-white shadow-md shadow-brand-950/20'
-                      : 'bg-white/10 text-[#C5D9CC] hover:bg-white/15'
+                      ? 'bg-brand-600 text-white shadow-md shadow-brand-500/25'
+                      : 'bg-white/10 text-slate-300 hover:bg-white/15'
                   }`}
                 >
                   {c.name}
@@ -315,13 +315,13 @@ export default function FeaturesPage() {
               <div
                 key={cat.id}
                 id={cat.id}
-                className="bg-white rounded-3xl border border-[#DDE4DC] p-6 sm:p-10 shadow-nature-sm hover:shadow-nature-md transition-shadow space-y-8"
+                className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-10 shadow-xs hover:shadow-md transition-shadow space-y-8"
               >
                 {/* Category Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#DDE4DC]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
                   <div className="flex items-center gap-4">
                     <div
-                      className={`w-14 h-14 rounded-2xl bg-gradient-to-tr ${cat.color} flex items-center justify-center text-white shadow-md shadow-brand-950/20 shrink-0`}
+                      className={`w-14 h-14 rounded-2xl bg-gradient-to-tr ${cat.color} flex items-center justify-center text-white shadow-md shadow-brand-500/15 shrink-0`}
                     >
                       <CatIcon className="w-7 h-7" />
                     </div>

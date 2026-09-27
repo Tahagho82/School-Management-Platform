@@ -28,7 +28,7 @@ export const Pagination: React.FC<PaginationProps> = ({
 }) => {
   const page = pageProp ?? currentPage ?? 1;
   const total = totalProp ?? totalItems ?? 0;
-  if (total === 0 || (totalPages <= 1 && !onLimitChange)) {
+  if (total === 0 || totalPages <= 1 && !onLimitChange) {
     if (total === 0) return null;
   }
 
@@ -61,22 +61,22 @@ export const Pagination: React.FC<PaginationProps> = ({
 
   return (
     <div
-      className={`flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 py-3 sm:py-3.5 px-3 sm:px-4 bg-white border-t border-[#DDE4DC] text-xs text-[#46534B] ${className}`}
+      className={`flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 py-3 sm:py-3.5 px-3 sm:px-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 ${className}`}
       dir="rtl"
     >
       {/* Records count & page size select */}
       <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-start">
         <div className="text-[11px] sm:text-xs">
           نمایش{' '}
-          <span className="font-bold text-[#26332C] font-mono">
+          <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">
             {startRecord.toLocaleString('fa-IR')}
           </span>{' '}
           تا{' '}
-          <span className="font-bold text-[#26332C] font-mono">
+          <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">
             {endRecord.toLocaleString('fa-IR')}
           </span>{' '}
           از{' '}
-          <span className="font-bold text-[#26332C] font-mono">
+          <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">
             {total.toLocaleString('fa-IR')}
           </span>{' '}
           مورد
@@ -84,11 +84,11 @@ export const Pagination: React.FC<PaginationProps> = ({
 
         {onLimitChange && (
           <div className="flex items-center gap-1.5 mr-auto sm:mr-3">
-            <span className="text-[11px] sm:text-xs text-[#7C877F]">تعداد:</span>
+            <span className="text-[11px] sm:text-xs text-slate-500">تعداد:</span>
             <select
               value={limit}
               onChange={(e) => onLimitChange(Number(e.target.value))}
-              className="px-2 py-1 bg-[#EEF2EA] border border-[#DDE4DC] rounded-lg text-xs font-mono text-[#26332C] focus:outline-none focus:ring-1 focus:ring-brand-600"
+              className="px-2 py-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -108,7 +108,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             type="button"
             onClick={() => onPageChange(1)}
             disabled={page <= 1}
-            className="hidden sm:inline-flex p-1.5 rounded-lg border border-[#DDE4DC] text-[#46534B] hover:bg-[#EEF2EA] disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+            className="hidden sm:inline-flex p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
             title="صفحه اول"
             aria-label="صفحه اول"
           >
@@ -120,7 +120,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             type="button"
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1}
-            className="p-1.5 sm:p-1.5 rounded-lg border border-[#DDE4DC] text-[#46534B] hover:bg-[#EEF2EA] disabled:opacity-30 disabled:cursor-not-allowed transition min-w-[38px] min-h-[38px] sm:min-w-[32px] sm:h-[32px] flex items-center justify-center cursor-pointer"
+            className="p-1.5 sm:p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition min-w-[38px] min-h-[38px] sm:min-w-[32px] sm:h-[32px] flex items-center justify-center"
             title="صفحه قبل"
             aria-label="صفحه قبل"
           >
@@ -128,7 +128,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           </button>
 
           {/* Mobile compact page indicator */}
-          <span className="sm:hidden px-2.5 py-1 bg-[#EEF2EA] rounded-lg text-xs font-mono font-medium text-[#26332C]">
+          <span className="sm:hidden px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-mono font-medium text-slate-700 dark:text-slate-300">
             {page.toLocaleString('fa-IR')} از {totalPages.toLocaleString('fa-IR')}
           </span>
 
@@ -137,7 +137,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             {getPageNumbers().map((p, idx) => {
               if (p === '...') {
                 return (
-                  <span key={`ellipsis-${idx}`} className="px-2 text-[#7C877F] select-none">
+                  <span key={`ellipsis-${idx}`} className="px-2 text-slate-400 select-none">
                     ...
                   </span>
                 );
@@ -149,10 +149,10 @@ export const Pagination: React.FC<PaginationProps> = ({
                   key={`page-${p}`}
                   type="button"
                   onClick={() => onPageChange(Number(p))}
-                  className={`min-w-[30px] h-[30px] flex items-center justify-center rounded-lg text-xs font-mono font-medium transition cursor-pointer ${
+                  className={`min-w-[30px] h-[30px] flex items-center justify-center rounded-lg text-xs font-mono font-medium transition ${
                     isCurrent
-                      ? 'bg-brand-700 text-white shadow-xs font-bold'
-                      : 'text-[#46534B] hover:bg-[#EEF2EA] border border-[#DDE4DC]'
+                      ? 'bg-brand-600 text-white shadow-xs font-bold'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700'
                   }`}
                   aria-current={isCurrent ? 'page' : undefined}
                 >
@@ -167,7 +167,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             type="button"
             onClick={() => onPageChange(page + 1)}
             disabled={page >= totalPages}
-            className="p-1.5 sm:p-1.5 rounded-lg border border-[#DDE4DC] text-[#46534B] hover:bg-[#EEF2EA] disabled:opacity-30 disabled:cursor-not-allowed transition min-w-[38px] min-h-[38px] sm:min-w-[32px] sm:h-[32px] flex items-center justify-center cursor-pointer"
+            className="p-1.5 sm:p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition min-w-[38px] min-h-[38px] sm:min-w-[32px] sm:h-[32px] flex items-center justify-center"
             title="صفحه بعد"
             aria-label="صفحه بعد"
           >
@@ -179,7 +179,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             type="button"
             onClick={() => onPageChange(totalPages)}
             disabled={page >= totalPages}
-            className="hidden sm:inline-flex p-1.5 rounded-lg border border-[#DDE4DC] text-[#46534B] hover:bg-[#EEF2EA] disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+            className="hidden sm:inline-flex p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
             title="صفحه آخر"
             aria-label="صفحه آخر"
           >

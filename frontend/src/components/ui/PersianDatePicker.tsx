@@ -203,22 +203,22 @@ export function PersianDatePicker({
       {/* Input Trigger Bar */}
       <div
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`w-full flex items-center justify-between px-3 py-2 bg-white border rounded-xl cursor-pointer transition text-sm select-none ${
+        className={`w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border rounded-xl cursor-pointer transition text-sm select-none ${
           disabled
-            ? 'opacity-60 cursor-not-allowed bg-[#EEF2EA] border-[#DDE4DC]'
+            ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-700'
             : isOpen
-            ? 'border-brand-600 ring-2 ring-brand-600/20 shadow-nature-sm'
-            : 'border-[#DDE4DC] hover:border-brand-300'
+            ? 'border-brand-500 ring-2 ring-brand-500/20 shadow-sm'
+            : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'
         }`}
       >
         <div className="flex items-center gap-2 flex-1 min-w-0">
           <CalendarIcon className="w-4 h-4 text-brand-600 shrink-0" />
           {displayString ? (
-            <span className="font-medium text-[#26332C] truncate">
+            <span className="font-medium text-slate-800 dark:text-white truncate">
               {displayString}
             </span>
           ) : (
-            <span className="text-[#7C877F] text-xs truncate">{placeholder}</span>
+            <span className="text-slate-400 text-xs truncate">{placeholder}</span>
           )}
         </div>
 
@@ -227,7 +227,7 @@ export function PersianDatePicker({
             <button
               type="button"
               onClick={handleClear}
-              className="p-1 text-[#7C877F] hover:text-[#B85C5C] rounded-md transition cursor-pointer"
+              className="p-1 text-slate-400 hover:text-rose-500 rounded-md transition"
               title="پاک کردن تاریخ"
             >
               <X className="w-3.5 h-3.5" />
@@ -238,13 +238,13 @@ export function PersianDatePicker({
 
       {/* Floating Persian Calendar Popover */}
       {isOpen && (
-        <div className="absolute top-full mt-2 right-0 z-50 w-72 sm:w-80 p-4 bg-white rounded-2xl shadow-nature-lg border border-[#DDE4DC] animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute top-full mt-2 right-0 z-50 w-72 sm:w-80 p-4 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-150">
           {/* Header Controls: Month & Year selection + Prev/Next */}
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#DDE4DC]">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
             <button
               type="button"
               onClick={handleNextMonth}
-              className="p-1.5 text-[#46534B] hover:bg-[#EEF2EA] rounded-lg transition cursor-pointer"
+              className="p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition"
               title="ماه بعدی"
             >
               <ChevronRight className="w-4 h-4" />
@@ -254,7 +254,7 @@ export function PersianDatePicker({
               <select
                 value={viewMonth}
                 onChange={(e) => setViewMonth(Number(e.target.value))}
-                className="text-xs font-bold text-[#26332C] bg-[#EEF2EA] border border-[#DDE4DC] rounded-lg px-2 py-1 cursor-pointer focus:outline-none focus:ring-1 focus:ring-brand-600"
+                className="text-xs font-bold text-slate-800 dark:text-white bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 cursor-pointer focus:outline-none focus:ring-1 focus:ring-brand-500"
               >
                 {PERSIAN_MONTH_NAMES.map((name, idx) => (
                   <option key={name} value={idx + 1}>
@@ -266,7 +266,7 @@ export function PersianDatePicker({
               <select
                 value={viewYear}
                 onChange={(e) => setViewYear(Number(e.target.value))}
-                className="text-xs font-bold font-mono text-[#26332C] bg-[#EEF2EA] border border-[#DDE4DC] rounded-lg px-2 py-1 cursor-pointer focus:outline-none focus:ring-1 focus:ring-brand-600"
+                className="text-xs font-bold font-mono text-slate-800 dark:text-white bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 cursor-pointer focus:outline-none focus:ring-1 focus:ring-brand-500"
               >
                 {yearOptions.map((y) => (
                   <option key={y} value={y}>
@@ -279,7 +279,7 @@ export function PersianDatePicker({
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="p-1.5 text-[#46534B] hover:bg-[#EEF2EA] rounded-lg transition cursor-pointer"
+              className="p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition"
               title="ماه قبلی"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -287,9 +287,9 @@ export function PersianDatePicker({
           </div>
 
           {/* Weekday Names Header */}
-          <div className="grid grid-cols-7 gap-1 mb-2 text-center text-[11px] font-bold text-[#7C877F]">
+          <div className="grid grid-cols-7 gap-1 mb-2 text-center text-[11px] font-bold text-slate-400 dark:text-slate-500">
             {PERSIAN_DAY_NAMES.map((d, i) => (
-              <div key={d} className={i === 6 ? 'text-[#B85C5C]' : ''}>
+              <div key={d} className={i === 6 ? 'text-rose-400' : ''}>
                 {d.slice(0, 1)}
               </div>
             ))}
@@ -319,17 +319,17 @@ export function PersianDatePicker({
                   key={dayNum}
                   type="button"
                   onClick={() => handleDaySelect(dayNum)}
-                  className={`h-8 rounded-lg text-xs font-medium transition flex items-center justify-center relative cursor-pointer ${
+                  className={`h-8 rounded-lg text-xs font-medium transition flex items-center justify-center relative ${
                     isSelected
-                      ? 'bg-brand-700 text-white font-bold shadow-xs'
+                      ? 'bg-brand-600 text-white font-bold shadow-sm shadow-brand-500/30'
                       : isToday
-                      ? 'border border-brand-600 text-brand-700 font-bold hover:bg-brand-50'
-                      : 'text-[#26332C] hover:bg-[#EEF2EA]'
+                      ? 'border border-brand-500 text-brand-600 dark:text-brand-400 font-bold hover:bg-brand-50 dark:hover:bg-brand-950/30'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   {toPersianDigits(dayNum)}
                   {isToday && !isSelected && (
-                    <span className="w-1 h-1 rounded-full bg-brand-600 absolute bottom-0.5" />
+                    <span className="w-1 h-1 rounded-full bg-brand-500 absolute bottom-0.5" />
                   )}
                 </button>
               );
@@ -338,9 +338,9 @@ export function PersianDatePicker({
 
           {/* Time Selector (if includeTime is true) */}
           {includeTime && (
-            <div className="mt-3 pt-3 border-t border-[#DDE4DC] flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-xs text-[#46534B]">
-                <Clock className="w-3.5 h-3.5 text-brand-600" />
+            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+                <Clock className="w-3.5 h-3.5 text-brand-500" />
                 <span>ساعت:</span>
               </div>
               <div className="flex items-center gap-1.5 font-mono">
@@ -353,9 +353,9 @@ export function PersianDatePicker({
                     const h = Math.min(23, Math.max(0, parseInt(e.target.value, 10) || 0));
                     handleTimeChange(h, selectedTime.minutes);
                   }}
-                  className="w-11 px-1.5 py-1 text-center text-xs font-bold bg-[#EEF2EA] border border-[#DDE4DC] rounded-lg focus:outline-none focus:ring-1 focus:ring-brand-600"
+                  className="w-11 px-1.5 py-1 text-center text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
-                <span className="text-[#7C877F] font-bold">:</span>
+                <span className="text-slate-400 font-bold">:</span>
                 <input
                   type="number"
                   min="0"
@@ -366,25 +366,25 @@ export function PersianDatePicker({
                     const m = Math.min(59, Math.max(0, parseInt(e.target.value, 10) || 0));
                     handleTimeChange(selectedTime.hours, m);
                   }}
-                  className="w-11 px-1.5 py-1 text-center text-xs font-bold bg-[#EEF2EA] border border-[#DDE4DC] rounded-lg focus:outline-none focus:ring-1 focus:ring-brand-600"
+                  className="w-11 px-1.5 py-1 text-center text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
               </div>
             </div>
           )}
 
           {/* Bottom Action Bar */}
-          <div className="mt-3 pt-3 border-t border-[#DDE4DC] flex items-center justify-between text-xs">
+          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
             <button
               type="button"
               onClick={handleSetToday}
-              className="text-brand-700 hover:text-brand-800 font-bold transition cursor-pointer"
+              className="text-brand-600 hover:text-brand-700 font-bold transition"
             >
               انتخاب امروز
             </button>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-[#7C877F] hover:text-[#26332C] font-medium transition cursor-pointer"
+              className="text-slate-500 hover:text-slate-700 font-medium transition"
             >
               تأیید و بستن
             </button>

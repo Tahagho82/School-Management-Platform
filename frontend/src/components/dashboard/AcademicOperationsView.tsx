@@ -310,7 +310,7 @@ export function AcademicOperationsView() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-[#182C23] via-[#244234] to-[#182C23] border border-[#263D32] rounded-2xl p-5 sm:p-6 text-white shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-sky-800 rounded-2xl p-5 sm:p-6 text-white shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-sm">
@@ -326,7 +326,7 @@ export function AcademicOperationsView() {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
             مدیریت ساختار آموزشی، سال‌های تحصیلی و دوره‌ها
           </h2>
-          <p className="text-[#C5D9CC] text-xs sm:text-sm mt-1">
+          <p className="text-blue-100 text-xs sm:text-sm mt-1">
             پیکربندی یکپارچه سال‌های تحصیلی، نیم‌سال‌ها، پایه‌ها و رشته‌های مدرسه با حفظ تاریخچه سوابق
           </p>
         </div>
@@ -337,7 +337,7 @@ export function AcademicOperationsView() {
             onClick={() => setSubTab('years')}
             className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
               subTab === 'years'
-                ? 'bg-white text-brand-900 shadow'
+                ? 'bg-white text-blue-900 shadow'
                 : 'text-white/80 hover:text-white hover:bg-white/5'
             }`}
           >
@@ -347,7 +347,7 @@ export function AcademicOperationsView() {
             onClick={() => setSubTab('grades')}
             className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
               subTab === 'grades'
-                ? 'bg-white text-brand-900 shadow'
+                ? 'bg-white text-blue-900 shadow'
                 : 'text-white/80 hover:text-white hover:bg-white/5'
             }`}
           >
@@ -357,7 +357,7 @@ export function AcademicOperationsView() {
             onClick={() => setSubTab('majors')}
             className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
               subTab === 'majors'
-                ? 'bg-white text-brand-900 shadow'
+                ? 'bg-white text-blue-900 shadow'
                 : 'text-white/80 hover:text-white hover:bg-white/5'
             }`}
           >
@@ -443,7 +443,7 @@ export function AcademicOperationsView() {
                                 loadTermsForYear(year.id);
                               }}
                               className={`cursor-pointer transition-colors ${
-                                isSelected ? 'bg-brand-50/70 font-medium' : 'hover:bg-gray-50'
+                                isSelected ? 'bg-blue-50/70 font-medium' : 'hover:bg-gray-50'
                               }`}
                             >
                               <td className="py-3 px-4">
@@ -477,7 +477,7 @@ export function AcademicOperationsView() {
                                         ? 'bg-gray-100 text-gray-700'
                                         : year.status === 'PLANNED'
                                         ? 'bg-amber-100 text-amber-800'
-                                        : 'bg-brand-100 text-brand-800'
+                                        : 'bg-blue-100 text-blue-800'
                                     }`}
                                   >
                                     {year.status === 'CLOSED'
@@ -521,7 +521,7 @@ export function AcademicOperationsView() {
                                       setIsYearModalOpen(true);
                                     }}
                                     title="ویرایش"
-                                    className="p-1.5 text-gray-500 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition-colors"
+                                    className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                                   >
                                     <Edit2 className="w-4 h-4" />
                                   </button>
@@ -626,7 +626,7 @@ export function AcademicOperationsView() {
                               });
                               setIsTermModalOpen(true);
                             }}
-                            className="p-1 text-gray-400 hover:text-brand-700 rounded"
+                            className="p-1 text-gray-400 hover:text-blue-600 rounded"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
@@ -698,7 +698,7 @@ export function AcademicOperationsView() {
                   ) : (
                     grades.map((grade) => (
                       <tr key={grade.id} className="hover:bg-gray-50 transition-colors">
-                        <td className="py-3 px-4 font-mono font-bold text-brand-700">
+                        <td className="py-3 px-4 font-mono font-bold text-blue-600">
                           {grade.orderIndex}
                         </td>
                         <td className="py-3 px-4 font-medium text-gray-900">{grade.name}</td>
@@ -720,7 +720,7 @@ export function AcademicOperationsView() {
                                 });
                                 setIsGradeModalOpen(true);
                               }}
-                              className="p-1.5 text-gray-500 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition-colors"
+                              className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                             >
                               <Edit2 className="w-4 h-4" />
                             </button>
@@ -809,7 +809,7 @@ export function AcademicOperationsView() {
                                 });
                                 setIsMajorModalOpen(true);
                               }}
-                              className="p-1.5 text-gray-500 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition-colors"
+                              className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                             >
                               <Edit2 className="w-4 h-4" />
                             </button>
@@ -850,7 +850,7 @@ export function AcademicOperationsView() {
               value={yearForm.title}
               onChange={(e) => setYearForm({ ...yearForm, title: e.target.value })}
               placeholder="مثال: سال تحصیلی ۱۴۰۴-۱۴۰۵"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -862,7 +862,7 @@ export function AcademicOperationsView() {
                 value={yearForm.code}
                 onChange={(e) => setYearForm({ ...yearForm, code: e.target.value })}
                 placeholder="مثال: 1404-1405"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none"
               />
             </div>
             <div>
@@ -870,7 +870,7 @@ export function AcademicOperationsView() {
               <select
                 value={yearForm.status}
                 onChange={(e) => setYearForm({ ...yearForm, status: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
               >
                 <option value="PLANNED">برنامه‌ریزی‌شده (پیش‌نویس)</option>
                 <option value="ACTIVE">فعال</option>
@@ -917,7 +917,7 @@ export function AcademicOperationsView() {
               value={termForm.title}
               onChange={(e) => setTermForm({ ...termForm, title: e.target.value })}
               placeholder="مثال: نیم‌سال اول"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -929,7 +929,7 @@ export function AcademicOperationsView() {
                 value={termForm.code}
                 onChange={(e) => setTermForm({ ...termForm, code: e.target.value })}
                 placeholder="مثال: TERM-1"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none"
               />
             </div>
             <div>
@@ -937,7 +937,7 @@ export function AcademicOperationsView() {
               <select
                 value={termForm.status}
                 onChange={(e) => setTermForm({ ...termForm, status: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
               >
                 <option value="PLANNED">برنامه‌ریزی‌شده</option>
                 <option value="ACTIVE">فعال</option>
@@ -965,7 +965,7 @@ export function AcademicOperationsView() {
               id="termIsCurrent"
               checked={termForm.isCurrent}
               onChange={(e) => setTermForm({ ...termForm, isCurrent: e.target.checked })}
-              className="rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+              className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
             <label htmlFor="termIsCurrent" className="text-xs text-gray-700">
               تنظیم به عنوان نیم‌سال جاری
@@ -995,7 +995,7 @@ export function AcademicOperationsView() {
               value={gradeForm.name}
               onChange={(e) => setGradeForm({ ...gradeForm, name: e.target.value })}
               placeholder="مثال: پایه دهم"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1007,7 +1007,7 @@ export function AcademicOperationsView() {
                 value={gradeForm.code}
                 onChange={(e) => setGradeForm({ ...gradeForm, code: e.target.value })}
                 placeholder="مثال: G10"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none"
               />
             </div>
             <div>
@@ -1020,7 +1020,7 @@ export function AcademicOperationsView() {
                 onChange={(e) =>
                   setGradeForm({ ...gradeForm, orderIndex: parseInt(e.target.value, 10) || 10 })
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
               />
             </div>
           </div>
@@ -1030,7 +1030,7 @@ export function AcademicOperationsView() {
               rows={2}
               value={gradeForm.description}
               onChange={(e) => setGradeForm({ ...gradeForm, description: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
           <div className="pt-2 flex justify-end gap-2">
@@ -1057,7 +1057,7 @@ export function AcademicOperationsView() {
               value={majorForm.name}
               onChange={(e) => setMajorForm({ ...majorForm, name: e.target.value })}
               placeholder="مثال: علوم تجربی"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
           <div>
@@ -1068,7 +1068,7 @@ export function AcademicOperationsView() {
               value={majorForm.code}
               onChange={(e) => setMajorForm({ ...majorForm, code: e.target.value })}
               placeholder="مثال: EXP"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-brand-500 focus:outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
           <div>
@@ -1077,7 +1077,7 @@ export function AcademicOperationsView() {
               rows={2}
               value={majorForm.description}
               onChange={(e) => setMajorForm({ ...majorForm, description: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
           <div className="pt-2 flex justify-end gap-2">

@@ -7,40 +7,6 @@
 
 :root {
   --font-vazir: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-
-  /* Nature / Calm Design System Tokens */
-  --color-brand-50: #F2F6F3;
-  --color-brand-100: #E2ECE5;
-  --color-brand-200: #C5D9CC;
-  --color-brand-300: #A8C5B3;
-  --color-brand-400: #7FA68F;
-  --color-brand-500: #5A8D74;
-  --color-brand-600: #3F765D;
-  --color-brand-700: #315C4A;
-  --color-brand-800: #27483A;
-  --color-brand-900: #1E372C;
-  --color-brand-950: #14251E;
-
-  --color-nature-bg: #F7F8F3;
-  --color-nature-surface: #FFFFFF;
-  --color-nature-card: #FAFBF7;
-  --color-nature-muted: #EEF2EA;
-  --color-nature-border: #DDE4DC;
-  --color-nature-border-subtle: #E8EFE7;
-  --color-nature-text: #26332C;
-  --color-nature-text-secondary: #46534B;
-  --color-nature-text-muted: #7C877F;
-
-  --color-success: #4F8A63;
-  --color-warning: #C89B52;
-  --color-danger: #B85C5C;
-  --color-info: #668FA3;
-
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
 }
 
 html,
@@ -48,8 +14,8 @@ body {
   font-family: var(--font-vazir);
   direction: rtl;
   text-align: right;
-  background-color: #F7F8F3;
-  color: #26332C;
+  background-color: #f8fafc;
+  color: #0f172a;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   max-width: 100%;
@@ -65,18 +31,18 @@ body {
   scrollbar-width: none;
 }
 
-/* Custom modern scrollbar - Nature / Calm tones */
+/* Custom modern scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #EEF2EA;
+  background: #f1f5f9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #CCD6CC;
+  background: #cbd5e1;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #A8B8A8;
+  background: #94a3b8;
 }

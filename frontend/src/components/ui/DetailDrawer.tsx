@@ -51,25 +51,25 @@ export function DetailDrawer({
     <div className="fixed inset-0 z-50 overflow-hidden" dir="rtl">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#14251E]/50 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
       />
 
       <div className="fixed inset-y-0 left-0 max-w-full flex pl-0 sm:pl-10">
         <div
-          className={`w-screen ${widthClass} bg-white shadow-2xl border-r border-[#DDE4DC] flex flex-col transform transition ease-in-out duration-300 animate-in slide-in-from-left`}
+          className={`w-screen ${widthClass} bg-white dark:bg-slate-900 shadow-2xl border-r border-slate-200 dark:border-slate-800 flex flex-col transform transition ease-in-out duration-300 animate-in slide-in-from-left`}
         >
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-[#DDE4DC] flex items-center justify-between bg-[#FAFBF7]">
+          <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/40">
             <div>
-              <h3 className="font-bold text-[#26332C] text-base">{title}</h3>
+              <h3 className="font-bold text-slate-800 dark:text-slate-100 text-base">{title}</h3>
               {displaySubtitle && (
-                <p className="text-xs text-[#7C877F] mt-0.5">{displaySubtitle}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{displaySubtitle}</p>
               )}
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 text-[#7C877F] hover:text-[#26332C] hover:bg-[#EEF2EA] rounded-xl transition cursor-pointer"
+              className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
               aria-label="بستن"
             >
               <X className="w-5 h-5" />
@@ -77,11 +77,11 @@ export function DetailDrawer({
           </div>
 
           {/* Scrollable Content */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5 bg-white">{children}</div>
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5">{children}</div>
 
           {/* Optional Footer */}
           {footer && (
-            <div className="p-3.5 sm:p-4 border-t border-[#DDE4DC] bg-[#FAFBF7] flex items-center justify-end gap-2">
+            <div className="p-3.5 sm:p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 flex items-center justify-end gap-2">
               {footer}
             </div>
           )}
@@ -107,12 +107,12 @@ export function DetailItem({
   className?: string;
 }) {
   return (
-    <div className={`flex items-start justify-between py-2.5 border-b border-[#DDE4DC]/60 text-xs ${className}`}>
-      <div className="flex items-center gap-2 text-[#7C877F]">
-        {icon && <span className="text-[#7C877F]">{icon}</span>}
+    <div className={`flex items-start justify-between py-2.5 border-b border-slate-100 dark:border-slate-800 text-xs ${className}`}>
+      <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+        {icon && <span className="text-slate-400">{icon}</span>}
         <span>{label}</span>
       </div>
-      <div className={`font-medium text-[#26332C] text-left ${mono ? 'font-mono' : ''}`}>
+      <div className={`font-medium text-slate-800 dark:text-slate-200 text-left ${mono ? 'font-mono' : ''}`}>
         {badge || value || '—'}
       </div>
     </div>

@@ -19,14 +19,14 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 }) => {
   return (
     <header
-      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-[#DDE4DC] mb-6 ${className}`}
+      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-gray-200 dark:border-gray-800 mb-6 ${className}`}
     >
       <div className="flex items-center gap-3 min-w-0">
         {onBack && (
           <button
             type="button"
             onClick={onBack}
-            className="p-2 -mr-1 rounded-xl text-[#7C877F] hover:text-[#26332C] hover:bg-[#EEF2EA] transition-colors cursor-pointer"
+            className="p-2 -mr-1 rounded-lg text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
             title="بازگشت"
             aria-label="بازگشت"
           >
@@ -47,13 +47,13 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         )}
         <div className="min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-bold text-[#26332C] tracking-tight truncate">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white tracking-tight truncate">
               {title}
             </h1>
             {badge && <div>{badge}</div>}
           </div>
           {subtitle && (
-            <p className="text-xs sm:text-sm text-[#7C877F] mt-1">
+            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
               {subtitle}
             </p>
           )}

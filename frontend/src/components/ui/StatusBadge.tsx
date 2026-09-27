@@ -160,21 +160,21 @@ export function StatusBadge({
   }
 
   const variantStyles = {
-    success: 'bg-[#F0F7F2] text-[#2C533A] border-[#C5D9CC]',
-    warning: 'bg-[#FDF8ED] text-[#856128] border-[#F0E4C8]',
-    danger: 'bg-[#FDF2F2] text-[#8E3B3B] border-[#F2D7D7]',
-    info: 'bg-[#F0F6F9] text-[#345363] border-[#CADCE6]',
-    brand: 'bg-brand-50 text-brand-800 border-brand-200',
-    neutral: 'bg-[#EEF2EA] text-[#46534B] border-[#DDE4DC]',
+    success: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+    warning: 'bg-amber-50 text-amber-700 border-amber-200/80',
+    danger: 'bg-rose-50 text-rose-700 border-rose-200/80',
+    info: 'bg-sky-50 text-sky-700 border-sky-200/80',
+    brand: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+    neutral: 'bg-slate-100 text-slate-700 border-slate-200/80',
   }[resolvedVariant];
 
   const dotColors = {
-    success: 'bg-[#4F8A63]',
-    warning: 'bg-[#C89B52]',
-    danger: 'bg-[#B85C5C]',
-    info: 'bg-[#668FA3]',
-    brand: 'bg-brand-600',
-    neutral: 'bg-[#7C877F]',
+    success: 'bg-emerald-500',
+    warning: 'bg-amber-500',
+    danger: 'bg-rose-500',
+    info: 'bg-sky-500',
+    brand: 'bg-indigo-500',
+    neutral: 'bg-slate-400',
   }[resolvedVariant];
 
   const sizeStyles = {
