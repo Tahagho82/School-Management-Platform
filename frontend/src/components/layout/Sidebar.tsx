@@ -52,6 +52,7 @@ export function Sidebar({ activeTab, setActiveTab, isMobileOpen = false, onClose
           { id: 'schedules', label: 'برنامه هفتگی و کلاسی', icon: CalendarDays },
           { id: 'calendar', label: 'تقویم آموزشی', icon: Calendar },
           { id: 'attendance', label: 'مدیریت حضور و غیاب', icon: UserCheck },
+          { id: 'lms', label: 'فضای یادگیری (LMS)', icon: BookOpen },
           { id: 'classes', label: 'کلاس‌های درس', icon: Layers },
           { id: 'courses', label: 'مدیریت دروس', icon: BookOpen },
           { id: 'staff', label: 'کادر و دانش‌آموزان', icon: Users },
@@ -68,6 +69,7 @@ export function Sidebar({ activeTab, setActiveTab, isMobileOpen = false, onClose
           { id: 'schedules', label: 'برنامه هفتگی و کلاسی', icon: CalendarDays },
           { id: 'calendar', label: 'تقویم آموزشی', icon: Calendar },
           { id: 'attendance', label: 'نظارت بر حضور و غیاب', icon: UserCheck },
+          { id: 'lms', label: 'فضای یادگیری (LMS)', icon: BookOpen },
           { id: 'classes', label: 'مشاهده کلاس‌ها', icon: Layers },
           { id: 'courses', label: 'مشاهده دروس', icon: BookOpen },
           { id: 'staff', label: 'نظارت بر کادر و دانش‌آموزان', icon: Users },
@@ -78,6 +80,7 @@ export function Sidebar({ activeTab, setActiveTab, isMobileOpen = false, onClose
       case 'TEACHER':
         return [
           { id: 'overview', label: 'میز کار دبیر', icon: LayoutDashboard },
+          { id: 'lms', label: 'فضای یادگیری و دوره‌ها (LMS)', icon: BookOpen },
           { id: 'analytics', label: 'تحلیل عملکرد و ارزیابی', icon: TrendingUp },
           { id: 'schedules', label: 'برنامه هفتگی تدریس', icon: CalendarDays },
           { id: 'calendar', label: 'تقویم آموزشی', icon: Calendar },
@@ -102,6 +105,7 @@ export function Sidebar({ activeTab, setActiveTab, isMobileOpen = false, onClose
       case 'STUDENT':
         return [
           { id: 'overview', label: 'داشبورد من', icon: LayoutDashboard },
+          { id: 'lms', label: 'دوره‌های آموزشی (LMS)', icon: BookOpen },
           { id: 'analytics', label: 'کارنامه و تحلیل پیشرفت', icon: TrendingUp },
           { id: 'timetable', label: 'برنامه هفتگی کلاس', icon: CalendarDays },
           { id: 'calendar', label: 'تقویم آموزشی و رویدادها', icon: Calendar },
@@ -115,6 +119,7 @@ export function Sidebar({ activeTab, setActiveTab, isMobileOpen = false, onClose
       case 'PARENT':
         return [
           { id: 'overview', label: 'نمای کلی فرزند', icon: LayoutDashboard },
+          { id: 'lms', label: 'فضای یادگیری فرزند (LMS)', icon: BookOpen },
           { id: 'analytics', label: 'تحلیل پیشرفت تحصیلی', icon: TrendingUp },
           { id: 'timetable', label: 'برنامه هفتگی کلاس فرزند', icon: CalendarDays },
           { id: 'calendar', label: 'تقویم آموزشی', icon: Calendar },

@@ -36,6 +36,7 @@ import { Student360Drawer } from './Student360Drawer';
 import { TimetableManagementView } from './TimetableManagementView';
 import { CalendarView } from './CalendarView';
 import { StudentAttendanceView } from './StudentAttendanceView';
+import { LmsWorkspaceView } from './LmsWorkspaceView';
 
 export function StudentView({ activeTab }: { activeTab: string }) {
   const [stats, setStats] = useState<any>(null);
@@ -963,6 +964,11 @@ export function StudentView({ activeTab }: { activeTab: string }) {
       {/* Attendance Report View (Phase 10) */}
       {activeTab === 'attendance' && (
         <StudentAttendanceView />
+      )}
+
+      {/* Enrolled LMS Courses (Phase 14) */}
+      {activeTab === 'lms' && (
+        <LmsWorkspaceView userRole="STUDENT" />
       )}
 
       <Modal isOpen={isReportModalOpen} onClose={() => setIsReportModalOpen(false)} title="ثبت سریع گزارش کار روزانه (سریع و آسان)">

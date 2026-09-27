@@ -37,6 +37,7 @@ import { formatDate, translateRelationship, translateAssignmentStatus, translate
 import { TimetableManagementView } from './TimetableManagementView';
 import { CalendarView } from './CalendarView';
 import { StudentAttendanceView } from './StudentAttendanceView';
+import { LmsWorkspaceView } from './LmsWorkspaceView';
 
 export function ParentView({ activeTab }: { activeTab: string }) {
   const [children, setChildren] = useState<LinkedChildSummary[]>([]);
@@ -926,6 +927,11 @@ export function ParentView({ activeTab }: { activeTab: string }) {
               studentId={selectedChildId}
               studentName={selectedChild ? `${selectedChild.firstName} ${selectedChild.lastName}` : undefined}
             />
+          )}
+
+          {/* TAB 10: LMS (Phase 14) */}
+          {activeTab === 'lms' && (
+            <LmsWorkspaceView userRole="PARENT" studentId={selectedChildId} />
           )}
         </>
       )}

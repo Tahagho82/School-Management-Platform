@@ -24,4 +24,12 @@ export class CreateAssignmentDto {
   @IsOptional()
   @IsString()
   status?: string;
+
+  @IsOptional()
+  @IsString()
+  workspaceId?: string;
+
+  @IsOptional()
+  @IsString()
+  lessonId?: string;
 }

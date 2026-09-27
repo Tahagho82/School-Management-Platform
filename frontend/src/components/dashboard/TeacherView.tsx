@@ -35,6 +35,7 @@ import { TeacherManagementAnalyticsView } from './TeacherManagementAnalyticsView
 import { TimetableManagementView } from './TimetableManagementView';
 import { CalendarView } from './CalendarView';
 import { AttendanceManagementView } from './AttendanceManagementView';
+import { LmsWorkspaceView } from './LmsWorkspaceView';
 
 export function TeacherView({
   activeTab,
@@ -667,6 +668,11 @@ export function TeacherView({
       {/* Attendance Management (Phase 10) */}
       {activeTab === 'attendance' && (
         <AttendanceManagementView />
+      )}
+
+      {/* LMS Course Workspaces (Phase 14) */}
+      {activeTab === 'lms' && (
+        <LmsWorkspaceView userRole="TEACHER" onOpenStudent360={handleOpenStudent360} />
       )}
 
       {/* Create Assignment Modal */}

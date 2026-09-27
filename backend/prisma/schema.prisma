@@ -186,6 +186,13 @@ enum EnrollmentStatus {
   TRANSFERRED
 }
 
+enum MaterialType {
+  TEXT
+  FILE
+  VIDEO
+  LINK
+}
+
 model School {
   id          String   @id @default(uuid())
   name        String
@@ -220,6 +227,7 @@ model School {
   terms          Term[]
   grades         Grade[]
   majors         Major[]
+  lmsWorkspaces  LmsWorkspace[]
 }
 
 model User {
@@ -303,6 +311,7 @@ model TeacherProfile {
   exams          Exam[]
   schedules      Schedule[]
   classSessions  ClassSession[]
+  lmsWorkspaces  LmsWorkspace[]
 
   @@index([schoolId])
 }
@@ -371,6 +380,7 @@ model Course {
   studyPlanItems StudyPlanItem[]
   schedules      Schedule[]
   classSessions  ClassSession[]
+  lmsWorkspaces  LmsWorkspace[]
 
   @@unique([schoolId, code])
   @@index([schoolId, status])
@@ -482,6 +492,7 @@ model Class {
   exams         Exam[]
   schedules     Schedule[]
   classSessions ClassSession[]
+  lmsWorkspaces LmsWorkspace[]
 
   @@index([schoolId, academicYear])
   @@index([academicYearId])
@@ -501,6 +512,8 @@ model ClassTeacher {
   status    String         @default("ACTIVE")
   role      String         @default("PRIMARY")
   createdAt DateTime       @default(now())
+
+  lmsWorkspaces LmsWorkspace[]
 
   @@unique([classId, teacherId, courseId])
   @@index([teacherId])
@@ -535,6 +548,10 @@ model Assignment {
   description String
   status      String                 @default("PUBLISHED") // "DRAFT", "PUBLISHED", "CLOSED"
   dueDate     DateTime?
+  workspaceId String?
+  workspace   LmsWorkspace?          @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  lessonId    String?
+  lesson      LmsLesson?             @relation(fields: [lessonId], references: [id], onDelete: SetNull)
   createdAt   DateTime               @default(now())
   updatedAt   DateTime               @updatedAt
 
@@ -543,6 +560,8 @@ model Assignment {
   @@index([classId, status])
   @@index([teacherId])
   @@index([courseId])
+  @@index([workspaceId])
+  @@index([lessonId])
 }
 
 model AssignmentSubmission {
@@ -859,6 +878,7 @@ model Media {
   updatedAt    DateTime  @updatedAt
 
   attachments  MediaAttachment[]
+  lmsMaterials LmsMaterial[]
 
   @@index([schoolId, isDeleted])
   @@index([uploadedById])
@@ -925,6 +945,10 @@ enum AuditResource {
   TERM
   GRADE
   MAJOR
+  LMS_WORKSPACE
+  LMS_MODULE
+  LMS_LESSON
+  LMS_MATERIAL
 }
 
 model Notification {
@@ -1052,4 +1076,98 @@ model AttendanceRecord {
   @@index([sessionId])
   @@index([studentId, status])
 }
+
+model LmsWorkspace {
+  id             String          @id @default(uuid())
+  schoolId       String
+  school         School          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  classId        String
+  class          Class           @relation(fields: [classId], references: [id], onDelete: Cascade)
+  courseId       String
+  course         Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacherId      String
+  teacher        TeacherProfile  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  classTeacherId String?
+  classTeacher   ClassTeacher?   @relation(fields: [classTeacherId], references: [id], onDelete: SetNull)
+  title          String?
+  description    String?
+  syllabus       String?
+  status         String          @default("ACTIVE") // "ACTIVE", "ARCHIVED"
+  isPublished    Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  modules        LmsModule[]
+  assignments    Assignment[]
+
+  @@unique([classId, courseId, teacherId])
+  @@index([schoolId])
+  @@index([classId])
+  @@index([courseId])
+  @@index([teacherId])
+  @@index([isPublished])
+}
+
+model LmsModule {
+  id          String        @id @default(uuid())
+  workspaceId String
+  workspace   LmsWorkspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  orderIndex  Int           @default(0)
+  status      String        @default("PUBLISHED") // "DRAFT", "PUBLISHED", "ARCHIVED"
+  isPublished Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  lessons     LmsLesson[]
+
+  @@index([workspaceId])
+  @@index([status])
+  @@index([isPublished])
+}
+
+model LmsLesson {
+  id          String        @id @default(uuid())
+  moduleId    String
+  module      LmsModule     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title       String
+  content     String?
+  orderIndex  Int           @default(0)
+  status      String        @default("PUBLISHED") // "DRAFT", "PUBLISHED", "ARCHIVED"
+  isPublished Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  materials   LmsMaterial[]
+  assignments Assignment[]
+
+  @@index([moduleId])
+  @@index([status])
+  @@index([isPublished])
+}
+
+model LmsMaterial {
+  id         String       @id @default(uuid())
+  lessonId   String
+  lesson     LmsLesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  title      String
+  type       MaterialType @default(TEXT)
+  content    String?
+  url        String?
+  fileUrl    String?
+  mediaId    String?
+  media      Media?       @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  orderIndex Int          @default(0)
+  status     String       @default("PUBLISHED") // "DRAFT", "PUBLISHED", "ARCHIVED"
+  isPublished Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([lessonId])
+  @@index([mediaId])
+  @@index([status])
+  @@index([isPublished])
+}
+
 

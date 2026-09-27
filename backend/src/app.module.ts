@@ -25,6 +25,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { SchedulingModule } from './modules/scheduling/scheduling.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
 import { AcademicYearsModule } from './modules/academic-years/academic-years.module';
+import { LmsModule } from './modules/lms/lms.module';
 
 @Module({
   imports: [
@@ -66,6 +67,7 @@ import { AcademicYearsModule } from './modules/academic-years/academic-years.mod
     NotificationsModule,
     SchedulingModule,
     AttendanceModule,
+    LmsModule,
   ],
   providers: [
     {

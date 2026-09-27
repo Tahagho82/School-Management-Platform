@@ -42,6 +42,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         studentProfile: true,
         teacherProfile: true,
         counselorProfile: true,
+        parentProfile: true,
       },
     });
 

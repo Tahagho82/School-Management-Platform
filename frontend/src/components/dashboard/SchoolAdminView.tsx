@@ -59,6 +59,7 @@ import { TimetableManagementView } from './TimetableManagementView';
 import { CalendarView } from './CalendarView';
 import { AttendanceManagementView } from './AttendanceManagementView';
 import { AcademicOperationsView } from './AcademicOperationsView';
+import { LmsWorkspaceView } from './LmsWorkspaceView';
 
 export function SchoolAdminView({
   activeTab,
@@ -2023,6 +2024,17 @@ export function SchoolAdminView({
       {/* View: Attendance Management (Phase 10) */}
       {activeTab === 'attendance' && (
         <AttendanceManagementView />
+      )}
+
+      {/* View: LMS Management (Phase 14) */}
+      {activeTab === 'lms' && (
+        <LmsWorkspaceView
+          userRole="SCHOOL_ADMIN"
+          onOpenStudent360={(id) => {
+            setStudent360Id(id);
+            setIsStudent360Open(true);
+          }}
+        />
       )}
 
       {/* User Creation Modal (SCHOOL_ADMIN) */}

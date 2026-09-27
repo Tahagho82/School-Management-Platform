@@ -24,4 +24,12 @@ export class UpdateAssignmentDto {
   @IsOptional()
   @IsString()
   courseId?: string;
+
+  @IsOptional()
+  @IsString()
+  workspaceId?: string;
+
+  @IsOptional()
+  @IsString()
+  lessonId?: string;
 }

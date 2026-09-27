@@ -43,6 +43,8 @@ export class AssignmentsService {
         classId: dto.classId,
         teacherId: teacherProfileId,
         courseId: dto.courseId,
+        workspaceId: dto.workspaceId || undefined,
+        lessonId: dto.lessonId || undefined,
         status: dto.status || 'PUBLISHED',
         dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
       },
@@ -365,6 +367,8 @@ export class AssignmentsService {
         status: dto.status,
         classId: dto.classId,
         courseId: dto.courseId,
+        workspaceId: dto.workspaceId !== undefined ? dto.workspaceId : undefined,
+        lessonId: dto.lessonId !== undefined ? dto.lessonId : undefined,
       },
       include: {
         class: true,
