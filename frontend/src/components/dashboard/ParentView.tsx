@@ -43,6 +43,7 @@ import { CalendarView } from './CalendarView';
 import { StudentAttendanceView } from './StudentAttendanceView';
 import { LmsWorkspaceView } from './LmsWorkspaceView';
 import { Modal } from '../ui/Modal';
+import { ChatConsultationModal } from '../chat/ChatConsultationModal';
 
 export function ParentView({
   activeTab,
@@ -1013,69 +1014,11 @@ export function ParentView({
         </>
       )}
 
-      {/* Contact School & Counselor Modal */}
-      <Modal
+      {/* Chat Consultation Modal */}
+      <ChatConsultationModal
         isOpen={isContactModalOpen}
         onClose={() => setIsContactModalOpen(false)}
-        title={`ارتباط و ارسال پیام به مدرسه و مشاور (${selectedChild?.fullName})`}
-      >
-        <form onSubmit={handleSendMessage} className="space-y-4 text-xs">
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">گیرنده پیام</label>
-            <select
-              value={contactForm.recipientType}
-              onChange={(e) => setContactForm({ ...contactForm, recipientType: e.target.value })}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
-            >
-              <option value="COUNSELOR">مشاور تحصیلی فرزند ({overview?.student?.counselor?.name || 'مشاور مدرسه'})</option>
-              <option value="SCHOOL_ADMIN">معاون آموزشی / مدیریت مدرسه</option>
-              <option value="TEACHER">دبیر راهنما و معلمان درس‌ها</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">موضوع پیام</label>
-            <input
-              type="text"
-              required
-              value={contactForm.subject}
-              onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
-              placeholder="مثال: پیگیری افت نمرات ریاضی / هماهنگی جلسه مشاوره حضوری"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
-            />
-          </div>
-
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">متن پیام یا درخواست</label>
-            <textarea
-              required
-              rows={4}
-              value={contactForm.message}
-              onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-              placeholder="لطفاً پیام، پرسش یا نکته مدنظر در مورد وضعیت تحصیلی و رفتاری فرزندتان را با جزئیات بنویسید..."
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setIsContactModalOpen(false)}
-              className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl font-medium hover:bg-slate-50 transition cursor-pointer"
-            >
-              انصراف
-            </button>
-            <button
-              type="submit"
-              disabled={sendingMessage}
-              className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>{sendingMessage ? 'در حال ارسال...' : 'ارسال پیام به مدرسه'}</span>
-            </button>
-          </div>
-        </form>
-      </Modal>
+      />
     </div>
   );
 }

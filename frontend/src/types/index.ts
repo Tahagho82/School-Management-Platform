@@ -626,3 +626,81 @@ export interface ChildOverviewData {
   };
 }
 
+export type ChatRequestStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CLOSED';
+
+export interface ChatTarget {
+  id: string;
+  fullName: string;
+  role: Role;
+  specialization?: string;
+  roomNumber?: string;
+}
+
+export interface ChatRequest {
+  id: string;
+  schoolId: string;
+  senderId: string;
+  receiverId: string;
+  subject: string;
+  message?: string;
+  status: ChatRequestStatus;
+  responseNote?: string;
+  createdAt: string;
+  updatedAt: string;
+  sender?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    role: Role;
+  };
+  receiver?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    role: Role;
+  };
+  chatSession?: {
+    id: string;
+    isActive: boolean;
+    lastMessageAt: string;
+  };
+}
+
+export interface ChatSessionSummary {
+  id: string;
+  title: string;
+  isActive: boolean;
+  lastMessageAt: string;
+  createdAt: string;
+  otherParticipant: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    role: Role;
+  };
+  lastMessage?: {
+    id: string;
+    content: string;
+    createdAt: string;
+    senderId: string;
+    isRead: boolean;
+  };
+}
+
+export interface ChatMessage {
+  id: string;
+  sessionId: string;
+  senderId: string;
+  content: string;
+  isRead: boolean;
+  readAt?: string;
+  createdAt: string;
+  sender?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    role: Role;
+  };
+}
+
+

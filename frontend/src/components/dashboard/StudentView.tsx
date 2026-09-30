@@ -29,6 +29,7 @@ import {
   ArrowDownRight,
   Minus,
   BarChart3,
+  MessageSquare,
 } from 'lucide-react';
 import { formatDate, getPersianDayName, translatePriority, translateAssignmentStatus } from '../../lib/utils';
 import { StudentExamView } from './StudentExamView';
@@ -37,6 +38,7 @@ import { TimetableManagementView } from './TimetableManagementView';
 import { CalendarView } from './CalendarView';
 import { StudentAttendanceView } from './StudentAttendanceView';
 import { LmsWorkspaceView } from './LmsWorkspaceView';
+import { ChatConsultationModal } from '../chat/ChatConsultationModal';
 
 export function StudentView({
   activeTab,
@@ -60,6 +62,7 @@ export function StudentView({
   // Quick work report modal
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isStudent360Open, setIsStudent360Open] = useState(false);
+  const [isChatModalOpen, setIsChatModalOpen] = useState(false);
   const [quickReport, setQuickReport] = useState<{
     date?: string;
     activity: string;
@@ -235,14 +238,24 @@ export function StudentView({
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setIsStudent360Open(true)}
-          className="px-4 py-2.5 bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer"
-        >
-          <Eye className="w-4 h-4" />
-          <span>مشاهده پرونده جامع من</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsChatModalOpen(true)}
+            className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer"
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span>گفتگو و مشاوره آنلاین</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsStudent360Open(true)}
+            className="px-4 py-2.5 bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer"
+          >
+            <Eye className="w-4 h-4" />
+            <span>مشاهده پرونده جامع من</span>
+          </button>
+        </div>
       </div>
 
       {/* Educational Analytics Quick Status (Phase 9.3) */}
@@ -1156,6 +1169,11 @@ export function StudentView({
         isOpen={isStudent360Open}
         onClose={() => setIsStudent360Open(false)}
         studentId="me"
+      />
+
+      <ChatConsultationModal
+        isOpen={isChatModalOpen}
+        onClose={() => setIsChatModalOpen(false)}
       />
     </div>
   );

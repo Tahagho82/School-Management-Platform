@@ -35,6 +35,7 @@ import {
   Filter,
   RotateCw,
   Search,
+  MessagesSquare,
 } from 'lucide-react';
 import { formatDate, getPersianDayName, translatePriority, translateWorkReportStatus, translateTaskStatus } from '../../lib/utils';
 import { ExamManagementView } from './ExamManagementView';
@@ -42,6 +43,7 @@ import { Student360Drawer } from './Student360Drawer';
 import { CounselorPlanningDrawer } from './CounselorPlanningDrawer';
 import { CalendarView } from './CalendarView';
 import { AttendanceManagementView } from './AttendanceManagementView';
+import { ChatConsultationModal } from '../chat/ChatConsultationModal';
 
 interface PlanItemForm {
   title: string;
@@ -69,6 +71,7 @@ export function CounselorView({
   const [analyticsStudents, setAnalyticsStudents] = useState<any[]>([]);
   const [planningStudentId, setPlanningStudentId] = useState<string | null>(null);
   const [isPlanningDrawerOpen, setIsPlanningDrawerOpen] = useState(false);
+  const [isChatModalOpen, setIsChatModalOpen] = useState(false);
   const [studyPlans, setStudyPlans] = useState<StudyPlan[]>([]);
   const [workReports, setWorkReports] = useState<WorkReport[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -396,6 +399,34 @@ export function CounselorView({
           icon={<CheckCircle2 className="w-5 h-5" />}
           color="amber"
         />
+      </div>
+
+      {/* Consultation Chat Requests Quick Banner */}
+      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-brand-900 rounded-2xl p-4 md:p-5 text-white shadow-md flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-white/10 backdrop-blur-xs flex items-center justify-center border border-white/20">
+            <MessagesSquare className="w-6 h-6 text-brand-300" />
+          </div>
+          <div>
+            <h3 className="text-sm md:text-base font-bold text-white flex items-center gap-2">
+              <span>کارتابل گفتگوی مستقیم و مشاوره آنلاین</span>
+              <span className="px-2 py-0.5 bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 rounded-full text-[10px] font-semibold">
+                پیام‌رسان هوشمند
+              </span>
+            </h3>
+            <p className="text-xs text-indigo-200 mt-0.5">
+              مشاهده، پذیرش و پاسخ‌گویی به درخواست‌های گفتگوی دانش‌آموزان و اولیا جهت هدایت تحصیلی
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsChatModalOpen(true)}
+          className="px-4 py-2.5 bg-white text-indigo-950 hover:bg-indigo-50 font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer"
+        >
+          <MessagesSquare className="w-4 h-4 text-brand-600" />
+          <span>مشاهده و مدیریت درخواست‌های چت</span>
+        </button>
       </div>
 
       {/* Study Plans Tab */}
@@ -1591,6 +1622,11 @@ export function CounselorView({
         onClose={() => setIsPlanningDrawerOpen(false)}
         studentId={planningStudentId}
         onPlanUpdated={fetchData}
+      />
+
+      <ChatConsultationModal
+        isOpen={isChatModalOpen}
+        onClose={() => setIsChatModalOpen(false)}
       />
     </div>
   );

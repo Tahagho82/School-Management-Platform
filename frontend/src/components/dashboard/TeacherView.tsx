@@ -31,6 +31,7 @@ import {
   ChevronUp,
   Search,
   Filter,
+  MessagesSquare,
 } from 'lucide-react';
 import { translateTaskStatus, translateAssignmentStatus, formatDate } from '../../lib/utils';
 import { ExamManagementView } from './ExamManagementView';
@@ -40,6 +41,7 @@ import { TimetableManagementView } from './TimetableManagementView';
 import { CalendarView } from './CalendarView';
 import { AttendanceManagementView } from './AttendanceManagementView';
 import { LmsWorkspaceView } from './LmsWorkspaceView';
+import { ChatConsultationModal } from '../chat/ChatConsultationModal';
 
 export function TeacherView({
   activeTab,
@@ -59,6 +61,7 @@ export function TeacherView({
   // Student 360 Drawer state
   const [student360Id, setStudent360Id] = useState<string | null>(null);
   const [isStudent360Open, setIsStudent360Open] = useState(false);
+  const [isChatModalOpen, setIsChatModalOpen] = useState(false);
 
   const handleOpenStudent360 = (id: string) => {
     setStudent360Id(id);
@@ -261,7 +264,7 @@ export function TeacherView({
       {activeTab === 'overview' && (
         <div className="space-y-6">
           {/* Quick Actions Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             <button
               type="button"
               onClick={() => onTabChange?.('attendance')}
@@ -320,6 +323,21 @@ export function TeacherView({
               </div>
               <h4 className="font-bold text-xs text-slate-800">تحلیل و پایش آموزشی</h4>
               <p className="text-[10px] text-slate-400 mt-0.5">میانگین و پیشرفت دروس</p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsChatModalOpen(true)}
+              className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-teal-300 hover:shadow-xs transition text-right group cursor-pointer"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 rounded-xl bg-teal-50 text-teal-700 group-hover:scale-105 transition-transform">
+                  <MessagesSquare className="w-5 h-5" />
+                </div>
+                <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+              </div>
+              <h4 className="font-bold text-xs text-slate-800">گفتگو و رفع اشکال</h4>
+              <p className="text-[10px] text-slate-400 mt-0.5">درخواست‌های چت دانش‌آموزان</p>
             </button>
           </div>
 
@@ -931,6 +949,11 @@ export function TeacherView({
         isOpen={isStudent360Open}
         onClose={() => setIsStudent360Open(false)}
         studentId={student360Id}
+      />
+
+      <ChatConsultationModal
+        isOpen={isChatModalOpen}
+        onClose={() => setIsChatModalOpen(false)}
       />
     </div>
   );

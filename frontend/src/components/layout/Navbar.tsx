@@ -1,10 +1,10 @@
 'use client';
-
-import React from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../../lib/auth-context';
 import { translateRole } from '../../lib/utils';
-import { LogOut, School, User as UserIcon, Menu, X } from 'lucide-react';
+import { LogOut, School, User as UserIcon, Menu, X, MessagesSquare } from 'lucide-react';
 import { NotificationBell } from '../notifications/NotificationBell';
+import { ChatConsultationModal } from '../chat/ChatConsultationModal';
 
 interface NavbarProps {
   onToggleMobileMenu?: () => void;
@@ -13,6 +13,7 @@ interface NavbarProps {
 
 export function Navbar({ onToggleMobileMenu, isMobileMenuOpen }: NavbarProps) {
   const { user, role, logout } = useAuth();
+  const [isChatModalOpen, setIsChatModalOpen] = useState(false);
 
   if (!user) return null;
 
@@ -47,6 +48,16 @@ export function Navbar({ onToggleMobileMenu, isMobileMenuOpen }: NavbarProps) {
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        {/* Chat / Consultation Button */}
+        <button
+          type="button"
+          onClick={() => setIsChatModalOpen(true)}
+          title="سامانه گفتگوی مستقیم و مشاوره آنلاین"
+          className="p-1.5 sm:p-2 text-slate-500 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition cursor-pointer relative"
+        >
+          <MessagesSquare className="w-5 h-5" />
+        </button>
+
         {/* Notification Bell */}
         <NotificationBell />
 
@@ -75,6 +86,11 @@ export function Navbar({ onToggleMobileMenu, isMobileMenuOpen }: NavbarProps) {
           <span className="hidden sm:inline">خروج</span>
         </button>
       </div>
+
+      <ChatConsultationModal
+        isOpen={isChatModalOpen}
+        onClose={() => setIsChatModalOpen(false)}
+      />
     </header>
   );
 }

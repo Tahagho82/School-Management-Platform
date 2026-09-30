@@ -26,6 +26,7 @@ import { SchedulingModule } from './modules/scheduling/scheduling.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
 import { AcademicYearsModule } from './modules/academic-years/academic-years.module';
 import { LmsModule } from './modules/lms/lms.module';
+import { ChatModule } from './modules/chat/chat.module';
 
 @Module({
   imports: [
@@ -68,6 +69,7 @@ import { LmsModule } from './modules/lms/lms.module';
     SchedulingModule,
     AttendanceModule,
     LmsModule,
+    ChatModule,
   ],
   providers: [
     {
