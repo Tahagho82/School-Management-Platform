@@ -40,6 +40,8 @@ import {
   Layers,
   BookOpen,
   FileCheck,
+  Download,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { translateRole, translateTaskStatus, translatePriority, formatDate } from '../../lib/utils';
 import { FilterBar, FilterChip } from '../ui/FilterBar';
@@ -48,7 +50,13 @@ import { DetailDrawer, DetailItem } from '../ui/DetailDrawer';
 import { ExamManagementView } from './ExamManagementView';
 import { CalendarView } from './CalendarView';
 
-export function SuperAdminView({ activeTab }: { activeTab: string }) {
+export function SuperAdminView({
+  activeTab,
+  onTabChange,
+}: {
+  activeTab: string;
+  onTabChange?: (tab: string) => void;
+}) {
   const [stats, setStats] = useState<any>(null);
   const [schools, setSchools] = useState<School[]>([]);
   const [users, setUsers] = useState<User[]>([]);
@@ -527,6 +535,56 @@ export function SuperAdminView({ activeTab }: { activeTab: string }) {
     },
   ];
 
+  const exportToCsv = (filename: string, headers: string[], rows: (string | number)[][]) => {
+    const csvContent =
+      '\uFEFF' +
+      [headers.join(','), ...rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))].join(
+        '\n'
+      );
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportSchools = () => {
+    const headers = ['نام مدرسه', 'کد اختصاصی', 'تعداد دانش‌آموز', 'سقف دانش‌آموز', 'تعداد دبیر', 'سقف دبیر', 'کلاس‌ها', 'وضعیت', 'تاریخ ثبت'];
+    const rows = filteredSchools.map((s) => [
+      s.name,
+      s.code,
+      s.stats?.studentCount || 0,
+      s.maxStudents,
+      s.stats?.teacherCount || 0,
+      s.maxTeachers,
+      s.stats?.classesCount || 0,
+      s.isActive ? 'فعال' : 'غیرفعال',
+      formatDate(s.createdAt),
+    ]);
+    exportToCsv('لیست-مدارس', headers, rows);
+    toast.success('خروجی اکسل مدارس با موفقیت ایجاد و دانلود شد');
+  };
+
+  const handleExportUsers = () => {
+    const headers = ['نام و نام خانوادگی', 'نام کاربری', 'نقش', 'کد ملی', 'تلفن', 'مدرسه', 'وضعیت', 'تاریخ عضویت'];
+    const rows = filteredUsers.map((u) => [
+      `${u.firstName} ${u.lastName}`,
+      u.username,
+      translateRole(u.role),
+      u.nationalCode || '—',
+      u.phone || '—',
+      u.school?.name || 'سراسری',
+      u.isActive ? 'فعال' : 'غیرفعال',
+      formatDate(u.createdAt),
+    ]);
+    exportToCsv('لیست-کاربران', headers, rows);
+    toast.success('خروجی اکسل کاربران با موفقیت ایجاد و دانلود شد');
+  };
+
   if (loading && !stats) {
     return <DashboardSkeleton />;
   }
@@ -573,16 +631,26 @@ export function SuperAdminView({ activeTab }: { activeTab: string }) {
                 تعریف سقف ظرفیت دانش‌آموزان و معلمان برای هر مدرسه به صورت مستقل
               </p>
             </div>
-            <button
-              onClick={() => {
-                setFormError(null);
-                setIsSchoolModalOpen(true);
-              }}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold transition shadow-sm"
-            >
-              <Plus className="w-4 h-4" />
-              <span>ثبت مدرسه جدید</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleExportSchools}
+                className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition border border-slate-200"
+                title="دانلود خروجی اکسل از لیست مدارس"
+              >
+                <Download className="w-4 h-4 text-slate-500" />
+                <span>خروجی اکسل</span>
+              </button>
+              <button
+                onClick={() => {
+                  setFormError(null);
+                  setIsSchoolModalOpen(true);
+                }}
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold transition shadow-sm"
+              >
+                <Plus className="w-4 h-4" />
+                <span>ثبت مدرسه جدید</span>
+              </button>
+            </div>
           </div>
 
           {/* Schools FilterBar */}
@@ -683,8 +751,25 @@ export function SuperAdminView({ activeTab }: { activeTab: string }) {
                       </td>
                       <td className="p-3.5 font-mono text-slate-600">{s.code}</td>
                       <td className="p-3.5">
-                        <span className="font-bold text-slate-700">{s.stats?.studentCount || 0}</span>
-                        <span className="text-slate-400"> / {s.maxStudents}</span>
+                        {(() => {
+                          const count = s.stats?.studentCount || 0;
+                          const ratio = s.maxStudents > 0 ? (count / s.maxStudents) * 100 : 0;
+                          return (
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="font-bold text-slate-700">{count}</span>
+                              <span className="text-slate-400"> / {s.maxStudents}</span>
+                              {ratio >= 95 ? (
+                                <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                  تکمیل ظرفیت
+                                </span>
+                              ) : ratio >= 80 ? (
+                                <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                  نزدیک به تکمیل
+                                </span>
+                              ) : null}
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="p-3.5">
                         <span className="font-bold text-slate-700">{s.stats?.teacherCount || 0}</span>
@@ -771,6 +856,14 @@ export function SuperAdminView({ activeTab }: { activeTab: string }) {
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                onClick={handleExportUsers}
+                className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition border border-slate-200"
+                title="دانلود خروجی اکسل از لیست کاربران"
+              >
+                <Download className="w-4 h-4 text-slate-500" />
+                <span>خروجی اکسل</span>
+              </button>
               <button
                 onClick={() => {
                   setFormError(null);

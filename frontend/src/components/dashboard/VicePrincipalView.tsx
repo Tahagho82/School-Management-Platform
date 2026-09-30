@@ -19,7 +19,13 @@ import { AttendanceManagementView } from './AttendanceManagementView';
 import { AcademicOperationsView } from './AcademicOperationsView';
 import { LmsWorkspaceView } from './LmsWorkspaceView';
 
-export function VicePrincipalView({ activeTab }: { activeTab: string }) {
+export function VicePrincipalView({
+  activeTab,
+  onTabChange,
+}: {
+  activeTab: string;
+  onTabChange?: (tab: string) => void;
+}) {
   const [student360Id, setStudent360Id] = useState<string | null>(null);
   const [isStudent360Open, setIsStudent360Open] = useState(false);
   const [stats, setStats] = useState<any>(null);
@@ -106,6 +112,51 @@ export function VicePrincipalView({ activeTab }: { activeTab: string }) {
           color="amber"
         />
       </div>
+
+      {/* Executive Quick Actions */}
+      {activeTab === 'overview' && onTabChange && (
+        <div className="bg-gradient-to-r from-slate-900 to-indigo-950 rounded-2xl p-4 text-white shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-white/10 rounded-xl">
+              <Clock className="w-5 h-5 text-amber-400" />
+            </div>
+            <div>
+              <h4 className="font-bold text-sm text-white">دسترسی سریع نظارتی معاونت</h4>
+              <p className="text-[11px] text-slate-300">بررسی سریع فرایندهای آموزشی، تقویم و حضور و غیاب امروز</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={() => onTabChange('attendance')}
+              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition border border-white/10 flex items-center gap-1.5"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <span>پایش حضور و غیاب</span>
+            </button>
+            <button
+              onClick={() => onTabChange('schedules')}
+              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition border border-white/10 flex items-center gap-1.5"
+            >
+              <Layers className="w-3.5 h-3.5 text-sky-400" />
+              <span>برنامه کلاسی</span>
+            </button>
+            <button
+              onClick={() => onTabChange('lms')}
+              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition border border-white/10 flex items-center gap-1.5"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-purple-400" />
+              <span>فضای یادگیری LMS</span>
+            </button>
+            <button
+              onClick={() => onTabChange('academic-years')}
+              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition border border-white/10 flex items-center gap-1.5"
+            >
+              <GraduationCap className="w-3.5 h-3.5 text-amber-400" />
+              <span>ساختار آموزشی</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Classes list */}
       {(activeTab === 'classes' || activeTab === 'overview') && (

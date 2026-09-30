@@ -41,19 +41,19 @@ export default function DashboardPage() {
   const renderRoleDashboard = () => {
     switch (role) {
       case 'SUPER_ADMIN':
-        return <SuperAdminView activeTab={activeTab} />;
+        return <SuperAdminView activeTab={activeTab} onTabChange={setActiveTab} />;
       case 'SCHOOL_ADMIN':
         return <SchoolAdminView activeTab={activeTab} onTabChange={setActiveTab} />;
       case 'VICE_PRINCIPAL':
-        return <VicePrincipalView activeTab={activeTab} />;
+        return <VicePrincipalView activeTab={activeTab} onTabChange={setActiveTab} />;
       case 'TEACHER':
         return <TeacherView activeTab={activeTab} onTabChange={setActiveTab} />;
       case 'COUNSELOR':
-        return <CounselorView activeTab={activeTab} />;
+        return <CounselorView activeTab={activeTab} onTabChange={setActiveTab} />;
       case 'STUDENT':
-        return <StudentView activeTab={activeTab} />;
+        return <StudentView activeTab={activeTab} onTabChange={setActiveTab} />;
       case 'PARENT':
-        return <ParentView activeTab={activeTab} />;
+        return <ParentView activeTab={activeTab} onTabChange={setActiveTab} />;
       default:
         return <div>نقش کاربری ناشناخته است</div>;
     }

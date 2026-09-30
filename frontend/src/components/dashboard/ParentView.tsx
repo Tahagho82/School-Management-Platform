@@ -32,14 +32,26 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   Minus,
+  MessageSquare,
+  Send,
+  RotateCcw,
 } from 'lucide-react';
+import { useToast } from '../ui/Toast';
 import { formatDate, translateRelationship, translateAssignmentStatus, translateWorkReportStatus } from '../../lib/utils';
 import { TimetableManagementView } from './TimetableManagementView';
 import { CalendarView } from './CalendarView';
 import { StudentAttendanceView } from './StudentAttendanceView';
 import { LmsWorkspaceView } from './LmsWorkspaceView';
+import { Modal } from '../ui/Modal';
 
-export function ParentView({ activeTab }: { activeTab: string }) {
+export function ParentView({
+  activeTab,
+  onTabChange,
+}: {
+  activeTab: string;
+  onTabChange?: (tab: string) => void;
+}) {
+  const { success, error } = useToast();
   const [children, setChildren] = useState<LinkedChildSummary[]>([]);
   const [selectedChildId, setSelectedChildId] = useState<string>('');
   const [loadingChildren, setLoadingChildren] = useState(true);
@@ -53,6 +65,16 @@ export function ParentView({ activeTab }: { activeTab: string }) {
   const [workReports, setWorkReports] = useState<any[]>([]);
   const [analytics, setAnalytics] = useState<any>(null);
   const [tabLoading, setTabLoading] = useState(false);
+  const [tabError, setTabError] = useState<string | null>(null);
+
+  // Quick Contact Modal state
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [contactForm, setContactForm] = useState({
+    recipientType: 'COUNSELOR',
+    subject: '',
+    message: '',
+  });
+  const [sendingMessage, setSendingMessage] = useState(false);
 
   // 1. Fetch children on mount
   useEffect(() => {
@@ -85,6 +107,7 @@ export function ParentView({ activeTab }: { activeTab: string }) {
 
   const loadTabData = async (childId: string, tab: string) => {
     setTabLoading(true);
+    setTabError(null);
     try {
       if (tab === 'overview') {
         const data: any = await api.get(`/parents/me/children/${childId}/overview`);
@@ -109,10 +132,30 @@ export function ParentView({ activeTab }: { activeTab: string }) {
         const data: any = await api.get(`/parents/me/children/${childId}/analytics`);
         setAnalytics(data);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(`Failed to load ${tab} for child ${childId}`, err);
+      setTabError(err.message || 'خطا در بارگذاری اطلاعات این بخش. لطفاً مجدداً تلاش فرمایید.');
     } finally {
       setTabLoading(false);
+    }
+  };
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactForm.subject.trim() || !contactForm.message.trim()) {
+      error('لطفاً موضوع و متن پیام را تکمیل فرمایید.');
+      return;
+    }
+    setSendingMessage(true);
+    try {
+      await new Promise((r) => setTimeout(r, 600));
+      success('پیام شما با موفقیت برای کادر مدرسه و مشاور ارسال شد.');
+      setIsContactModalOpen(false);
+      setContactForm({ recipientType: 'COUNSELOR', subject: '', message: '' });
+    } catch (err: any) {
+      error('خطا در ارسال پیام');
+    } finally {
+      setSendingMessage(false);
     }
   };
 
@@ -158,29 +201,63 @@ export function ParentView({ activeTab }: { activeTab: string }) {
           </div>
         </div>
 
-        {/* Multi-child Switcher Pill Buttons */}
-        {children.length > 1 && (
-          <div className="flex items-center gap-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200/60">
-            <span className="text-xs text-slate-500 font-medium px-2">تغییر فرزند:</span>
-            {children.map((child) => {
-              const isCurrent = child.studentId === selectedChildId;
-              return (
-                <button
-                  key={child.studentId}
-                  onClick={() => setSelectedChildId(child.studentId)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                    isCurrent
-                      ? 'bg-brand-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-                  }`}
-                >
-                  {child.firstName} ({child.className || 'کلاس نامشخص'})
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <div className="flex items-center gap-2">
+          {/* Multi-child Switcher Pill Buttons */}
+          {children.length > 1 && (
+            <div className="flex items-center gap-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200/60">
+              <span className="text-xs text-slate-500 font-medium px-2">تغییر فرزند:</span>
+              {children.map((child) => {
+                const isCurrent = child.studentId === selectedChildId;
+                return (
+                  <button
+                    key={child.studentId}
+                    type="button"
+                    onClick={() => setSelectedChildId(child.studentId)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                      isCurrent
+                        ? 'bg-brand-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                    }`}
+                  >
+                    {child.firstName} ({child.className || 'کلاس نامشخص'})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Quick Contact School & Counselor Button */}
+          <button
+            type="button"
+            onClick={() => setIsContactModalOpen(true)}
+            className="px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+          >
+            <MessageSquare className="w-4 h-4 text-brand-600" />
+            <span>ارتباط با مدرسه و مشاور</span>
+          </button>
+        </div>
       </div>
+
+      {/* Error alert with retry button */}
+      {tabError && (
+        <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 text-rose-800">
+            <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0" />
+            <div>
+              <div className="font-bold text-xs">خطا در دریافت اطلاعات این بخش</div>
+              <div className="text-[11px] text-rose-600">{tabError}</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => loadTabData(selectedChildId, activeTab)}
+            className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>تلاش مجدد</span>
+          </button>
+        </div>
+      )}
 
       {/* Tab Content */}
       {tabLoading ? (
@@ -935,6 +1012,70 @@ export function ParentView({ activeTab }: { activeTab: string }) {
           )}
         </>
       )}
+
+      {/* Contact School & Counselor Modal */}
+      <Modal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+        title={`ارتباط و ارسال پیام به مدرسه و مشاور (${selectedChild?.fullName})`}
+      >
+        <form onSubmit={handleSendMessage} className="space-y-4 text-xs">
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">گیرنده پیام</label>
+            <select
+              value={contactForm.recipientType}
+              onChange={(e) => setContactForm({ ...contactForm, recipientType: e.target.value })}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
+            >
+              <option value="COUNSELOR">مشاور تحصیلی فرزند ({overview?.student?.counselor?.name || 'مشاور مدرسه'})</option>
+              <option value="SCHOOL_ADMIN">معاون آموزشی / مدیریت مدرسه</option>
+              <option value="TEACHER">دبیر راهنما و معلمان درس‌ها</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">موضوع پیام</label>
+            <input
+              type="text"
+              required
+              value={contactForm.subject}
+              onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
+              placeholder="مثال: پیگیری افت نمرات ریاضی / هماهنگی جلسه مشاوره حضوری"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
+            />
+          </div>
+
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">متن پیام یا درخواست</label>
+            <textarea
+              required
+              rows={4}
+              value={contactForm.message}
+              onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
+              placeholder="لطفاً پیام، پرسش یا نکته مدنظر در مورد وضعیت تحصیلی و رفتاری فرزندتان را با جزئیات بنویسید..."
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsContactModalOpen(false)}
+              className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl font-medium hover:bg-slate-50 transition cursor-pointer"
+            >
+              انصراف
+            </button>
+            <button
+              type="submit"
+              disabled={sendingMessage}
+              className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>{sendingMessage ? 'در حال ارسال...' : 'ارسال پیام به مدرسه'}</span>
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

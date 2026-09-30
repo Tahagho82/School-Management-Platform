@@ -27,6 +27,10 @@ import {
   UserCheck,
   CalendarDays,
   ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  Search,
+  Filter,
 } from 'lucide-react';
 import { translateTaskStatus, translateAssignmentStatus, formatDate } from '../../lib/utils';
 import { ExamManagementView } from './ExamManagementView';
@@ -98,6 +102,9 @@ export function TeacherView({
   // Grade modal
   const [selectedSubmission, setSelectedSubmission] = useState<AssignmentSubmission | null>(null);
   const [gradeData, setGradeData] = useState({ score: 20, feedback: '', status: 'REVIEWED' });
+  const [expandedSubmissions, setExpandedSubmissions] = useState<Record<string, boolean>>({});
+  const [submissionFilter, setSubmissionFilter] = useState<'ALL' | 'UNGRADED' | 'GRADED'>('ALL');
+  const [submissionSearch, setSubmissionSearch] = useState('');
 
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -542,63 +549,130 @@ export function TeacherView({
                   </div>
                 </div>
 
-                {/* Submissions list */}
+                {/* Submissions list with Accordion, Filter & Search */}
                 <div className="pt-3 border-t border-slate-100">
-                  <div className="text-xs font-bold text-slate-700 mb-2 flex items-center gap-2">
-                    <FileCheck className="w-4 h-4 text-brand-600" />
-                    پاسخ‌های ارسال شده ({a.submissions?.length || 0})
+                  <div className="flex items-center justify-between mb-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedSubmissions((prev) => ({
+                          ...prev,
+                          [a.id]: !prev[a.id],
+                        }))
+                      }
+                      className="text-xs font-bold text-slate-700 flex items-center gap-2 hover:text-brand-600 transition"
+                    >
+                      <FileCheck className="w-4 h-4 text-brand-600" />
+                      <span>پاسخ‌های ارسال شده ({a.submissions?.length || 0})</span>
+                      {expandedSubmissions[a.id] ? (
+                        <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                      )}
+                    </button>
+                    {a.submissions && a.submissions.length > 0 && (
+                      <span className="text-[11px] text-slate-400">
+                        {a.submissions.filter((s) => s.score !== null && s.score !== undefined).length} تصحیح‌شده از {a.submissions.length}
+                      </span>
+                    )}
                   </div>
 
-                  {a.submissions && a.submissions.length > 0 ? (
-                    <div className="space-y-2">
-                      {a.submissions.map((sub) => {
-                        const statusInfo = translateAssignmentStatus(sub.status);
-                        return (
-                          <div
-                            key={sub.id}
-                            className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs"
-                          >
-                            <div>
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-bold text-slate-800">
-                                  {sub.student?.user?.firstName} {sub.student?.user?.lastName}
-                                </span>
+                  {expandedSubmissions[a.id] && (
+                    <div className="space-y-3 mt-3">
+                      {a.submissions && a.submissions.length > 0 ? (
+                        <>
+                          {/* Submissions Filter Toolbar */}
+                          <div className="flex flex-wrap items-center justify-between gap-2 p-2 bg-slate-50 rounded-xl border border-slate-200/80">
+                            <div className="flex items-center gap-1">
+                              {(['ALL', 'UNGRADED', 'GRADED'] as const).map((mode) => (
                                 <button
+                                  key={mode}
                                   type="button"
-                                  onClick={() => handleOpenStudent360(sub.studentId || sub.student?.id || '')}
-                                  className="p-1 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded transition cursor-pointer"
-                                  title="مشاهده پرونده جامع ۳۶۰° دانش‌آموز"
+                                  onClick={() => setSubmissionFilter(mode)}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                                    submissionFilter === mode
+                                      ? 'bg-white text-brand-600 shadow-2xs border border-slate-200'
+                                      : 'text-slate-500 hover:text-slate-800'
+                                  }`}
                                 >
-                                  <Eye className="w-3.5 h-3.5" />
+                                  {mode === 'ALL' ? 'همه' : mode === 'UNGRADED' ? 'در انتظار نمره' : 'نمره‌دهی شده'}
                                 </button>
-                              </div>
-                              <p className="text-slate-600 text-[11px] mt-1 line-clamp-1">{sub.content}</p>
+                              ))}
                             </div>
-                            <div className="flex items-center gap-3">
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusInfo.bg} ${statusInfo.textCol}`}>
-                                {statusInfo.text}
-                              </span>
-                              {sub.score !== null && sub.score !== undefined && (
-                                <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
-                                  نمره: {sub.score} / ۲۰
-                                </span>
-                              )}
-                              <button
-                                onClick={() => {
-                                  setSelectedSubmission(sub);
-                                  setGradeData({ score: sub.score ?? 18, feedback: sub.feedback ?? '', status: 'GRADED' });
-                                }}
-                                className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-lg font-bold text-[11px] transition"
-                              >
-                                ثبت نمره و بازخورد
-                              </button>
+                            <div className="relative">
+                              <input
+                                type="text"
+                                placeholder="جستجوی دانش‌آموز..."
+                                value={submissionSearch}
+                                onChange={(e) => setSubmissionSearch(e.target.value)}
+                                className="pr-7 pl-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] focus:outline-none focus:ring-1 focus:ring-brand-500 w-40"
+                              />
+                              <Search className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1.5" />
                             </div>
                           </div>
-                        );
-                      })}
+
+                          <div className="space-y-2">
+                            {a.submissions
+                              .filter((sub) => {
+                                if (submissionFilter === 'UNGRADED' && sub.score !== null && sub.score !== undefined) return false;
+                                if (submissionFilter === 'GRADED' && (sub.score === null || sub.score === undefined)) return false;
+                                if (submissionSearch) {
+                                  const name = `${sub.student?.user?.firstName || ''} ${sub.student?.user?.lastName || ''}`.toLowerCase();
+                                  if (!name.includes(submissionSearch.toLowerCase().trim())) return false;
+                                }
+                                return true;
+                              })
+                              .map((sub) => {
+                                const statusInfo = translateAssignmentStatus(sub.status);
+                                return (
+                                  <div
+                                    key={sub.id}
+                                    className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs"
+                                  >
+                                    <div>
+                                      <div className="flex items-center gap-1.5">
+                                        <span className="font-bold text-slate-800">
+                                          {sub.student?.user?.firstName} {sub.student?.user?.lastName}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleOpenStudent360(sub.studentId || sub.student?.id || '')}
+                                          className="p-1 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded transition cursor-pointer"
+                                          title="مشاهده پرونده جامع ۳۶۰° دانش‌آموز"
+                                        >
+                                          <Eye className="w-3.5 h-3.5" />
+                                        </button>
+                                      </div>
+                                      <p className="text-slate-600 text-[11px] mt-1 line-clamp-1">{sub.content}</p>
+                                    </div>
+                                    <div className="flex items-center gap-3">
+                                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusInfo.bg} ${statusInfo.textCol}`}>
+                                        {statusInfo.text}
+                                      </span>
+                                      {sub.score !== null && sub.score !== undefined && (
+                                        <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                                          نمره: {sub.score} / ۲۰
+                                        </span>
+                                      )}
+                                      <button
+                                        onClick={() => {
+                                          setSelectedSubmission(sub);
+                                          setGradeData({ score: sub.score ?? 18, feedback: sub.feedback ?? '', status: 'GRADED' });
+                                        }}
+                                        className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-lg font-bold text-[11px] transition shadow-2xs"
+                                      >
+                                        ثبت نمره و بازخورد
+                                      </button>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                          </div>
+                        </>
+                      ) : (
+                        <p className="text-xs text-slate-400 italic">هنوز پاسخی برای این تکلیف ارسال نشده است.</p>
+                      )}
                     </div>
-                  ) : (
-                    <p className="text-xs text-slate-400 italic">هنوز پاسخی برای این تکلیف ارسال نشده است.</p>
                   )}
                 </div>
               </div>

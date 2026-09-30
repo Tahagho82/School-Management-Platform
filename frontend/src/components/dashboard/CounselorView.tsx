@@ -34,6 +34,7 @@ import {
   BarChart3,
   Filter,
   RotateCw,
+  Search,
 } from 'lucide-react';
 import { formatDate, getPersianDayName, translatePriority, translateWorkReportStatus, translateTaskStatus } from '../../lib/utils';
 import { ExamManagementView } from './ExamManagementView';
@@ -52,7 +53,13 @@ interface PlanItemForm {
   priority: TaskPriority;
 }
 
-export function CounselorView({ activeTab }: { activeTab: string }) {
+export function CounselorView({
+  activeTab,
+  onTabChange,
+}: {
+  activeTab: string;
+  onTabChange?: (tab: string) => void;
+}) {
   const [stats, setStats] = useState<any>(null);
   const [mgmtData, setMgmtData] = useState<any>(null);
   const [timeRange, setTimeRange] = useState<string>('all_time');
@@ -87,6 +94,7 @@ export function CounselorView({ activeTab }: { activeTab: string }) {
   const [isProgressModalOpen, setIsProgressModalOpen] = useState(false);
   const [progressLoading, setProgressLoading] = useState(false);
   const [filterStatus, setFilterStatus] = useState<'all' | 'needs_attention' | 'good_progress'>('all');
+  const [studentSearchQuery, setStudentSearchQuery] = useState('');
   const [student360Id, setStudent360Id] = useState<string | null>(null);
   const [isStudent360Open, setIsStudent360Open] = useState(false);
 
@@ -669,7 +677,17 @@ export function CounselorView({ activeTab }: { activeTab: string }) {
               <h3 className="font-bold text-slate-800 text-base">فهرست دانش‌آموزان تحت پوشش هدایت تحصیلی</h3>
               <p className="text-xs text-slate-400 mt-0.5">پایش مستمر پیشرفت تحصیلی و مشاوره‌ای (v1.0.1)</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="جستجوی نام دانش‌آموز..."
+                  value={studentSearchQuery}
+                  onChange={(e) => setStudentSearchQuery(e.target.value)}
+                  className="pr-8 pl-3 py-1 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-brand-500 w-44"
+                />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2" />
+              </div>
               <button
                 onClick={() => setFilterStatus('all')}
                 className={`px-3 py-1 rounded-xl text-xs font-bold transition ${
@@ -705,6 +723,12 @@ export function CounselorView({ activeTab }: { activeTab: string }) {
           <div className="p-5 grid sm:grid-cols-2 md:grid-cols-3 gap-4">
             {students
               .filter((st) => {
+                if (studentSearchQuery) {
+                  const q = studentSearchQuery.toLowerCase().trim();
+                  const name = `${st.firstName} ${st.lastName}`.toLowerCase();
+                  const code = st.nationalCode || '';
+                  if (!name.includes(q) && !code.includes(q)) return false;
+                }
                 const statInfo = stats?.studentsList?.find((s: any) => s.id === st.studentProfile?.id);
                 if (filterStatus === 'needs_attention') return statInfo?.needsAttention;
                 if (filterStatus === 'good_progress') return statInfo && !statInfo.needsAttention;
@@ -1111,6 +1135,70 @@ export function CounselorView({ activeTab }: { activeTab: string }) {
               placeholder="مثال: برنامه تثبیت مباحث مشتق و مثلثات هفته اول مهر"
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
+          </div>
+
+          {/* Quick Template Presets */}
+          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
+            <span className="block font-bold text-slate-700 text-[11px]">قالب‌های آماده هوشمند برنامه (تکمیل خودکار دروس):</span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setNewPlan((prev) => ({
+                    ...prev,
+                    title: 'برنامه راهبردی کنکور - رشته ریاضی و فیزیک',
+                    notes: 'تمرکز بر تست‌زنی مباحث حسابان و فیزیک پایه',
+                    items: [
+                      { title: 'مطالعه و تست مبحث مشتق و کاربرد مشتق', subject: 'حسابان', activityType: 'تست‌زنی', dayOfWeek: 0, scheduledTime: '16:00', durationMinutes: 90, priority: 'HIGH' },
+                      { title: 'حل مسائل دینامیک و حرکت‌شناسی', subject: 'فیزیک', activityType: 'حل تمرین', dayOfWeek: 1, scheduledTime: '17:30', durationMinutes: 90, priority: 'HIGH' },
+                      { title: 'تست تعادل‌های شیمیایی و اسید و باز', subject: 'شیمی', activityType: 'تست‌زنی', dayOfWeek: 2, scheduledTime: '16:00', durationMinutes: 75, priority: 'MEDIUM' },
+                      { title: 'مرور و حل تست هندسه تحلیلی', subject: 'هندسه', activityType: 'مرور', dayOfWeek: 3, scheduledTime: '18:00', durationMinutes: 60, priority: 'MEDIUM' },
+                    ],
+                  }));
+                }}
+                className="px-2.5 py-1 bg-white hover:bg-brand-50 border border-slate-200 text-slate-700 hover:text-brand-600 rounded-lg font-bold text-[11px] transition shadow-2xs"
+              >
+                📐 رشته ریاضی
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewPlan((prev) => ({
+                    ...prev,
+                    title: 'برنامه جامع مطالعاتی - رشته علوم تجربی',
+                    notes: 'برنامه‌ریزی فشرده زیست‌شناسی و شیمی',
+                    items: [
+                      { title: 'مطالعه مفهومی ژنتیک و حل تست ترکیبی', subject: 'زیست‌شناسی', activityType: 'تست‌زنی', dayOfWeek: 0, scheduledTime: '16:00', durationMinutes: 100, priority: 'HIGH' },
+                      { title: 'مباحث شیمی آلی و استوکیومتری', subject: 'شیمی', activityType: 'حل مسئله', dayOfWeek: 1, scheduledTime: '17:00', durationMinutes: 80, priority: 'HIGH' },
+                      { title: 'الکتریسیته ساکن و جاری', subject: 'فیزیک', activityType: 'تمرین', dayOfWeek: 2, scheduledTime: '16:00', durationMinutes: 75, priority: 'MEDIUM' },
+                      { title: 'تست‌زنی تابع و مثلثات', subject: 'ریاضی تجربی', activityType: 'تست‌زنی', dayOfWeek: 3, scheduledTime: '18:00', durationMinutes: 75, priority: 'MEDIUM' },
+                    ],
+                  }));
+                }}
+                className="px-2.5 py-1 bg-white hover:bg-brand-50 border border-slate-200 text-slate-700 hover:text-brand-600 rounded-lg font-bold text-[11px] transition shadow-2xs"
+              >
+                🔬 رشته تجربی
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewPlan((prev) => ({
+                    ...prev,
+                    title: 'برنامه هفتگی رشته ادبیات و علوم انسانی',
+                    notes: 'مرور دروس اختصاصی و فنون ادبی',
+                    items: [
+                      { title: 'مطالعه و مرور عروض و قافیه', subject: 'علوم و فنون ادبی', activityType: 'مطالعه', dayOfWeek: 0, scheduledTime: '16:00', durationMinutes: 75, priority: 'HIGH' },
+                      { title: 'منطق و فلسفه کاربردی', subject: 'فلسفه و منطق', activityType: 'تست‌زنی', dayOfWeek: 1, scheduledTime: '17:30', durationMinutes: 75, priority: 'HIGH' },
+                      { title: 'ترجمه و درک مطلب عربی تخصصی', subject: 'عربی اختصاصی', activityType: 'حل تمرین', dayOfWeek: 2, scheduledTime: '16:00', durationMinutes: 60, priority: 'MEDIUM' },
+                      { title: 'مرور جامعه‌شناسی و تاریخ معاصر', subject: 'جامعه‌شناسی', activityType: 'خلاصه‌نویسی', dayOfWeek: 3, scheduledTime: '17:30', durationMinutes: 60, priority: 'MEDIUM' },
+                    ],
+                  }));
+                }}
+                className="px-2.5 py-1 bg-white hover:bg-brand-50 border border-slate-200 text-slate-700 hover:text-brand-600 rounded-lg font-bold text-[11px] transition shadow-2xs"
+              >
+                📚 رشته انسانی
+              </button>
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <PersianDatePicker

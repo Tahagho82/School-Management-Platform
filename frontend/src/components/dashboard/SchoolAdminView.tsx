@@ -125,6 +125,7 @@ export function SchoolAdminView({
   const [enrollStudentId, setEnrollStudentId] = useState('');
   const [assignTeacherId, setAssignTeacherId] = useState('');
   const [assignCourseId, setAssignCourseId] = useState('');
+  const [assignTeacherSearch, setAssignTeacherSearch] = useState('');
 
   // Task creation modal
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
@@ -2621,6 +2622,13 @@ export function SchoolAdminView({
 
               {/* Assign Teacher Form */}
               <form onSubmit={handleAssignTeacher} className="space-y-2 pt-2 border-t border-slate-100">
+                <input
+                  type="text"
+                  placeholder="جستجوی سریع نام یا تخصص دبیر..."
+                  value={assignTeacherSearch}
+                  onChange={(e) => setAssignTeacherSearch(e.target.value)}
+                  className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-brand-500"
+                />
                 <div className="grid grid-cols-2 gap-2">
                   <select
                     value={assignTeacherId}
@@ -2628,11 +2636,19 @@ export function SchoolAdminView({
                     className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 text-xs"
                   >
                     <option value="">انتخاب دبیر...</option>
-                    {teachers.map((tc) => (
-                      <option key={tc.teacherProfile?.id || tc.id} value={tc.teacherProfile?.id || tc.id}>
-                        {tc.firstName} {tc.lastName}
-                      </option>
-                    ))}
+                    {teachers
+                      .filter((tc) => {
+                        if (!assignTeacherSearch) return true;
+                        const q = assignTeacherSearch.toLowerCase().trim();
+                        const name = `${tc.firstName} ${tc.lastName}`.toLowerCase();
+                        const spec = (tc.teacherProfile?.specialization || '').toLowerCase();
+                        return name.includes(q) || spec.includes(q);
+                      })
+                      .map((tc) => (
+                        <option key={tc.teacherProfile?.id || tc.id} value={tc.teacherProfile?.id || tc.id}>
+                          {tc.firstName} {tc.lastName} {tc.teacherProfile?.specialization ? `(${tc.teacherProfile.specialization})` : ''}
+                        </option>
+                      ))}
                   </select>
                   <select
                     value={assignCourseId}
