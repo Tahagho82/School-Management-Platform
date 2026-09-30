@@ -18,7 +18,8 @@ export function Navbar({ onToggleMobileMenu, isMobileMenuOpen }: NavbarProps) {
   if (!user) return null;
 
   return (
-    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 flex items-center justify-between shadow-xs">
+    <>
+      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 flex items-center justify-between shadow-xs">
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {/* Mobile Hamburger Menu Toggle */}
         <button
@@ -86,11 +87,12 @@ export function Navbar({ onToggleMobileMenu, isMobileMenuOpen }: NavbarProps) {
           <span className="hidden sm:inline">خروج</span>
         </button>
       </div>
-
-      <ChatConsultationModal
-        isOpen={isChatModalOpen}
-        onClose={() => setIsChatModalOpen(false)}
-      />
     </header>
-  );
+
+    <ChatConsultationModal
+      isOpen={isChatModalOpen}
+      onClose={() => setIsChatModalOpen(false)}
+    />
+  </>
+);
 }

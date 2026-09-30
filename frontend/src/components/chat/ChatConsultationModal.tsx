@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
 import { useToast } from '../ui/Toast';
@@ -48,6 +49,12 @@ export function ChatConsultationModal({
 
   const isStaff = role === 'COUNSELOR' || role === 'TEACHER';
   const isStudentOrParent = role === 'STUDENT' || role === 'PARENT';
+
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const [activeTab, setActiveTab] = useState<'sessions' | 'requests' | 'new'>(
     isStudentOrParent ? 'sessions' : 'requests'
@@ -306,14 +313,14 @@ export function ChatConsultationModal({
 
   const currentSession = sessions.find((s) => s.id === activeSessionId);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
+  return createPortal(
+    <div className="fixed inset-0 z-[99999] overflow-hidden" role="dialog" aria-modal="true">
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity cursor-pointer animate-fade-in"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity cursor-pointer animate-fade-in z-[99999]"
         aria-hidden="true"
       />
 
@@ -321,7 +328,7 @@ export function ChatConsultationModal({
       <aside
         className={`fixed inset-y-0 ${
           dockSide === 'left' ? 'left-0 border-r shadow-2xl' : 'right-0 border-l shadow-2xl'
-        } w-full sm:w-[480px] md:w-[540px] lg:w-[600px] max-w-full bg-white flex flex-col h-full h-[100dvh] z-50 border-slate-200 overflow-hidden transition-all duration-300`}
+        } w-full sm:w-[480px] md:w-[540px] lg:w-[600px] max-w-full bg-white flex flex-col h-screen h-[100dvh] z-[100000] border-slate-200 overflow-hidden transition-all duration-300`}
       >
         {/* Header Bar */}
         <div className="px-4 py-3.5 border-b border-slate-200/80 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between shrink-0">
@@ -832,6 +839,7 @@ export function ChatConsultationModal({
           )}
         </div>
       </aside>
-    </div>
+    </div>,
+    document.body
   );
 }
