@@ -84,6 +84,21 @@ export function ChatConsultationModal({
     }
   }, [activeSessionMessages, activeSessionId]);
 
+  // Lock body scroll and handle Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
   // Fetch initial data on open
   useEffect(() => {
     if (!isOpen) return;
@@ -273,22 +288,22 @@ export function ChatConsultationModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-4xl h-[640px] max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in overflow-hidden">
+      <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-4xl h-[90vh] sm:h-[620px] max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
         {/* Header Bar */}
-        <div className="px-5 py-4 border-b border-slate-200/80 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200/80 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-brand-300 font-bold border border-white/20">
+            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-brand-300 font-bold border border-white/20 shrink-0">
               <MessageSquare className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-base text-white">سامانه گفتگوی مستقیم و مشاوره آنلاین</h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <h3 className="font-bold text-sm sm:text-base text-white truncate">سامانه گفتگوی مستقیم و مشاوره آنلاین</h3>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
                   چت امن و رسمی
                 </span>
               </div>
-              <p className="text-xs text-indigo-200/80 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-indigo-200/80 mt-0.5 truncate">
                 ارتباط مستقیم و هدفمند میان دانش‌آموز، اولیا، مشاور تحصیلی و دبیران
               </p>
             </div>
@@ -296,19 +311,19 @@ export function ChatConsultationModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition cursor-pointer"
+            className="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Main Workspace Body */}
-        <div className="flex flex-1 min-h-0">
+        <div className="flex flex-1 min-h-0 h-full overflow-hidden w-full">
           {/* Active Chat Room View */}
           {activeSessionId && currentSession ? (
-            <div className="flex-1 flex flex-col bg-slate-50 min-w-0">
+            <div className="flex-1 flex flex-col bg-slate-50 min-w-0 min-h-0 h-full overflow-hidden w-full">
               {/* Chat Room Top Ribbon */}
-              <div className="p-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-3 shadow-xs">
+              <div className="p-3 sm:p-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-3 shadow-xs shrink-0 w-full">
                 <div className="flex items-center gap-3 min-w-0">
                   <button
                     type="button"
@@ -344,7 +359,7 @@ export function ChatConsultationModal({
               </div>
 
               {/* Messages Scroll Area */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 p-3 sm:p-4 space-y-3 w-full">
                 {activeSessionMessages.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400">
                     <MessageSquare className="w-12 h-12 text-slate-300 mb-2" />
@@ -360,7 +375,7 @@ export function ChatConsultationModal({
                         className={`flex flex-col ${isMe ? 'items-start' : 'items-end'}`}
                       >
                         <div
-                          className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-xs shadow-xs leading-relaxed ${
+                          className={`max-w-[85%] sm:max-w-[78%] rounded-2xl px-4 py-2.5 text-xs shadow-xs leading-relaxed break-words [overflow-wrap:anywhere] ${
                             isMe
                               ? 'bg-brand-600 text-white rounded-tr-none'
                               : 'bg-white border border-slate-200/80 text-slate-800 rounded-tl-none'
@@ -371,7 +386,7 @@ export function ChatConsultationModal({
                               {msg.sender?.firstName} {msg.sender?.lastName}
                             </div>
                           )}
-                          <p className="whitespace-pre-wrap select-text">{msg.content}</p>
+                          <p className="whitespace-pre-wrap select-text break-words [overflow-wrap:anywhere]">{msg.content}</p>
                           <div
                             className={`flex items-center justify-end gap-1 mt-1 text-[9px] ${
                               isMe ? 'text-indigo-200' : 'text-slate-400'
@@ -404,7 +419,7 @@ export function ChatConsultationModal({
               {/* Chat Input Bar */}
               <form
                 onSubmit={handleSendMessage}
-                className="p-3 bg-white border-t border-slate-200 flex items-center gap-2"
+                className="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0 w-full"
               >
                 <input
                   type="text"
@@ -412,12 +427,12 @@ export function ChatConsultationModal({
                   onChange={(e) => setMessageInput(e.target.value)}
                   placeholder="پیام خود را بنویسید... (Enter برای ارسال)"
                   disabled={sendingMessage}
-                  className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  className="flex-1 min-w-0 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
                 <button
                   type="submit"
                   disabled={!messageInput.trim() || sendingMessage}
-                  className="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs shrink-0"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>ارسال</span>
@@ -426,9 +441,9 @@ export function ChatConsultationModal({
             </div>
           ) : (
             // Tabs View (Sessions / Requests / New Request)
-            <div className="flex-1 flex flex-col min-w-0 bg-slate-50/50">
+            <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden w-full bg-slate-50/50">
               {/* Sub-tabs Header */}
-              <div className="p-3 bg-white border-b border-slate-200 flex items-center justify-between gap-3">
+              <div className="p-3 bg-white border-b border-slate-200 flex items-center justify-between gap-3 shrink-0 w-full overflow-x-auto">
                 <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
                   <button
                     type="button"
@@ -496,7 +511,7 @@ export function ChatConsultationModal({
 
               {/* Tab 1: Sessions List */}
               {activeTab === 'sessions' && (
-                <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 p-3 sm:p-4 space-y-3 w-full">
                   {sessions.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center p-8 text-slate-400">
                       <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
@@ -514,7 +529,7 @@ export function ChatConsultationModal({
                       <div
                         key={sess.id}
                         onClick={() => setActiveSessionId(sess.id)}
-                        className="p-4 bg-white hover:bg-slate-50/90 border border-slate-200/80 rounded-2xl shadow-xs transition flex items-center justify-between gap-4 cursor-pointer group"
+                        className="p-3.5 sm:p-4 bg-white hover:bg-slate-50/90 border border-slate-200/80 rounded-2xl shadow-xs transition flex items-center justify-between gap-4 cursor-pointer group"
                       >
                         <div className="flex items-center gap-3.5 min-w-0">
                           <div className="w-11 h-11 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 font-bold shrink-0 group-hover:scale-105 transition">
@@ -522,10 +537,10 @@ export function ChatConsultationModal({
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-slate-900 text-xs">
+                              <span className="font-bold text-slate-900 text-xs truncate">
                                 {sess.otherParticipant.firstName} {sess.otherParticipant.lastName}
                               </span>
-                              <span className="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full font-medium">
+                              <span className="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full font-medium shrink-0">
                                 {translateRole(sess.otherParticipant.role)}
                               </span>
                             </div>
@@ -556,7 +571,7 @@ export function ChatConsultationModal({
 
               {/* Tab 2: Requests List */}
               {activeTab === 'requests' && (
-                <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 p-3 sm:p-4 space-y-3 w-full">
                   {loadingRequests ? (
                     <div className="h-full flex items-center justify-center text-xs text-slate-500">
                       در حال بارگذاری درخواست‌ها...
@@ -583,12 +598,12 @@ export function ChatConsultationModal({
                           className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-xs space-y-3"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2.5">
-                              <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold shrink-0">
                                 {isStaff ? <GraduationCap className="w-4 h-4" /> : <User className="w-4 h-4" />}
                               </div>
-                              <div>
-                                <span className="font-bold text-slate-900 text-xs">
+                              <div className="min-w-0">
+                                <span className="font-bold text-slate-900 text-xs block truncate">
                                   {isStaff
                                     ? `درخواست از: ${req.sender?.firstName} ${req.sender?.lastName} (${translateRole(req.sender?.role)})`
                                     : `درخواست به: ${req.receiver?.firstName} ${req.receiver?.lastName} (${translateRole(req.receiver?.role)})`}
@@ -600,7 +615,7 @@ export function ChatConsultationModal({
                             </div>
 
                             {/* Status Badge */}
-                            <div>
+                            <div className="shrink-0">
                               {isPending && (
                                 <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                                   ⏳ در انتظار بررسی و پاسخ
@@ -620,16 +635,16 @@ export function ChatConsultationModal({
                           </div>
 
                           <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/60 text-xs">
-                            <div className="font-bold text-slate-800 mb-1">
+                            <div className="font-bold text-slate-800 mb-1 break-words">
                               موضوع: {req.subject}
                             </div>
                             {req.message && (
-                              <p className="text-slate-600 text-[11px] leading-relaxed">
+                              <p className="text-slate-600 text-[11px] leading-relaxed break-words [overflow-wrap:anywhere]">
                                 {req.message}
                               </p>
                             )}
                             {req.responseNote && (
-                              <div className="mt-2 pt-2 border-t border-slate-200/60 text-slate-600 text-[11px]">
+                              <div className="mt-2 pt-2 border-t border-slate-200/60 text-slate-600 text-[11px] break-words">
                                 <span className="font-bold text-slate-700">توضیح پاسخ: </span>
                                 {req.responseNote}
                               </div>
@@ -637,14 +652,14 @@ export function ChatConsultationModal({
                           </div>
 
                           {/* Action Buttons */}
-                          <div className="flex items-center justify-end gap-2 pt-1">
+                          <div className="flex items-center justify-end gap-2 pt-1 flex-wrap">
                             {isStaff && isPending && (
                               <>
                                 <button
                                   type="button"
                                   disabled={respondingRequestId === req.id}
                                   onClick={() => handleRespondRequest(req.id, 'REJECTED')}
-                                  className="px-3.5 py-1.5 border border-rose-200 text-rose-700 hover:bg-rose-50 rounded-xl text-xs font-bold transition cursor-pointer"
+                                  className="px-3.5 py-1.5 border border-rose-200 text-rose-700 hover:bg-rose-50 rounded-xl text-xs font-bold transition cursor-pointer shrink-0"
                                 >
                                   رد درخواست
                                 </button>
@@ -652,7 +667,7 @@ export function ChatConsultationModal({
                                   type="button"
                                   disabled={respondingRequestId === req.id}
                                   onClick={() => handleRespondRequest(req.id, 'ACCEPTED')}
-                                  className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-xs flex items-center gap-1.5"
+                                  className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-xs flex items-center gap-1.5 shrink-0"
                                 >
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                   <span>قبول و بازگشایی چت</span>
@@ -667,7 +682,7 @@ export function ChatConsultationModal({
                                   setActiveSessionId(req.chatSession!.id);
                                   setActiveTab('sessions');
                                 }}
-                                className="px-4 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-xs flex items-center gap-1.5"
+                                className="px-4 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-xs flex items-center gap-1.5 shrink-0"
                               >
                                 <MessageSquare className="w-3.5 h-3.5" />
                                 <span>ورود به اتاق گفتگو</span>
@@ -683,7 +698,7 @@ export function ChatConsultationModal({
 
               {/* Tab 3: New Chat Request Form */}
               {activeTab === 'new' && isStudentOrParent && (
-                <div className="flex-1 overflow-y-auto p-5">
+                <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 p-4 sm:p-5 w-full">
                   <div className="max-w-xl mx-auto bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
                     <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
                       <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold">
