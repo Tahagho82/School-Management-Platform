@@ -28,6 +28,7 @@ import {
   ArrowRight,
   AlertCircle,
   PlusCircle,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { translateRole, formatDate } from '../../lib/utils';
 
@@ -51,6 +52,26 @@ export function ChatConsultationModal({
   const [activeTab, setActiveTab] = useState<'sessions' | 'requests' | 'new'>(
     isStudentOrParent ? 'sessions' : 'requests'
   );
+
+  // Sidebar dock position: 'left' or 'right'
+  const [dockSide, setDockSide] = useState<'left' | 'right'>('left');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('dana_chat_dock_side');
+      if (saved === 'left' || saved === 'right') {
+        setDockSide(saved);
+      }
+    }
+  }, []);
+
+  const toggleDockSide = () => {
+    const next = dockSide === 'left' ? 'right' : 'left';
+    setDockSide(next);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('dana_chat_dock_side', next);
+    }
+  };
 
   // Sessions and Active Chat Room
   const [sessions, setSessions] = useState<ChatSessionSummary[]>([]);
@@ -288,33 +309,58 @@ export function ChatConsultationModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in overflow-hidden">
-      <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-4xl h-[90vh] sm:h-[620px] max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
+      {/* Backdrop */}
+      <div
+        onClick={onClose}
+        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity cursor-pointer animate-fade-in"
+        aria-hidden="true"
+      />
+
+      {/* Slide-over Sidebar Drawer */}
+      <aside
+        className={`fixed inset-y-0 ${
+          dockSide === 'left' ? 'left-0 border-r shadow-2xl' : 'right-0 border-l shadow-2xl'
+        } w-full sm:w-[480px] md:w-[540px] lg:w-[600px] max-w-full bg-white flex flex-col h-full h-[100dvh] z-50 border-slate-200 overflow-hidden transition-all duration-300`}
+      >
         {/* Header Bar */}
-        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200/80 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-brand-300 font-bold border border-white/20 shrink-0">
-              <MessageSquare className="w-5 h-5" />
+        <div className="px-4 py-3.5 border-b border-slate-200/80 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-brand-300 font-bold border border-white/20 shrink-0">
+              <MessageSquare className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-sm sm:text-base text-white truncate">سامانه گفتگوی مستقیم و مشاوره آنلاین</h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
-                  چت امن و رسمی
+                <h3 className="font-bold text-sm text-white truncate">سامانه گفتگوی مستقیم</h3>
+                <span className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
+                  چت رسمی
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-indigo-200/80 mt-0.5 truncate">
-                ارتباط مستقیم و هدفمند میان دانش‌آموز، اولیا، مشاور تحصیلی و دبیران
+              <p className="text-[10px] text-indigo-200/80 truncate mt-0.5">
+                مشاوره و ارتباط مستقیم میان دانش‌آموز، اولیا، مشاور و دبیران
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition cursor-pointer shrink-0"
-          >
-            <X className="w-5 h-5" />
-          </button>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={toggleDockSide}
+              className="p-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition cursor-pointer text-xs flex items-center gap-1"
+              title={dockSide === 'left' ? 'انتقال سایدبار به سمت راست' : 'انتقال سایدبار به سمت چپ'}
+            >
+              <ArrowLeftRight className="w-4 h-4" />
+              <span className="text-[10px] hidden sm:inline">{dockSide === 'left' ? 'انتقال به راست' : 'انتقال به چپ'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition cursor-pointer"
+              title="بستن سایدبار"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Main Workspace Body */}
@@ -785,7 +831,7 @@ export function ChatConsultationModal({
             </div>
           )}
         </div>
-      </div>
+      </aside>
     </div>
   );
 }
