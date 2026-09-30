@@ -16,6 +16,8 @@ import { SchoolManagementAnalyticsView } from './SchoolManagementAnalyticsView';
 import { TimetableManagementView } from './TimetableManagementView';
 import { CalendarView } from './CalendarView';
 import { AttendanceManagementView } from './AttendanceManagementView';
+import { AcademicOperationsView } from './AcademicOperationsView';
+import { LmsWorkspaceView } from './LmsWorkspaceView';
 
 export function VicePrincipalView({ activeTab }: { activeTab: string }) {
   const [student360Id, setStudent360Id] = useState<string | null>(null);
@@ -366,6 +368,22 @@ export function VicePrincipalView({ activeTab }: { activeTab: string }) {
       {/* Attendance Management (Phase 10) */}
       {activeTab === 'attendance' && (
         <AttendanceManagementView />
+      )}
+
+      {/* Academic Operations (Phase 13) */}
+      {activeTab === 'academic-years' && (
+        <AcademicOperationsView />
+      )}
+
+      {/* LMS Management (Phase 14) */}
+      {activeTab === 'lms' && (
+        <LmsWorkspaceView
+          userRole="VICE_PRINCIPAL"
+          onOpenStudent360={(id) => {
+            setStudent360Id(id);
+            setIsStudent360Open(true);
+          }}
+        />
       )}
 
       {/* Student 360 Profile Drawer */}

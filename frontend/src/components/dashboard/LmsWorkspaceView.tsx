@@ -36,7 +36,7 @@ import {
 } from 'lucide-react';
 
 interface LmsWorkspaceViewProps {
-  userRole: 'TEACHER' | 'STUDENT' | 'PARENT' | 'SCHOOL_ADMIN' | 'SUPER_ADMIN';
+  userRole: 'TEACHER' | 'STUDENT' | 'PARENT' | 'SCHOOL_ADMIN' | 'SUPER_ADMIN' | 'VICE_PRINCIPAL' | 'COUNSELOR';
   studentId?: string; // Optional student profile ID for parent or 360 view
   onOpenStudent360?: (studentId: string) => void;
 }
@@ -101,7 +101,7 @@ export function LmsWorkspaceView({
   });
 
   const toast = useToast();
-  const isTeacherOrAdmin = userRole === 'TEACHER' || userRole === 'SCHOOL_ADMIN' || userRole === 'SUPER_ADMIN';
+  const isTeacherOrAdmin = userRole === 'TEACHER' || userRole === 'SCHOOL_ADMIN' || userRole === 'SUPER_ADMIN' || userRole === 'VICE_PRINCIPAL';
 
   useEffect(() => {
     fetchWorkspaces();

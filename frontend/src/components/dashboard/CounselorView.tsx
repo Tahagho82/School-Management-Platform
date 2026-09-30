@@ -35,7 +35,7 @@ import {
   Filter,
   RotateCw,
 } from 'lucide-react';
-import { formatDate, getPersianDayName, translatePriority, translateWorkReportStatus } from '../../lib/utils';
+import { formatDate, getPersianDayName, translatePriority, translateWorkReportStatus, translateTaskStatus } from '../../lib/utils';
 import { ExamManagementView } from './ExamManagementView';
 import { Student360Drawer } from './Student360Drawer';
 import { CounselorPlanningDrawer } from './CounselorPlanningDrawer';
@@ -1039,6 +1039,48 @@ export function CounselorView({ activeTab }: { activeTab: string }) {
       {/* Attendance Monitoring (Phase 10) */}
       {activeTab === 'attendance' && (
         <AttendanceManagementView />
+      )}
+
+      {/* Tasks Tab */}
+      {activeTab === 'tasks' && (
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 className="font-bold text-slate-800 text-base">کارتابل تسک‌ها و وظایف پیگیری</h3>
+              <p className="text-xs text-slate-400 mt-0.5">مشاهده وظایف ارجاع‌شده جهت مشاوره و پیگیری دانش‌آموزان</p>
+            </div>
+            <div className="px-3 py-1 bg-brand-50 text-brand-700 text-xs font-bold rounded-lg border border-brand-200">
+              {tasks.length} تسک فعال
+            </div>
+          </div>
+          <div className="p-5">
+            {tasks.length === 0 ? (
+              <EmptyState
+                icon={<CheckSquare className="w-10 h-10 text-slate-400" />}
+                title="هیچ تسکی وجود ندارد"
+                description="در حال حاضر هیچ وظیفه‌ای برای شما ثبت نشده است."
+              />
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {tasks.map((task) => (
+                  <div key={task.id} className="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition shadow-2xs space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="font-bold text-slate-800 text-sm">{task.title}</h4>
+                      <StatusBadge status={task.status} label={translateTaskStatus(task.status).text} />
+                    </div>
+                    {task.description && (
+                      <p className="text-xs text-slate-500 line-clamp-2">{task.description}</p>
+                    )}
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                      <span>اولویت: {translatePriority(task.priority).text}</span>
+                      {task.dueDate && <span>مهلت: {formatDate(task.dueDate)}</span>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
       {/* Create Study Plan Modal */}
