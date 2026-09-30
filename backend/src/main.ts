@@ -29,6 +29,18 @@ async function bootstrap() {
     }
   }
 
+  // Automatic Migration Deployment in Production
+  if (process.env.NODE_ENV === 'production' && process.env.DATABASE_URL) {
+    try {
+      const { execSync } = require('child_process');
+      console.log('🔄 Checking and applying pending database migrations...');
+      execSync('npx prisma migrate deploy', { stdio: 'inherit' });
+      console.log('✅ Database migrations successfully applied');
+    } catch (e: any) {
+      console.warn('⚠️ Migration deploy notice:', e.message);
+    }
+  }
+
   const app = await NestFactory.create(AppModule);
 
   // Global Exception Filter
