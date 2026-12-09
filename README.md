@@ -136,6 +136,12 @@ node tests/test-e2e.js
 
 ---
 
+## AI-Assisted Engineering
+
+This project was designed, built, audited, and tested using an **AI Agentic Engineering workflow** — combining human architectural direction, product requirements, and domain review with AI coding agents for rapid full-stack implementation, automated RBAC/E2E verification, and iterative UX/security hardening.
+
+---
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
