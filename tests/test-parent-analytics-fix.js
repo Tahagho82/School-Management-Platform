@@ -27,7 +27,7 @@ async function runParentAnalyticsVerification() {
 
   // 1. Static JSX Code Analysis in ParentView.tsx
   console.log('--- 1. Frontend JSX Safety & Crash Prevention ---');
-  const parentViewPath = path.resolve(__dirname, 'frontend/src/components/dashboard/ParentView.tsx');
+  const parentViewPath = path.resolve(__dirname, '..', 'frontend/src/components/dashboard/ParentView.tsx');
   const parentViewCode = fs.readFileSync(parentViewPath, 'utf-8');
 
   // Verify that raw {analytics.performanceSummary} is NOT rendered directly inside JSX without type check

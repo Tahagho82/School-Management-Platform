@@ -1,164 +1,139 @@
-# 🏫 سامانه جامع هوشمند مدیریت مدارس (Smart School Management Platform)
-> **نسخه MVP فاز ۱** — معماری ماژولار مونولیت (Modular Monolith)، امن، مقیاس‌پذیر و آماده اتصال ماژول‌های LMS، آزمون آنلاین و CRM.
+# Dana — Smart School Management Platform
+
+![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
+![NestJS](https://img.shields.io/badge/NestJS-10-ea2845?logo=nestjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript)
+![Prisma](https://img.shields.io/badge/Prisma-5-2d3748?logo=prisma)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06b6d4?logo=tailwindcss)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+
+A full-stack, multi-tenant **Smart School Management & Learning Platform** built with a **Modular Monolith** architecture (**NestJS + Prisma + PostgreSQL**) and a modern, responsive **RTL Persian UI** (**Next.js 14 App Router + Tailwind CSS**).
+
+Designed to unify school administration, teaching, academic counseling, parent engagement, LMS delivery, online examinations, and direct consultation in a single role-scoped platform.
 
 ---
 
-## 📑 فهرست مطالب
-1. [ویژگی‌های کلیدی پیاده‌سازی‌شده](#-ویژگیهای-کلیدی-پیادهسازیشده)
-2. [استک فناوری (Tech Stack)](#-استک-فناوری-tech-stack)
-3. [ساختار کاربران و داده‌های پیش‌فرض (Seed Demo Accounts)](#-حسابهای-کاربری-پیشفرض-جهت-تست-فوری)
-4. [راهنمای راه‌اندازی و اجرای سریع (Quick Start)](#-راهنمای-راهاندازی-و-اجرای-سریع)
-5. [ماتریس دسترسی‌ها و امنیت (RBAC)](#-ماتریس-دسترسیها-rbac)
-6. [فهرست APIهای سامانه](#-فهرست-apiهای-اصلی)
-7. [معماری توسعه‌پذیر فازهای بعد (Future Architecture)](#-معماری-توسعهپذیر-فازهای-بعدی)
+## Key Features
+
+### 1. Seven Role-Based Workspaces (Enforced RBAC)
+Every request is authenticated with JWT + hashed Refresh Tokens and guarded by server-side role and school-ownership checks:
+- **Super Admin (`SUPER_ADMIN`)**: Multi-school provisioning, user & quota management, platform-wide analytics, security audit logs, and global tasks.
+- **School Admin (`SCHOOL_ADMIN`)**: Academic years, classes, courses, staff/student/parent management, schedules, attendance, LMS oversight, and school reports.
+- **Vice Principal (`VICE_PRINCIPAL`)**: Academic supervision, timetable and attendance monitoring, LMS inspection, and task workflows.
+- **Teacher (`TEACHER`)**: Assigned classes, LMS course authoring, assignment creation & grading, online exam builder, attendance recording, and Student 360° access.
+- **Counselor (`COUNSELOR`)**: Student caseloads, personalized daily/weekly study plans, work-report reviews, exam tracking, and direct student/parent consultation.
+- **Student (`STUDENT`)**: Interactive study plan checklist, quick study/work-report timer, LMS courses, online exams with KaTeX math rendering, assignments, and counselor/teacher chat requests.
+- **Parent (`PARENT`)**: Linked child overview, academic progress analytics, attendance logs, study plan visibility, grades, and direct chat requests with teachers/counselors.
+
+### 2. Core Modules
+- **LMS Core**: Structured courses, modules, lessons, rich media attachments, and student progress tracking.
+- **Online Exams & Assignments**: Timed exams, question banks, auto-grading and manual review, plus LaTeX/KaTeX mathematical formula support.
+- **Student 360° Dossier**: Unified slide-over profile aggregating identity, academic analytics, attendance summary, assignments/exams, study reports, and activity timeline.
+- **Direct Chat & Consultation System**: Request-approved messaging workflow where students or parents request a consultation with a teacher or counselor, and upon approval a real-time polling chat drawer opens (supports left/right dock toggling via React Portal).
+- **Academic Operations**: Academic year lifecycle, weekly class timetables, academic calendar events, attendance tracking, and in-app notification bell.
+- **Security & Auditing**: Rate limiting (`@nestjs/throttler`), DTO validation (`class-validator`), bcrypt password hashing, and audit logging.
 
 ---
 
-## 🌟 ویژگی‌های کلیدی پیاده‌سازی‌شده
+## Tech Stack
 
-- **طراحی ماژولار دامنه‌محور (Modular Monolith):** تفکیک کامل لایه‌های سرویس، کنترلر، DTO و دیتابیس برای هر بخش بدون پیوستگی‌های سردرگم‌کننده.
-- **کنترل دسترسی مبتنی بر نقش واقعی در سمت سرور (Enforced RBAC):** تمام درخواست‌ها با Guardهای سخت‌گیرانه JWT و Roles اعتبارسنجی شده و تلاش برای دور زدن دسترسی‌ها با خطای `403 Forbidden` مواجه می‌شود.
-- **انحصار ایجاد کاربر در مدیر کل (SUPER_ADMIN):** هیچ مدیر مدرسه‌ای امکان ایجاد یا حذف کاربر را ندارد.
-- **مدیریت سقف ظرفیت مدارس (Quota Management):** هنگام ایجاد کاربر، سقف مجاز کل کاربران، دانش‌آموزان و معلمان مدرسه در سطح سرور بررسی می‌شود.
-- **میز کار اختصاصی برای هر ۶ نقش:**
-  - **مدیر ارشد (SUPER_ADMIN):** ثبت و مدیریت مدارس، تعریف کاربران، تعیین ظرفیت‌ها، پایش تسک‌ها و آمار کلان.
-  - **مدیر مدرسه (SCHOOL_ADMIN):** مدیریت کلاس‌ها، نظارت بر کادر آموزشی، ارجاع تسک به پرسنل و مشاهده گزارش‌های مدرسه.
-  - **معاون مدرسه (VICE_PRINCIPAL):** نظارت آموزشی بر کلاس‌ها و کارتابل پیگیری تسک‌های اداری.
-  - **دبیر / معلم (TEACHER):** کلاس‌های تحت تدریس، فهرست دانش‌آموزان، تعریف تکلیف، بررسی پاسخ‌ها و ثبت نمره و بازخورد.
-  - **مشاور تحصیلی (COUNSELOR):** پرونده دانش‌آموزان، تدوین برنامه مطالعاتی زمان‌بندی شده (هفتگی/روزانه)، بررسی گزارش کارهای روزانه و پایش ساعات مطالعه.
-  - **دانش‌آموز (STUDENT):** مشاهده برنامه مطالعاتی امروز با امکان تیک زدن آیتم‌های تکمیل شده، ثبت سریع گزارش کار با محاسبه خودکار مدت زمان، ارسال پاسخ تکلیف درسی و مدیریت تسک‌ها.
-- **رابط کاربری مدرن و واکنش‌گرا (Next.js + Tailwind RTL):** کاملاً راست‌چین، با فونت فارسی وزیرمتن و کارت‌های **ورود سریع تستی با ۱ کلیک** بدون نیاز به تایپ کلمه عبور.
+| Layer | Technology |
+| :--- | :--- |
+| **Backend** | NestJS 10, TypeScript, Passport JWT, `bcryptjs`, `class-validator`, `@nestjs/throttler` |
+| **Database & ORM** | PostgreSQL 16, Prisma ORM 5 (migrations + seeding) |
+| **Frontend** | Next.js 14 (App Router), React 18, TypeScript |
+| **Styling & UI** | Tailwind CSS, Lucide Icons, KaTeX (math rendering), native RTL layout |
+| **Infrastructure** | Docker Compose (local PostgreSQL), Render Blueprint (`render.yaml`) |
 
 ---
 
-## 🛠 استک فناوری (Tech Stack)
+## Project Structure
 
-| لایه | فناوری | توضیحات |
-| :--- | :--- | :--- |
-| **Backend** | NestJS 10 + TypeScript | فریم‌ورک ماژولار سازمانی با معماری تزریق وابستگی (Dependency Injection) |
-| **Database** | PostgreSQL 16 | دیتابیس رابطه‌ای امن و قدرتمند روی پورت ایزوله `5433` |
-| **ORM** | Prisma ORM 5 | Type-safe Query Builder با مایگریشن و Seed خودکار |
-| **Frontend** | Next.js 14 (App Router) + React 18 | فریم‌ورک مدرن کلاینت و سرور با رندرینگ بهینه |
-| **Styling** | Tailwind CSS + Lucide Icons | استایل‌دهی سریع با پشتیبانی بومی RTL و پالت رنگی حرفه‌ای |
-| **Auth** | Passport JWT + bcryptjs | احراز هویت بدون وضعیت با Access Token و Refresh Token هش‌شده |
-
----
-
-## 👥 حساب‌های کاربری پیش‌فرض جهت تست فوری
-
-تمام حساب‌های کاربری زیر در اسکریپت `prisma/seed.ts` ایجاد شده‌اند و روی صفحه لاگین با **یک کلیک** قابل ورود هستند:
-
-> **رمز عبور تمام کاربران پیش‌فرض:** `Password123!`
-
-| نقش (Role) | نام کاربری (Username) | نام و عنوان | سناریوی آزمایشی |
-| :--- | :--- | :--- | :--- |
-| **SUPER_ADMIN** | `superadmin` | علیرضا تهرانی (مدیر ارشد) | ثبت مدرسه جدید، تعریف کاربر جدید با نقش‌های مختلف |
-| **SCHOOL_ADMIN** | `schooladmin` | محمد رضایی (مدیر البرز) | ایجاد کلاس، ارجاع تسک به کادر، مشاهده گزارش‌ها |
-| **VICE_PRINCIPAL** | `viceprincipal` | حسین کریمی (معاون مدرسه) | مشاهده کلاس‌ها و تغییر وضعیت تسک‌های محوله |
-| **TEACHER** | `teacher` | دکتر بهرام افشار (دبیر ریاضی) | تعریف تکلیف، بررسی پاسخ‌های ارسالی و ثبت نمره و فیدبک |
-| **COUNSELOR** | `counselor` | سید مهران موسوی (مشاور تحصیلی) | تدوین برنامه مطالعاتی روزانه/هفتگی، بررسی گزارش کار دانش‌آموز |
-| **STUDENT** | `student` | آرمان امیدی (دانش‌آموز یازدهم) | مشاهده برنامه امروز، تیک زدن وظایف، ثبت سریع گزارش کار |
+```text
+├── backend/                  # NestJS Modular Monolith API
+│   ├── prisma/               # Prisma schema, migrations, and seed script
+│   └── src/
+│       └── modules/          # 22 domain modules (auth, lms, exams, chat, analytics, etc.)
+├── frontend/                 # Next.js 14 App Router application
+│   └── src/
+│       ├── app/              # Pages (landing, login, dashboard, about, features)
+│       ├── components/       # Role views, chat drawer, Student 360, UI primitives
+│       └── lib/              # API client, auth context, utilities
+├── docs/                     # Architecture, lifecycle, backup, and phase documentation
+├── tests/                    # E2E, RBAC, load, and responsive UI verification scripts
+├── docker-compose.yml        # Local PostgreSQL 16 container (port 5475)
+└── render.yaml               # Render.com deployment blueprint
+```
 
 ---
 
-## 🚀 راهنمای راه‌اندازی و اجرای سریع
+## Quick Start (Local Development)
 
-### پیش‌نیازها:
-- **Node.js** (نسخه ۱۸ به بالا)
-- **Docker** (جهت اجرای کانتینر PostgreSQL)
+### Prerequisites
+- **Node.js** 18+
+- **Docker** (for PostgreSQL)
 
-### مرحله ۱: اجرای پایگاه‌داده
+### 1. Start PostgreSQL
 ```bash
 docker compose up -d
 ```
-> پایگاه‌داده روی پورت ایزوله `5433` اجرا می‌شود تا با هیچ سرویس محلی دیگری تداخل نداشته باشد.
+> PostgreSQL runs on port `5475` to avoid conflicts with local Postgres instances.
 
-### مرحله ۲: راه‌اندازی و اجرای بک‌اند
+### 2. Configure & Start Backend
 ```bash
 cd backend
+cp .env.example .env
 npm install
-npx prisma db push
+npx prisma migrate deploy
 npx prisma db seed
 npm run build
 npm run start:prod
 ```
-> سرور بک‌اند روی آدرس `http://localhost:4000/api` در دسترس خواهد بود.
+Backend API runs at `http://localhost:4000/api`.
 
-### مرحله ۳: راه‌اندازی و اجرای فرانت‌اند
+### 3. Configure & Start Frontend
 ```bash
-cd ../frontend
+cd frontend
+cp .env.example .env.local
 npm install
 npm run build
 npm run start
 ```
-> فرانت‌اند سامانه روی آدرس `http://localhost:3001` در دسترس است.
+Frontend runs at `http://localhost:3001`.
 
-### مرحله ۴: اجرای تست‌های خودکار یکپارچه (E2E)
+---
+
+## Demo Accounts (Seeded Data)
+
+All seeded accounts share the development password **`Password123!`** and are also available via **1-click quick login** on the `/login` page:
+
+| Role | Username | Description |
+| :--- | :--- | :--- |
+| `SUPER_ADMIN` | `superadmin` | Platform-wide administration & school provisioning |
+| `SCHOOL_ADMIN` | `schooladmin` | School management (Alborz High School) |
+| `VICE_PRINCIPAL` | `viceprincipal` | Academic supervision & task tracking |
+| `TEACHER` | `teacher` | Mathematics teacher — LMS, exams, assignments, attendance |
+| `COUNSELOR` | `counselor` | Academic counselor — study plans, work reports, consultations |
+| `STUDENT` | `student` | 11th-grade student — study checklist, exams, LMS, chat |
+| `PARENT` | `parent` | Parent linked to `student` — progress & attendance tracking |
+
+---
+
+## Testing & Verification
+
+The `tests/` directory contains automated verification scripts covering E2E flows, RBAC isolation, LMS/exam pipelines, load benchmarks, and responsive UI checks:
+
 ```bash
-cd ..
-node test-e2e.js
+# Static responsive & UI safety checks (no server required)
+node tests/test-phase12-1.js
+
+# End-to-end API & RBAC suite (requires running backend on port 4000)
+node tests/test-e2e.js
 ```
-> این اسکریپت تمام ۲۴ تست صحت احراز هویت، ماتریس دسترسی‌ها، ایجاد مدرسه و برنامه مطالعاتی را در چند ثانیه بررسی می‌کند.
 
 ---
 
-## 🔒 ماتریس دسترسی‌ها (RBAC)
+## License
 
-| عملیات | SUPER_ADMIN | SCHOOL_ADMIN | VICE_PRINCIPAL | TEACHER | COUNSELOR | STUDENT |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ایجاد/ویرایش مدرسه** | ✅ | ❌ (403) | ❌ (403) | ❌ (403) | ❌ (403) | ❌ (403) |
-| **ایجاد کاربر جدید** | ✅ (تنها مرجع) | ❌ (403) | ❌ (403) | ❌ (403) | ❌ (403) | ❌ (403) |
-| **ایجاد کلاس درس** | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| **تعریف تکلیف** | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| **تصحیح و نمره‌دهی** | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| **تدوین برنامه مطالعاتی**| ✅ | ❌ | ❌ | ❌ | ✅ | ❌ |
-| **ثبت سریع گزارش کار** | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| **ارجاع تسک** | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
-| **تغییر وضعیت تسک خود**| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-
----
-
-## 📡 فهرست APIهای اصلی
-
-### احراز هویت
-- `POST /api/auth/login`: ورود به سامانه و دریافت توکن
-- `POST /api/auth/refresh`: تمدید توکن با رفرش توکن
-- `POST /api/auth/logout`: خروج و ابطال توکن
-- `GET /api/auth/me`: اطلاعات کاربری و پروفایل جاری
-
-### مدارس و کاربران
-- `GET /api/schools`: دریافت لیست مدارس (فقط مدیر ارشد)
-- `POST /api/schools`: ثبت مدرسه جدید (فقط مدیر ارشد)
-- `GET /api/users`: لیست کاربران با فیلتر نقش و جستجو
-- `POST /api/users`: ایجاد کاربر جدید با بررسی سقف ظرفیت مدرسه (فقط مدیر ارشد)
-
-### کلاس‌ها و تکالیف
-- `GET /api/classes`: لیست کلاس‌های مرتبط با نقش کاربر
-- `POST /api/classes`: ایجاد کلاس درس جدید
-- `GET /api/assignments`: تکالیف مرتبط
-- `POST /api/assignments`: ایجاد تکلیف درسی جدید توسط دبیر
-- `POST /api/assignments/:id/submissions`: ارسال پاسخ توسط دانش‌آموز
-- `PATCH /api/assignments/submissions/:id/grade`: ثبت نمره و فیدبک توسط دبیر
-
-### مشاوره، برنامه‌ریزی و گزارش کار
-- `GET /api/study-plans`: برنامه‌های مطالعاتی فعال
-- `POST /api/study-plans`: تدوین برنامه جدید توسط مشاور
-- `PATCH /api/study-plans/items/:itemId/toggle`: تیک زدن آیتم برنامه توسط دانش‌آموز
-- `GET /api/work-reports`: گزارش کارهای روزانه
-- `POST /api/work-reports`: ثبت فوری گزارش کار توسط دانش‌آموز
-
-### تسک‌ها و داشبورد
-- `GET /api/tasks`: تسک‌های جاری با فیلتر وضعیت و اولویت
-- `POST /api/tasks`: ارجاع تسک جدید
-- `PATCH /api/tasks/:id/status`: تغییر وضعیت تسک (TODO, IN_PROGRESS, COMPLETED)
-- `GET /api/dashboard/stats`: دریافت خودکار آمارهای متناسب با نقش کاربر فعال
-
----
-
-## 🔮 معماری توسعه‌پذیر فازهای بعدی
-
-این MVP با رعایت اصول **Domain Isolation** طراحی شده است تا در فازهای آینده ماژول‌های زیر بدون بازنویسی اساسی به راحتی به سامانه متصل شوند:
-1. **LMS Module:** دوره‌ها، سرفصل‌ها، درس‌ها، بارگذاری ویدئوها و فایل‌های پیوست.
-2. **Online Exam System:** بانک سوالات، آزمون‌های تستی و تشریحی زمان‌دار، تصحیح خودکار و صدور کارنامه.
-3. **CRM & Communication:** ارتباط با اولیا، پیام‌رسان داخلی مدرسه، ارسال پیامک و اطلاعیه‌ها.
-4. **Online Class:** وبینارها و کلاس‌های آنلاین با وب‌کم، اشتراک صفحه و ضبط خودکار جلسات.
+This project is licensed under the [MIT License](LICENSE).

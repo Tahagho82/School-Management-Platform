@@ -496,7 +496,7 @@ async function phase6TestSuite() {
   console.log('\n--- 11. Rich Math (LaTeX / KaTeX) & XSS Protection Verification ---');
   let katex;
   try {
-    katex = require('./frontend/node_modules/katex');
+    katex = require('../frontend/node_modules/katex');
   } catch {
     katex = require('katex');
   }

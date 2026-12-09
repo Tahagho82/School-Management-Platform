@@ -23,6 +23,8 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 *.log
+*.tsbuildinfo
+scratch-*.json
 backend/uploads/
 
 # OS and IDE files

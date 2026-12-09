@@ -24,7 +24,7 @@ async function runPhase12_1TestSuite() {
     }
   };
 
-  const ROOT = path.resolve(__dirname);
+  const ROOT = path.resolve(__dirname, '..');
   const FRONTEND = path.join(ROOT, 'frontend', 'src');
 
   const readFile = (rel) => {
