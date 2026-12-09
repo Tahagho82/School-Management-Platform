@@ -1,5 +1,7 @@
 # Dana — Smart School Management Platform
 
+**Language:** English | [فارسی (Persian)](README.fa.md)
+
 ![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
 ![NestJS](https://img.shields.io/badge/NestJS-10-ea2845?logo=nestjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript)
